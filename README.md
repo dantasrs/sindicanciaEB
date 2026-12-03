@@ -190,6 +190,19 @@ sindicanciaEB/
 
 Os anexos **A, B, Z e AA são de competência da Seção de Apoio Jurídico**. Eles permanecem no repositório somente como referência e para validação técnica; não devem ser produzidos pelo sindicante.
 
+### Dano ao erário (EB10-IG-13.002)
+
+Declare `\danoErario{sim}` e `\tipoDano{...}` (veja `dados/dados-dano-erario.tex`). O relatório passa a exigir as manifestações do art. 8º e as juntadas do art. 7º, e a solução comum (Anexo Z) é substituída pela do Anexo G (ADR 0004).
+
+| Anexo (13.002) | Documento | Modelo |
+|---|---|---|
+| B | Termo de Reconhecimento de Dívida | `modelos/termo-reconhecimento-divida.tex` |
+| D | Matriz de Responsabilização | `modelos/matriz-responsabilizacao.tex` |
+| E | Ficha de Qualificação do Responsável | `modelos/ficha-qualificacao-responsavel.tex` |
+| F | Demonstrativo Financeiro do Débito | `modelos/demonstrativo-debito.tex` |
+| G | Solução de sindicância de dano ao erário | `modelos/solucao-dano-erario.tex` |
+| H | Notificação do Débito | `modelos/notificacao-debito.tex` |
+
 ### Modelos auxiliares
 
 | Documento | Dados | Modelo |

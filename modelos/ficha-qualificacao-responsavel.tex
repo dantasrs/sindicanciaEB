@@ -1,0 +1,24 @@
+% EB10-IG-13.002, ANEXO E - FICHA DE QUALIFICACAO DO RESPONSAVEL (art. 7º, III)
+\pdfbookmark[1]{Ficha de Qualificação do Responsável}{ficha-qualificacao-responsavel}
+\ValidarResponsavel
+\clearpage
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{1.5em}
+\begin{center}\textbf{FICHA DE QUALIFICAÇÃO DO RESPONSÁVEL}\\NUP: \getNup\end{center}
+\vspace{1em}
+{\small\renewcommand{\arraystretch}{1.4}%
+\noindent\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|X|}
+\hline
+\textbf{Nome} & \ValorCampo{responsavelPosto} \ValorCampo{responsavelNome}\\\hline
+\textbf{CPF/CNPJ} & \ValorCampo{responsavelCPF}\\\hline
+\textbf{Identidade/Matrícula e Prec-CP} & \ValorCampo{responsavelIdentidade}\SeCampoPreenchido{responsavelPrecCP}{ -- Prec-CP \ValorCampo{responsavelPrecCP}}\\\hline
+\textbf{Endereço residencial} & \ValorCampo{responsavelEnderecoResidencial}\\\hline
+\textbf{Endereço profissional} & \ValorCampo{responsavelEnderecoProfissional}\\\hline
+\textbf{Telefone} & \ValorCampo{responsavelTelefone}\\\hline
+\textbf{Função} & \ValorCampo{responsavelFuncao}\\\hline
+\textbf{Período de responsabilização} & \ValorCampo{responsavelPeriodoInicio} a \ValorCampo{responsavelPeriodoFim}\\\hline
+\end{tabularx}}
+\begin{flushright}\localData\end{flushright}
+\assinaturaCentral{\getSindicantePosto\ \getSindicanteNome}{Responsável pela análise}
+\clearpage

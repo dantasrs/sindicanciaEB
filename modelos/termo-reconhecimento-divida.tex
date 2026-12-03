@@ -1,0 +1,52 @@
+% EB10-IG-13.002, ANEXO B - TERMO DE RECONHECIMENTO DE DIVIDA
+\pdfbookmark[1]{Termo de Reconhecimento de Dívida}{termo-reconhecimento-divida}
+\ValidarResponsavel
+\ValidarDebito
+\CampoObrigatorio{responsavelIdentidade}{identidade do responsavel (Anexo B)}%
+\CampoObrigatorio{responsavelEnderecoResidencial}{endereco do responsavel (Anexo B)}%
+\clearpage
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{2em}
+\begin{center}
+  \textbf{TERMO DE RECONHECIMENTO DE DÍVIDA}\\
+  NUP: \getNup
+\end{center}
+\vspace{1.5em}
+
+\ConteudoDocumentoFlexivel{%
+Eu, \ValorCampo{responsavelNome}, portador(a) do CPF nº \ValorCampo{responsavelCPF} e da
+Identidade nº \ValorCampo{responsavelIdentidade}, residente em
+\ValorCampo{responsavelEnderecoResidencial}, na presença das testemunhas subscritas, formalmente
+reconheço, por manifestação livre, a minha responsabilidade pelo valor de
+R\$ \ValorCampo{debitoValorOriginal} (\ValorCampo{debitoValorExtenso}), apurado na sindicância
+instaurada pela \getPortaria, a ser restituído à Fazenda Nacional.
+
+Declaro que fui devidamente instruído acerca da faculdade de, antes de assinar o presente termo,
+exercer o direito do contraditório e da ampla defesa e contestar a dívida ou o valor apurado. Tenho
+ciência de que este irretratável reconhecimento de dívida não importa reconhecimento de
+responsabilidade disciplinar ou penal eventualmente existente.
+
+\SeCampoPreenchido{reconhecimentoComplemento}{\ValorCampo{reconhecimentoComplemento}\par}
+}
+
+% Advertência do Anexo B: conteúdo obrigatório, fora do bloco flexível (ADR 0002).
+Tenho ciência de que A DÍVIDA SERÁ ATUALIZADA MENSALMENTE, nos termos da legislação vigente, e de
+que o descumprimento das condições de recolhimento aqui estabelecidas poderá ensejar o desconto
+compulsório em contracheque, no menor número possível de parcelas, bem como a compensação com
+valores que, a qualquer título, me sejam devidos pelo Comando do Exército, sendo que, caso exista
+saldo remanescente após a última parcela, serão efetuados descontos complementares em nova(s)
+parcela(s), a título de ajuste de contas. Adicionalmente, o inadimplemento poderá, ainda, resultar
+na inscrição da dívida no Cadastro Informativo de Créditos não Quitados do Setor Público Federal
+(CADIN), na Dívida Ativa da União, no ajuizamento de ação de cobrança e na instauração de Tomada de
+Contas Especial.
+
+\begin{flushright}\localData\end{flushright}
+\assinaturaCentral{\ValorCampo{responsavelNome}}{Responsável pela dívida}
+\noindent\begin{minipage}[t]{0.48\linewidth}
+\assinaturaCentral{\SeCampoVazio{reconhecimentoTestemunhaA}{Testemunha 1}\ValorCampo{reconhecimentoTestemunhaA}}{Cargo/Função}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\assinaturaCentral{\SeCampoVazio{reconhecimentoTestemunhaB}{Testemunha 2}\ValorCampo{reconhecimentoTestemunhaB}}{Cargo/Função}
+\end{minipage}
+\clearpage

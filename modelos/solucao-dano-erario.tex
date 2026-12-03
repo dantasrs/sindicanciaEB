@@ -1,0 +1,67 @@
+% EB10-IG-13.002, ANEXO G - SOLUCAO DE SINDICANCIA DE DANO AO ERARIO
+% Substitui o Anexo Z quando \danoErario{sim} (ADR 0004). Competência da autoridade instauradora.
+\AvisoModeloApoioJuridico{G da EB10-IG-13.002}
+\pdfbookmark[1]{Solução de Sindicância (dano ao erário)}{solucao-dano-erario}
+\ValidarResponsavel
+\ValidarDebito
+\CampoObrigatorio{solucaoDanoConclusao}{conclusao do relatorio acolhida na solucao (Anexo G, 1.a)}%
+\CampoObrigatorio{debitoEnquadramento}{enquadramento legal da imputacao (Anexo G, 1.a)}%
+\clearpage
+\SuspenderCaixaFolha
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{2em}
+\begin{center}
+  \textbf{SOLUÇÃO DE SINDICÂNCIA}\\
+  NUP: \getNup
+\end{center}
+\vspace{1.5em}
+
+\ConteudoDocumentoFlexivel{%
+\begin{enumerate}[label=\arabic*.]
+  \item Da análise das averiguações que mandei proceder por intermédio do
+  \getSindicantePosto\ \getSindicanteNome, pela \getPortaria, para apurar \getObjeto, resolvo:
+  \begin{enumerate}[label=\alph*.]
+    \item concordar com o relatório do sindicante no sentido de que \ValorCampo{solucaoDanoConclusao}
+    e imputar a responsabilidade pelos danos ao erário ao(à) \ValorCampo{responsavelPosto}
+    \ValorCampo{responsavelNome}, conforme dispõe \ValorCampo{debitoEnquadramento};
+    \SeCampoPreenchido{solucaoDanoConsideracoes}{\item \ValorCampo{solucaoDanoConsideracoes};}
+    \item o procedimento realizado se revestiu das formalidades estabelecidas nas Instruções Gerais
+    para a Elaboração de Sindicância no Âmbito do Exército Brasileiro (EB10-IG-09.001) e nas
+    Instruções Gerais para a Apuração de Irregularidades Administrativas no Âmbito do Exército
+    (EB10-IG-13.002).
+  \end{enumerate}
+  \item Ante o exposto, determino ao \SeCampoVazio{solucaoDanoDestinatario}{Chefe da Seção de Pessoal}\ValorCampo{solucaoDanoDestinatario}
+  a adoção das seguintes medidas administrativas:
+  \begin{enumerate}[label=\alph*.]
+    \item publicar a presente solução em boletim interno;
+    \item dar oportunidade ao(à) \ValorCampo{responsavelNome} para que, no prazo de quinze dias
+    contados de sua notificação, reconheça a dívida, mediante assinatura do Termo de Reconhecimento
+    de Dívida (Anexo B das EB10-IG-13.002), efetue o pagamento ou autorize o desconto em
+    contracheque, bem como, no prazo de dez dias, solicite parcelamento da dívida ou interponha
+    recurso administrativo;
+    \item atualizar o valor original de R\$ \ValorCampo{debitoValorOriginal}
+    (\ValorCampo{debitoValorExtenso}) a ser restituído, mediante confecção de Demonstrativo
+    Financeiro do Débito individualizado, nos termos do Anexo F das EB10-IG-13.002;
+    \item notificar o(a) sindicado(a), nos termos do Anexo H das EB10-IG-13.002, para recolher, no
+    prazo de quinze dias corridos a contar de sua ciência na notificação, o valor de
+    R\$ \ValorCampo{debitoValorOriginal} (\ValorCampo{debitoValorExtenso}), devidamente atualizado;
+    \item não havendo a interposição de recurso ou exauridas as instâncias recursais e esgotados os
+    prazos para solicitação de parcelamento ou para o ressarcimento do dano, realizar os
+    procedimentos para a elisão do dano preconizados nas EB10-IG-13.002;
+    \item decorrido o prazo para a interposição de recurso, registrar no Sistema de Acompanhamento
+    de Dano ao Erário e Informações Gerenciais: o relatório da sindicância; esta solução e as
+    decisões proferidas em grau de recurso; os dados da Matriz de Responsabilização; o
+    Demonstrativo Financeiro do Débito; a Ficha de Qualificação do Responsável; e, se for o caso,
+    as informações sobre o requerimento de parcelamento e a decisão sobre seu deferimento;
+    \item juntar aos autos o Demonstrativo Financeiro do Débito individualizado, a Notificação do
+    Débito, o Termo de Reconhecimento de Dívida e os demais documentos expedidos para a elisão
+    do dano.
+  \end{enumerate}
+\end{enumerate}
+}
+
+\begin{flushright}\localData\end{flushright}
+\assinaturaAutoridade
+\clearpage
+\RestaurarCaixaFolha

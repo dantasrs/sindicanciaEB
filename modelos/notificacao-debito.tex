@@ -1,0 +1,124 @@
+% EB10-IG-13.002, ANEXO H - NOTIFICACAO DO DEBITO
+\pdfbookmark[1]{Notificação do Débito}{notificacao-debito}
+\ValidarResponsavel
+\ValidarDebito
+\CampoObrigatorio{notificacaoDebitoNumero}{numero da notificacao do debito}%
+\CampoObrigatorio{notificacaoDebitoNarrativa}{narrativa dos fatos que originaram a apuracao (Anexo H, I.a.2)}%
+\CampoObrigatorio{responsavelEnderecoResidencial}{endereco do responsavel (Anexo H)}%
+\clearpage
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{1.5em}
+\begin{center}
+  \textbf{NOTIFICAÇÃO Nº \ValorCampo{notificacaoDebitoNumero}}\\
+  NUP: \getNup
+\end{center}
+\begin{flushright}\localData\end{flushright}
+\noindent Sr(a) \ValorCampo{responsavelNome}\\
+CPF: \ValorCampo{responsavelCPF}\\
+Endereço: \ValorCampo{responsavelEnderecoResidencial}
+
+\vspace{1em}
+\noindent\textbf{I -- OBJETO}
+\begin{enumerate}[label=\alph*),leftmargin=*]
+\item Cumprindo o disposto nas Instruções Gerais para a Apuração de Irregularidades Administrativas
+no Âmbito do Exército (EB10-IG-13.002), encaminho a Vossa Senhoria a presente Notificação, com as
+seguintes considerações:
+  \begin{enumerate}[label=\arabic*.]
+  \item que os processos de ressarcimento de dano devem pautar-se pelos princípios do devido
+  processo legal, da racionalidade administrativa, da economia processual, da celeridade, da
+  ampla defesa e do contraditório;
+  \item que nas \ValorCampo{notificacaoDebitoNarrativa}, foram apontadas irregularidades,
+  confirmadas em sindicância;
+  \item que, pela \getPortaria, foi instaurada a sindicância NUP \getNup, com a finalidade de
+  apurar os fatos, identificar os responsáveis e quantificar os danos ao erário\SeCampoPreenchido{notificacaoDebitoLocal}{, em virtude de irregularidades ocorridas em \ValorCampo{notificacaoDebitoLocal}}\SeCampoPreenchido{notificacaoDebitoPeriodo}{ no período de \ValorCampo{notificacaoDebitoPeriodo}};
+  \item que na apuração restou comprovado dano ao erário e foram indicados os responsáveis pelos
+  respectivos danos, tudo registrado no relatório e em seus anexos;
+  \item que, no Demonstrativo Financeiro do Débito anexo, consta que Vossa Senhoria, em virtude
+  das funções à época exercidas, foi responsabilizado(a) pelo dano abaixo especificado:
+  \end{enumerate}
+\end{enumerate}
+{\small\renewcommand{\arraystretch}{1.4}%
+\noindent\begin{tabularx}{\linewidth}{|X|X|r|r|l|}
+\hline
+\textbf{Nome} & \textbf{Função} & \textbf{Original (R\$)} & \textbf{Atualizado (R\$)} & \textbf{Responsabilidade}\\\hline
+\ValorCampo{responsavelNome} & \ValorCampo{responsavelFuncao} & \ValorCampo{debitoValorOriginal} & \ValorCampo{debitoValorAtualizado}\SeCampoPreenchido{debitoDataAtualizacao}{ em \ValorCampo{debitoDataAtualizacao}} & \TextoTipoResponsabilidade\\\hline
+\end{tabularx}}
+\begin{enumerate}[label=\alph*),leftmargin=*,start=2]
+\item Fica Vossa Senhoria notificado(a), pelo presente documento, de que lhe foram imputados débitos
+no valor de R\$ \ValorCampo{debitoValorOriginal} (\ValorCampo{debitoValorExtenso}).
+\item Os valores da dívida foram atualizados até \SeCampoVazio{debitoDataAtualizacao}{\rule{3cm}{0.4pt}}\ValorCampo{debitoDataAtualizacao},
+e o recolhimento deverá ser efetuado, após nova atualização, via GRU ou por meio de desconto em
+contracheque, mediante assinatura do Termo de Reconhecimento de Dívida anexo, observado o disposto
+no Regulamento de Administração do Exército (EB10-R-01.003) e os limites da legislação em vigor,
+ou, conforme o caso, pela entrega de bem de características iguais ou superiores ao danificado ou
+extraviado ou pela prestação de serviço que restitua as instalações ou o bem às condições
+anteriores, mediante declaração do Fiscal Administrativo acerca da adequação dessas formas de
+ressarcimento.
+\end{enumerate}
+
+\noindent\textbf{II -- INFORMAÇÕES COMPLEMENTARES}
+\begin{enumerate}[label=\alph*),leftmargin=*]
+\item A presente Notificação tem como objetivo dar o devido conhecimento sobre o valor do dano ao
+erário e proporcionar pronta oportunidade de ressarcimento.
+\item A segunda via desta Notificação, com o ciente de Vossa Senhoria, datada, com a confirmação do
+endereço atual, da identidade e do CPF, deverá ser restituída a esta organização militar.
+\item O ciente na segunda via não importa concordância com o teor desta Notificação ou da
+sindicância, apenas declara o conhecimento de seus termos, e não inicia prazo de preclusão.
+\item Esta Notificação é independente de eventual processo criminal em tramitação na Justiça Militar.
+\end{enumerate}
+
+\noindent\textbf{III -- BASE LEGAL}
+\begin{enumerate}[label=\alph*),leftmargin=*]
+\item O não recolhimento do valor do dano ao erário ensejará a continuação da atualização, de
+acordo com a legislação em vigor.
+\item Conforme a Súmula nº 227 do TCU, o recolhimento parcial da dívida por um dos devedores
+solidários não exonera Vossa Senhoria da responsabilidade pela quantia restante.
+\item Nada obsta que Vossa Senhoria realize qualquer recolhimento, que será considerado para
+abatimento do total (Súmula nº 128 do TCU); a quitação dos responsáveis solidários fica
+condicionada ao recolhimento da totalidade da dívida.
+\item Na aposição do ciente por procurador, o traslado da procuração deverá acompanhar esta
+Notificação, sob pena de ser feita por edital publicado no Diário Oficial da União.
+\end{enumerate}
+
+\noindent\textbf{IV -- PRAZOS PARA A ELISÃO DO DANO}
+\begin{enumerate}[label=\alph*),leftmargin=*]
+\item Vossa Senhoria tem o prazo de quinze dias, a contar do recebimento desta Notificação, para
+recolher aos cofres da União os valores correspondentes aos danos apurados, conforme o
+Demonstrativo Financeiro do Débito anexo.
+\item O valor poderá, a pedido do interessado, ser dividido em até sessenta parcelas mensais,
+descontadas em contracheque ou recolhidas por GRU, nos termos da legislação em vigor.
+\item Vossa Senhoria tem o prazo de dez dias, a contar da data da ciência, para apresentar recurso
+contra a decisão ou requerimento de parcelamento da dívida.
+\item Ultrapassado o prazo de quinze dias sem o pagamento espontâneo, o valor poderá ser descontado
+compulsoriamente em contracheque, em parcela única ou no menor número possível de parcelas,
+independentemente de autorização, bem como compensado com valores que, a qualquer título, lhe
+sejam devidos pelo Comando do Exército, com descontos complementares a título de ajuste de contas.
+\item A dívida será atualizada mensalmente, e o descumprimento das condições de recolhimento poderá
+ensejar a inscrição no CADIN e na Dívida Ativa da União, o ajuizamento de ação de cobrança ou a
+instauração de Tomada de Contas Especial.
+\end{enumerate}
+
+\noindent\textbf{V -- ANEXOS}: a) cópia do relatório e da solução da sindicância; b) cópia da Matriz
+de Responsabilização; c) cópia da Ficha de Qualificação do Responsável; d) cópia do Demonstrativo
+Financeiro do Débito; e e) Termo de Reconhecimento de Dívida.
+
+\assinaturaCentral{\SeCampoVazio{notificacaoDebitoResponsavelExecucao}{\getSindicantePosto\ \getSindicanteNome}\ValorCampo{notificacaoDebitoResponsavelExecucao}}{Responsável pela execução da Notificação}
+
+\vspace{1em}
+\noindent\textbf{NOTIFICADO}\\[0.5em]
+Nome: \rule{11cm}{0.4pt}\\[0.5em]
+Endereço: \rule{10.3cm}{0.4pt}\\[0.5em]
+Identidade: \rule{4.5cm}{0.4pt}\quad CPF: \rule{4.5cm}{0.4pt}\\[0.5em]
+Local e data: \rule{9.6cm}{0.4pt}
+\assinaturaCentral{Notificado ou procurador}{}
+
+\noindent\begin{minipage}[t]{0.48\linewidth}\small
+\textbf{1ª TESTEMUNHA} -- ( ) assinada pelo responsável ou procurador; ( ) recusa em assinar.\\[0.3em]
+Nome: \hrulefill\\ Cargo/Função: \hrulefill\\ Identidade: \hrulefill\\ Data/Hora: \hrulefill\\ Assinatura: \hrulefill
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\small
+\textbf{2ª TESTEMUNHA} -- ( ) assinada pelo responsável ou procurador; ( ) recusa em assinar.\\[0.3em]
+Nome: \hrulefill\\ Cargo/Função: \hrulefill\\ Identidade: \hrulefill\\ Data/Hora: \hrulefill\\ Assinatura: \hrulefill
+\end{minipage}
+\clearpage
