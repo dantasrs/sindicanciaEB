@@ -1,14 +1,8 @@
 # Histórico de versões
 
-## Não lançado
-
-### Novidades
-
-- Pacote do usuário: `sindicanciaEB.zip`, anexado a cada release, com só o necessário para preencher e compilar (modelos, dados, assistente, manual em PDF, `LEIA-ME.txt` e os atalhos `compilar.bat` e `compilar.sh`). Montado por `ferramentas/empacotar.sh` e testado no CI: compila e gera as peças em `pecas/`.
-
 ## 2.3.0 - 2026-12-03
 
-Versão do assistente passo a passo, do parcelamento da dívida em dano ao erário e da separação das peças em PDFs próprios. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.2.0 compilam sem mudança, e o `main.pdf` continua saindo com os autos completos.
+Versão do assistente passo a passo, do parcelamento da dívida em dano ao erário, da separação das peças em PDFs próprios e do pacote do usuário. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.2.0 compilam sem mudança, e o `main.pdf` continua saindo com os autos completos.
 
 ### Novidades
 
@@ -17,6 +11,7 @@ Versão do assistente passo a passo, do parcelamento da dívida em dano ao erár
 - parcelamento da dívida em sindicância de dano ao erário: modelos `requerimento-parcelamento` (Anexo I) e `decisao-parcelamento` (Anexo J) das EB10-IG-13.002, com `\parcelamentoDecisao{deferido|indeferido}` (art. 13, III e IV; art. 35) (#44);
 - lista de conferência humana dos arts. 9º e 10 das EB10-IG-13.002 (pagamento indevido de pessoal) no manual e no mapa de conformidade (#44);
 - ADR 0005: os Anexos A, K, L e M das EB10-IG-13.002 ficam fora do projeto (#44);
+- pacote do usuário: `sindicanciaEB.zip`, anexado ao release, com só o necessário para preencher e compilar (modelos, dados, assistente, manual em PDF, `LEIA-ME.txt` e os atalhos `compilar.bat` e `compilar.sh`, que compilam com `latexmk` e LuaLaTeX e abrem a pasta `pecas/`) (#55);
 - manual: seções "Assistente passo a passo" e "Peças em PDFs separados".
 
 ### Validações novas
