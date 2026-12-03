@@ -819,6 +819,10 @@
       \ClassError{sindicancia}{Modelo '#1' nao encontrado}{Crie modelos/#1.tex ou anexos/#1.tex.}%
     }%
   }%
+  \ifsind@pecaaberta
+    \global\sind@pecaabertafalse
+    \ClassWarning{sindicancia}{Peca '#1' sem marcador de PDF (\string\pdfbookmark); ela nao entra no mapa de pecas nem sai em PDF separado}%
+  \fi
   \limparDataDocumento
 }
 

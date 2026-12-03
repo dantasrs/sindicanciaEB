@@ -9,14 +9,20 @@
 -- leva junto as páginas do documento juntado. Nome: <ordem>-<modelo>[-<número>].pdf,
 -- com o número só nas peças repetíveis.
 --
--- Em pecas/.registro guarda a lista dos PDFs que ele próprio gerou. A cada
--- execução apaga só os PDFs desse registro e grava a nova leva; arquivos do
--- usuário em pecas/ nunca são tocados. Se algo falhar antes da troca, pecas/
--- fica como estava.
+-- Em pecas/.registro guarda a lista dos PDFs que ele próprio gerou; arquivos do
+-- usuário em pecas/ nunca são tocados. Todas as peças são geradas antes na pasta
+-- de trabalho <nome>.recorte/, fora de pecas/. Se o mapa for inválido, um recorte
+-- falhar ou um nome novo colidir com arquivo do usuário, pecas/ não é criada nem
+-- alterada (a pasta de trabalho fica, com o .log, para diagnóstico). Na troca,
+-- apaga os PDFs do registro anterior e para se algum não puder ser apagado (ex.
+-- aberto no leitor, no Windows), antes de mover qualquer PDF novo; depois move
+-- os novos um a um. O registro é regravado a cada passo e lista sempre o que
+-- de fato está em pecas/, mesmo que a troca pare no meio.
 
 local pdf = arg[1] or "main.pdf"
 local base = pdf:gsub("%.pdf$", "")
 local pasta = (pdf:match("^(.*)/[^/]*$") or ".") .. "/pecas"
+local trabalho = base .. ".recorte"
 
 local function falhar(msg)
   io.stderr:write("separar-pecas: " .. msg .. "\n")
@@ -29,8 +35,6 @@ local pecas = {}
 for linha in mapa:lines() do
   local modelo, inicio, numero, titulo = linha:match("^([^|]+)|(%d+)|([^|]*)|(.*)$")
   if modelo then
-    -- o número vem dos dados do usuário: só letras, dígitos e hífen no nome do arquivo
-    numero = numero:gsub("[^%w-]+", "-")
     pecas[#pecas + 1] = { modelo = modelo, inicio = tonumber(inicio), numero = numero, titulo = titulo }
   end
 end
@@ -58,20 +62,44 @@ if f_reg then
   f_reg:close()
 end
 
+-- Título como string hexadecimal UTF-16BE do PDF: nenhum caractere do título passa
+-- pelo TeX, então "}", "%", "#" ou "\\" vindos dos dados não quebram o recorte.
+local function titulo_pdf(titulo)
+  local hex = { "<FEFF" }
+  for _, c in utf8.codes(titulo, true) do
+    if c > 0xFFFF then
+      c = c - 0x10000
+      hex[#hex + 1] = string.format("%04X%04X", 0xD800 + (c >> 10), 0xDC00 + (c & 0x3FF))
+    else
+      hex[#hex + 1] = string.format("%04X", c)
+    end
+  end
+  return table.concat(hex) .. ">"
+end
+
 local digitos = #pecas > 99 and 3 or 2
-local trabalho = pasta .. "/.recorte"
-lfs.mkdir(pasta)
+for i, p in ipairs(pecas) do
+  -- modelo e número viram só letras, dígitos e hífen, o mesmo que nome_seguro aceita
+  p.nome = string.format("%0" .. digitos .. "d-%s", i, p.modelo:gsub("[^%w-]+", "-"))
+    .. (p.numero ~= "" and "-" .. p.numero:gsub("[^%w-]+", "-") or "")
+  if not nome_seguro(p.nome .. ".pdf") then falhar("nome de peça inválido: " .. p.nome .. ".pdf") end
+  p.fim = pecas[i + 1] and pecas[i + 1].inicio - 1 or total
+  if p.fim < p.inicio or p.inicio < 1 then
+    falhar(string.format("a peça %s começa na página %d, na mesma página da peça seguinte ou depois dela; "
+      .. "cada \\GerarDocumento precisa começar em página nova (verifique \\newpage/\\clearpage no main.tex)",
+      p.nome, p.inicio))
+  end
+end
+
 lfs.mkdir(trabalho)
 local geradas = {}
 
-for i, p in ipairs(pecas) do
-  local fim = pecas[i + 1] and pecas[i + 1].inicio - 1 or total
-  local nome = string.format("%0" .. digitos .. "d-%s", i, p.modelo)
-    .. (p.numero ~= "" and "-" .. p.numero or "")
+for _, p in ipairs(pecas) do
+  local nome, fim = p.nome, p.fim
   local tex = trabalho .. "/" .. nome .. ".tex"
   local f = assert(io.open(tex, "w"))
-  f:write("\\documentclass{article}\n\\usepackage{pdfpages}\n\\usepackage{hyperref}\n",
-    "\\hypersetup{pdftitle={\\detokenize{", p.titulo, "}}}\n",
+  f:write("\\documentclass{article}\n\\usepackage{pdfpages}\n",
+    "\\directlua{pdf.setinfo(\"/Title ", titulo_pdf(p.titulo), "\")}\n",
     "\\begin{document}\n\\includepdf[pages=", p.inicio, "-", fim, "]{", pdf, "}\n\\end{document}\n")
   f:close()
   local ok = os.execute('lualatex -interaction=batchmode -halt-on-error -output-directory="'
@@ -87,14 +115,36 @@ for _, nome in ipairs(geradas) do
     falhar(pasta .. "/" .. nome .. " já existe e não foi gerado por este script; renomeie-o ou mova-o")
   end
 end
-for nome in pairs(anteriores) do os.remove(pasta .. "/" .. nome) end
-for _, nome in ipairs(geradas) do
-  assert(os.rename(trabalho .. "/" .. nome, pasta .. "/" .. nome))
+
+local function gravar_registro(nomes)
+  table.sort(nomes)
+  local f = assert(io.open(registro, "w"))
+  f:write("# PDFs gerados por ferramentas/separar-pecas.lua; apagados e refeitos a cada compilação.\n",
+    table.concat(nomes, "\n"), "\n")
+  f:close()
 end
-local f_novo = assert(io.open(registro, "w"))
-f_novo:write("# PDFs gerados por ferramentas/separar-pecas.lua; apagados e refeitos a cada compilação.\n",
-  table.concat(geradas, "\n"), "\n")
-f_novo:close()
+
+local presos = {}
+for nome in pairs(anteriores) do
+  local caminho = pasta .. "/" .. nome
+  os.remove(caminho)
+  if lfs.attributes(caminho) then presos[#presos + 1] = nome end
+end
+if #presos > 0 then
+  gravar_registro(presos)
+  falhar("não foi possível apagar " .. pasta .. "/" .. table.concat(presos, ", " .. pasta .. "/")
+    .. " (aberto em outro programa?); feche-o e compile de novo. Nenhum PDF novo foi movido")
+end
+
+lfs.mkdir(pasta)
+local movidas = {}
+gravar_registro(movidas)
+for _, nome in ipairs(geradas) do
+  local ok, erro = os.rename(trabalho .. "/" .. nome, pasta .. "/" .. nome)
+  if not ok then falhar("não foi possível mover " .. nome .. " para " .. pasta .. ": " .. tostring(erro)) end
+  movidas[#movidas + 1] = nome
+  gravar_registro(movidas)
+end
 
 for arquivo in lfs.dir(trabalho) do
   if arquivo ~= "." and arquivo ~= ".." then os.remove(trabalho .. "/" .. arquivo) end
