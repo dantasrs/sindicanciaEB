@@ -86,6 +86,7 @@ jobs:
             check_rule_rejected tests/falha-cronologia.tex falha-cronologia "cronologica: despacho"
             check_rule_rejected tests/falha-prorrogacao-48h.tex falha-prorrogacao-48h "antecedencia inferior a 48 horas"
             check_rule_rejected tests/falha-inquiricao-duracao.tex falha-inquiricao-duracao "superior a quatro horas"
+            check_rule_rejected tests/falha-alegacoes-prazo.tex falha-alegacoes-prazo "Error: Prazo de alega"
 
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
