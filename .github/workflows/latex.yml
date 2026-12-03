@@ -103,6 +103,8 @@ jobs:
             check_rule_rejected tests/falha-canal-ar-sem-dano.tex falha-canal-ar-sem-dano "so vale para dano"
             check_rule_rejected tests/falha-parcelamento-60.tex falha-parcelamento-60 "a sessenta parcelas"
 
+            texlua tests/pecas.test.lua
+
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
 

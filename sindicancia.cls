@@ -770,10 +770,38 @@
   \endgroup
 }
 
+% Mapa das peças: uma linha "modelo|página inicial|título" por peça em
+% \jobname.pecas, ao lado do PDF. O título é o do primeiro marcador de PDF do
+% modelo; a página é a física, gravada na expedição da página do marcador.
+% ferramentas/separar-pecas.lua lê o mapa e recorta o PDF em pecas/.
+\newwrite\sind@mapapecas
+\newif\ifsind@pecaaberta
+\AtBeginDocument{%
+  \immediate\openout\sind@mapapecas=\jobname.pecas\relax
+  \NewCommandCopy\sind@pdfbookmarkoriginal\pdfbookmark
+  \RenewDocumentCommand\pdfbookmark{O{0}mm}{%
+    \sind@registrarpeca{#2}%
+    \sind@pdfbookmarkoriginal[#1]{#2}{#3}%
+  }%
+}
+\newcommand{\sind@registrarpeca}[1]{%
+  \ifsind@pecaaberta
+    \global\sind@pecaabertafalse
+    \protected@edef\sind@pecatitulo{#1}%
+    \edef\sind@tmp{%
+      \write\sind@mapapecas{%
+        \sind@pecamodelo|\noexpand\the\ReadonlyShipoutCounter|%
+        \unexpanded\expandafter{\sind@pecatitulo}}}%
+    \sind@tmp
+  \fi
+}
+
 % Seleciona modelos por nome, procurando primeiro em modelos/ e depois em anexos/.
 \newcommand{\GerarDocumento}[1]{%
   \ValidarEstadoDocumento{#1}%
   \ValidarDataDocumentoParaModelo{#1}%
+  \gdef\sind@pecamodelo{#1}%
+  \global\sind@pecaabertatrue
   \InputIfFileExists{modelos/#1.tex}{}{%
     \InputIfFileExists{anexos/#1.tex}{}{%
       \ClassError{sindicancia}{Modelo '#1' nao encontrado}{Crie modelos/#1.tex ou anexos/#1.tex.}%

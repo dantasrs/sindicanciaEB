@@ -28,6 +28,9 @@
 /build/
 /dist/
 
+# Peças separadas geradas a cada compilação do main.tex (podem ter dados reais)
+pecas/
+
 # Temporários
 *.tmp
 *.bak

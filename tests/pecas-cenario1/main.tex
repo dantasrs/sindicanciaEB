@@ -1,0 +1,11 @@
+% Cenário 1 da separação por peça (#48): capa e termo de abertura ativados.
+% Compilado por tests/pecas.test.lua; o nome main.tex aciona o recorte do .latexmkrc.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\begin{document}
+\input{dados/dados-anexo-c-capa.tex}
+\GerarDocumento{capa}
+
+\input{dados/dados-anexo-d-termo-abertura.tex}
+\GerarDocumento{termo-abertura}
+\end{document}
