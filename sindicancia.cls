@@ -1563,6 +1563,11 @@
   \gdef\@certidaoTexto{}%
   \gdef\@certidaoCiencia{}%
   \gdef\@certidaoVariante{decurso-prazo}%
+  \gdef\@certidaoDataAto{}%
+  \gdef\@certidaoAto{}%
+  \gdef\@certidaoPessoa{}%
+  \gdef\@certidaoProrrogacaoDias{}%
+  \gdef\@certidaoBoletim{}%
 }
 \newcommand{\novaCertidao}{\sind@limparCertidao}
 
@@ -1574,6 +1579,17 @@
 \newcommand{\certidaoTexto}[1]{\gdef\@certidaoTexto{#1}\gdef\@certidaoVariante{ocorrencia}}
 \newcommand{\certidaoCiencia}[1]{\gdef\@certidaoCiencia{#1}}
 \newcommand{\certidaoVariante}[1]{\gdef\@certidaoVariante{#1}}
+% Variantes dos arts. 9º, 10, § 2º, e 31, § 2º.
+\newcommand{\certidaoDataAto}[1]{\gdef\@certidaoDataAto{#1}}
+\newcommand{\certidaoAto}[1]{\gdef\@certidaoAto{#1}}
+\newcommand{\certidaoPessoa}[1]{\gdef\@certidaoPessoa{#1}}
+\newcommand{\certidaoProrrogacaoDias}[1]{\gdef\@certidaoProrrogacaoDias{#1}}
+\newcommand{\certidaoBoletim}[1]{\gdef\@certidaoBoletim{#1}}
+\newcommand{\getCertidaoDataAto}{\@certidaoDataAto}
+\newcommand{\getCertidaoAto}{\@certidaoAto}
+\newcommand{\getCertidaoPessoa}{\@certidaoPessoa}
+\newcommand{\getCertidaoProrrogacaoDias}{\@certidaoProrrogacaoDias}
+\newcommand{\getCertidaoBoletim}{\@certidaoBoletim}
 
 \sind@limparCertidao
 
@@ -1598,7 +1614,24 @@
     \ifdefstring{\@certidaoVariante}{ocorrencia}{\CampoObrigatorioRaw{certidaoTexto}{texto da ocorrência certificada}}{%
       \ifdefstring{\@certidaoVariante}{ciencia}{\CampoObrigatorioRaw{certidaoCiencia}{ato de ciência certificado}}{%
         \ifdefstring{\@certidaoVariante}{ausencia-sindicado}{}{%
-          \ClassError{sindicancia}{Variante de certidao invalida}{Use decurso-prazo, ocorrencia, ciencia ou ausencia-sindicado.}%
+        \ifdefstring{\@certidaoVariante}{nao-comparecimento-sindicado}{%
+          \CampoObrigatorioRaw{certidaoNumeroDocumento}{número do documento de notificação}%
+          \CampoObrigatorioRaw{certidaoDataDocumento}{data do documento de notificação}%
+          \CampoObrigatorioRaw{certidaoDataAto}{data da sessão de interrogatório}}{%
+        \ifdefstring{\@certidaoVariante}{inercia-sindicado}{%
+          \CampoObrigatorioRaw{certidaoNumeroDocumento}{número do documento de notificação}%
+          \CampoObrigatorioRaw{certidaoDataDocumento}{data do documento de notificação}%
+          \CampoObrigatorioRaw{certidaoAto}{ato para o qual o sindicado foi notificado}}{%
+        \ifdefstring{\@certidaoVariante}{testemunha-ausente}{%
+          \CampoObrigatorioRaw{certidaoPessoa}{nome da testemunha}%
+          \CampoObrigatorioRaw{certidaoNumeroDocumento}{número do documento de convocação}%
+          \CampoObrigatorioRaw{certidaoDataDocumento}{data do documento de convocação}%
+          \CampoObrigatorioRaw{certidaoAto}{conduta da testemunha (ausência ou recusa)}}{%
+        \ifdefstring{\@certidaoVariante}{publicacao-prorrogacao}{%
+          \CampoObrigatorioRaw{certidaoProrrogacaoDias}{dias de prorrogação}%
+          \CampoObrigatorioRaw{certidaoBoletim}{boletim interno da publicação}}{%
+          \ClassError{sindicancia}{Variante de certidao invalida}{Use decurso-prazo, ocorrencia, ciencia, ausencia-sindicado, nao-comparecimento-sindicado, inercia-sindicado, testemunha-ausente ou publicacao-prorrogacao.}%
+        }}}}%
         }%
       }%
     }%

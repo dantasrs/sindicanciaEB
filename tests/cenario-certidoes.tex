@@ -1,0 +1,26 @@
+% Variantes de certidão dos arts. 9º, 10, § 2º, e 31, § 2º.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\begin{document}
+\input{dados/dados-anexo-v-certidao.tex}
+\certidaoVariante{nao-comparecimento-sindicado}
+\certidaoDataAto{10 de junho de 2026}
+\GerarDocumento{certidao}
+
+\input{dados/dados-anexo-v-certidao.tex}
+\certidaoVariante{inercia-sindicado}
+\certidaoAto{apresentar defesa prévia}
+\GerarDocumento{certidao}
+
+\input{dados/dados-anexo-v-certidao.tex}
+\certidaoVariante{testemunha-ausente}
+\certidaoPessoa{NOME DA TESTEMUNHA}
+\certidaoAto{deixou de comparecer, sem justo motivo, para depor em 12 de junho de 2026}
+\GerarDocumento{certidao}
+
+\input{dados/dados-anexo-v-certidao.tex}
+\certidaoVariante{publicacao-prorrogacao}
+\certidaoProrrogacaoDias{20}
+\certidaoBoletim{BI nº 100, de 5 de junho de 2026}
+\GerarDocumento{certidao}
+\end{document}

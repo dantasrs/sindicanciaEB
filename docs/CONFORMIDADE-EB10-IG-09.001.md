@@ -75,6 +75,7 @@ O LaTeX não consegue confirmar sozinho:
 
 - veracidade, suficiência e pertinência das provas;
 - dias de expediente, feriados e suspensões de prazo;
+- prazos da autoridade instauradora: solução em dez dias úteis após o recebimento dos autos e diligências complementares de até vinte dias corridos, prorrogáveis por decisão fundamentada (art. 34). Registre-os com `\registrarPrazo`;
 - entrega real, identidade de quem recebeu e validade da ciência;
 - fundamento jurídico concreto do sigilo ou do tratamento de dados;
 - vigência e redação atual de normas externas;
