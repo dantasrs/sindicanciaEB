@@ -348,6 +348,18 @@ ampla defesa%
     não prestou compromisso, em razão de \@testemunhaDispensaCompromisso%
   }%
 }
+% Anexo P: a advertência do art. 346 do CPM só cabe a quem prestou compromisso.
+\newcommand{\TextoAdvertenciaTestemunha}{%
+  \ifcsempty{@testemunhaDispensaCompromisso}{%
+    foi alertada sobre o conteúdo do art. 346 do Código Penal Militar (CPM), que trata do crime de falso testemunho e falsa perícia%
+  }{%
+    foi alertada sobre as consequências legais de declaração falsa%
+  }%
+}
+% Fecho dos Anexos P e Q quando há testemunhas da inquirição.
+\newcommand{\TextoSigiloTestemunhasInquiricao}{%
+  \SeCampoPreenchido{testemunhaInquiricaoNome}{, inclusive pelas testemunhas que presenciaram a inquirição sob o compromisso de guardar o sigilo do que foi dito}%
+}
 \newcommand{\TextoSegredoProfissionalTestemunha}{%
   \ifcsempty{@testemunhaSegredoProfissional}{}{%
     Declarou estar sujeita a segredo profissional quanto a \@testemunhaSegredoProfissional\ e foi desobrigada por \@testemunhaDesobrigadaPor. %
