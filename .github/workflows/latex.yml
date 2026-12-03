@@ -33,6 +33,7 @@ jobs:
             tests/cenario-certidoes.tex
             tests/cenario-dano-erario.tex
             examples/demo.tex
+            doc/sindicanciaEB-manual.tex
           latexmk_use_lualatex: true
           texlive_version: 2026
           os: debian
@@ -130,6 +131,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Versão ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v2.0.0' }}
           body_path: CHANGELOG.md
-          files: build/sindicanciaEB-demo.pdf
+          files: |
+            build/sindicanciaEB-demo.pdf
+            build/sindicanciaEB-manual.pdf
           fail_on_unmatched_files: true
           make_latest: true

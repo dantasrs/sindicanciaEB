@@ -1,0 +1,505 @@
+% Manual do usuário do sindicanciaEB.
+% Compile a partir da raiz do repositório (o manual lista os arquivos de dados/):
+%   latexmk -lualatex -outdir=build doc/sindicanciaEB-manual.tex
+% O índice usa o estilo gind.ist (configurado em .latexmkrc).
+\documentclass[a4paper]{ltxdoc}
+\usepackage[brazilian]{babel}
+\shorthandoff{"}% o pacote doc usa " no índice
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,array}
+\usepackage{listings}
+\usepackage[hyperindex=false,colorlinks,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{bookmark}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces,breaklines,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},backgroundcolor=\color{black!3},
+  extendedchars=true,inputencoding=utf8,literate=
+  {á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+  {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {º}{{\textordmasculine}}1
+  {ª}{{\textordfeminine}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ç}{{\c C}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+  {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Â}{{\^A}}1 {Ê}{{\^E}}1 {Ô}{{\^O}}1 {§}{{\S}}1 {–}{{--}}1}
+
+\newcommand{\pacote}{\textsf{sindicanciaEB}}
+\newcommand{\arquivo}[1]{\texttt{#1}}
+\newcommand{\valor}[1]{\texttt{#1}}
+\newcommand{\norma}[1]{\textsc{#1}}
+% \comando{nome}{argumentos}: descreve um comando público (margem + índice).
+\newcommand{\comando}[2]{\par\smallskip\DescribeMacro{#1}\noindent\texttt{\string#1#2}\par\nopagebreak}
+
+\EnableCrossrefs
+\PageIndex
+\IndexPrologue{\section*{Índice de comandos}%
+  \addcontentsline{toc}{section}{Índice de comandos}%
+  Os números indicam as páginas em que cada comando é descrito.}
+\setcounter{IndexColumns}{2}
+
+\title{O pacote \pacote\thanks{Este manual descreve a versão 2.2.0 (em desenvolvimento).}\\[0.3em]
+  \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
+\author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+O \pacote\ é uma classe \LaTeX\ e um conjunto de modelos para produzir as peças de uma sindicância
+conforme as Instruções Gerais para a Elaboração de Sindicância no Âmbito do Exército Brasileiro
+(EB10-IG-09.001, 2ª edição, 2024) e, nas apurações de dano ao erário, as Instruções Gerais
+para a Apuração de Irregularidades Administrativas (EB10-IG-13.002, 2026). Os dados do caso
+ficam separados do texto das peças. A classe confere, durante a compilação, as regras objetivas da
+norma: prazos, ordem das oitivas, precedência do sindicante, cronologia e documentos obrigatórios.
+\end{abstract}
+
+\begin{center}\fbox{\begin{minipage}{0.9\linewidth}\small
+\textbf{Aviso.} Este é um projeto independente e não oficial. Ele auxilia na preparação material
+dos documentos, mas não substitui a norma vigente, a orientação da autoridade competente nem a
+revisão jurídica e administrativa de cada caso. O repositório público contém somente dados
+fictícios: trabalhe um caso real apenas em uma cópia privada (seção~\ref{sec:lgpd}).
+\end{minipage}}\end{center}
+
+\tableofcontents
+\newpage
+
+% ====================================================================
+\section{Introdução}
+
+Uma sindicância produz dezenas de peças com os mesmos dados (portaria, NUP, sindicante, sindicado)
+e com prazos e formalidades que a norma fixa. O \pacote\ resolve isso em três camadas:
+
+\begin{description}
+\item[\arquivo{dados/}] o que muda em cada caso: um arquivo de dados comuns
+  (\arquivo{dados-sindicancia.tex}) e um arquivo por peça;
+\item[\arquivo{modelos/}] o texto e a estrutura de cada peça, seguindo os anexos da norma;
+\item[\arquivo{sindicancia.cls}] os comandos, as validações e a formatação comuns.
+\end{description}
+
+O arquivo \arquivo{main.tex} escolhe quais peças gerar e em que ordem. No uso cotidiano, você altera
+somente \arquivo{dados/} e \arquivo{main.tex}.
+
+\subsection{Normas cobertas}
+
+\begin{itemize}
+\item EB10-IG-09.001 (Portaria C Ex nº 2.394/2024), aplicada às portarias publicadas a partir
+  de 1º de janeiro de 2025, com os Anexos A a AA;
+\item EB10-IG-13.002 (Portaria C Ex nº 2.730/2026), nas sindicâncias de dano ao erário, com os
+  Anexos B e D a H (seção~\ref{sec:dano}).
+\end{itemize}
+
+As normas estão em \arquivo{bases/}. As interpretações de trechos ambíguos estão registradas em
+\arquivo{docs/adr/}, e os termos da norma, com o comando correspondente, em
+\arquivo{docs/GLOSSARIO.md}.
+
+% ====================================================================
+\section{Instalação e primeiro PDF}
+
+\subsection{Requisitos}
+
+Você precisa de uma distribuição \TeX\ recente (\TeX\,Live ou MiK\TeX) com Lua\LaTeX. A classe usa
+\textsf{fontspec} e uma tabela em Lua, por isso \emph{não} funciona com pdf\LaTeX. A fonte é Times New
+Roman, se instalada; na falta dela, Liberation Serif ou \TeX\ Gyre Termes.
+
+\subsection{Obter o projeto}
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/dantasrs/sindicanciaEB.git
+cd sindicanciaEB
+\end{lstlisting}
+
+Para um caso real, faça antes uma cópia \emph{privada} do repositório.
+
+\subsection{Gerar a primeira peça}
+
+\begin{enumerate}
+\item Preencha \arquivo{dados/dados-sindicancia.tex} (seção~\ref{sec:estado}).
+\item Preencha o arquivo de dados da peça, por exemplo \arquivo{dados/dados-anexo-c-capa.tex}.
+\item No \arquivo{main.tex}, retire o \verb|%| do par de linhas da peça:
+\begin{lstlisting}
+\input{dados/dados-anexo-c-capa.tex}
+\GerarDocumento{capa}
+\end{lstlisting}
+\item Compile a partir da raiz do projeto:
+\begin{lstlisting}[language=bash]
+latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
+\end{lstlisting}
+\end{enumerate}
+
+Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}.
+
+\subsection{Opções da classe}
+
+\begin{description}
+\item[\valor{permitir-placeholders}] aceita os textos fictícios dos exemplos. Existe só para os
+  testes e a demonstração pública; \emph{nunca} a use em documentos reais.
+\item[\valor{ordinario}, \valor{sumario}] rito inicial (prefira \cs{ritoSindicancia}).
+\end{description}
+
+% ====================================================================
+\section{Estado da sindicância}\label{sec:estado}
+
+O estado define quais peças são aceitas. Ele fica em \arquivo{dados/dados-sindicancia.tex}.
+
+\comando{\dataPublicacaoPortariaISO}{\marg{AAAAMMDD}}
+Data de publicação da portaria. Portarias anteriores a 20250101 são recusadas, porque seguem o
+regime normativo anterior.
+
+\comando{\dataRecebimentoPortariaISO}{\marg{AAAAMMDD}}
+Data em que o sindicante recebeu a portaria; marca o início do prazo (ADR~0001).
+
+\comando{\ritoSindicancia}{\marg{ordinario\textbar sumario}}
+Rito da sindicância (arts. 27 e 28). O sumário cabe para provas emprestadas e matéria
+exclusivamente de direito.
+
+\comando{\naturezaSindicancia}{\marg{investigatoria\textbar processual}}
+Sem sindicado identificado, a sindicância é investigatória; com sindicado, é processual e exige
+contraditório (art. 2º, § 1º). Peças de defesa, como a notificação prévia, são recusadas na
+natureza investigatória.
+
+\comando{\partePrincipalSindicancia}{\marg{nenhuma\textbar interessado\textbar sindicado}}
+Parte principal do processo. \valor{interessado} é o termo do rito sumário (art. 28, § 1º).
+
+\comando{\classificacaoSindicancia}{\marg{ostensiva\textbar sigilosa}}
+A sindicância é ostensiva em regra. Se sigilosa (art. 23), informe também:
+
+\comando{\sigiloAutoridade}{\marg{autoridade}}
+\comando{\sigiloFundamento}{\marg{fundamento}}
+\comando{\sigiloData}{\marg{data}}
+
+\subsection{Transições}
+
+\comando{\converterParaProcessual}{\marg{data}\marg{fundamento}}
+Registra que surgiu um sindicado (art. 36, § 4º). Coloque antes da primeira peça processual; a
+notificação de novo sindicado (Anexo J) vem em seguida.
+
+\comando{\converterRitoParaOrdinario}{\marg{data}\marg{fundamento}}
+Passa do rito sumário para o ordinário (art. 28, § 3º); precede a certidão do Anexo AA.
+
+% ====================================================================
+\section{Gerar documentos}
+
+\comando{\GerarDocumento}{\marg{modelo}}
+Gera a peça \arquivo{modelos/\meta{modelo}.tex} com os dados carregados até ali. Antes de gerar,
+a classe confere o estado da sindicância, a data da peça e os campos obrigatórios. A lista de
+modelos está na seção~\ref{sec:mapa}.
+
+\subsection{Datas e cronologia}
+
+\comando{\dataDocumento}{\marg{dia}\marg{mês}\marg{ano}\marg{cidade}}
+\comando{\chaveCronologica}{\marg{AAAAMMDD}}
+Cada peça tem data própria e uma chave cronológica. A classe recusa uma peça cuja chave seja
+anterior à da peça gerada antes dela: os documentos entram nos autos em ordem cronológica
+(art. 24, VII). A capa é a exceção. A data geral de abertura fica em \cs{dia}, \cs{mes}, \cs{ano} e
+\cs{cidade}, em \arquivo{dados-sindicancia.tex}.
+
+\subsection{Texto padrão, adaptado ou personalizado}
+
+Os anexos da norma são modelos exemplificativos, que devem ser adaptados a cada caso (art. 43;
+ADR~0002). O texto de cada peça pode ser ajustado sem editar \arquivo{modelos/}:
+
+\comando{\modoDocumento}{\marg{padrao\textbar adaptado\textbar personalizado}}
+\comando{\textoComplementarDocumento}{\marg{texto}}
+\comando{\textoDocumentoPersonalizado}{\marg{texto}}
+\begin{description}
+\item[\valor{padrao}] o texto do anexo;
+\item[\valor{adaptado}] o texto do anexo seguido de \cs{textoComplementarDocumento};
+\item[\valor{personalizado}] o texto integral de \cs{textoDocumentoPersonalizado}.
+\end{description}
+Cabeçalho, datas, assinaturas e validações continuam a cargo da classe. Conteúdo que a norma exige
+no ato (direitos de defesa, prazos, advertências legais) fica fora do bloco flexível sempre que
+possível; no modo personalizado, quem escreve o texto responde por ele.
+
+\subsection{Peças que se repetem}
+
+Para uma segunda testemunha, um novo despacho ou uma nova juntada, copie o arquivo de dados (por
+exemplo, \arquivo{dados-diex1.tex} para \arquivo{dados-diex2.tex}) e duplique o par
+\cs{input}\,+\,\cs{GerarDocumento} no \arquivo{main.tex}. Os arquivos repetíveis começam por um
+comando de limpeza, como \cs{novoDiex}, \cs{novoDespacho} ou \cs{novaJuntada}: mantenha-o, para
+que dados opcionais da peça anterior não sejam reaproveitados.
+
+\subsection{Foliação}
+
+As folhas são numeradas à mão, no quadro \textsf{Fl.\,\_\_\_\_} (art. 24, II). O quadro começa no
+termo de abertura e termina antes do DIEx de remessa. A capa e os Anexos A, B, Z e AA, da Seção de
+Apoio Jurídico, não recebem o quadro.
+
+% ====================================================================
+\section{Participantes}
+
+\subsection{Sindicante}
+
+O sindicante é oficial, aspirante a oficial, subtenente ou sargento aperfeiçoado, de maior
+precedência que o sindicado (art. 7º). A classe compara os postos de \cs{sindicantePosto} e
+\cs{sindicadoPosto} (tabela em \arquivo{sindicancia-postos.lua}) e recusa um sindicante de posto
+inferior.
+
+\comando{\sindicanteAntiguidade}{\marg{justificativa}}
+Obrigatório quando sindicante e sindicado têm o mesmo posto: registra por que o sindicante é mais
+antigo.
+
+\comando{\sindicanteAperfeicoamento}{\marg{curso}}
+Obrigatório quando o sindicante é sargento: registra o curso de aperfeiçoamento.
+
+\subsection{Testemunhas e denunciante}
+
+\comando{\inquiricaoTestemunhaPapel}{\marg{testemunha\textbar denunciante}}
+O modelo \valor{termo-inquiricao-denunciante} já define o papel \valor{denunciante} e imprime o
+alerta sobre denúncia improcedente (art. 8º, § 1º).
+
+\comando{\inquiricaoTestemunhaIndicadaPor}{\marg{denunciante\textbar sindicado\textbar sindicante}}
+Quem indicou a testemunha. A classe confere a ordem das oitivas: o denunciante é ouvido primeiro, e
+as testemunhas do denunciante antes das do sindicado (arts. 8º e 18).
+
+\comando{\inquiricaoJustificativaOrdem}{\marg{justificativa}}
+Permite inverter a ordem quando houver motivo, que fica registrado.
+
+% ====================================================================
+\section{Notificações}
+
+\comando{\notificacaoCanal}{\marg{direta\textbar comandante\textbar ar\textbar email\textbar edital-dou}}
+Como o sindicado é notificado. Se ele for de outra organização militar, a notificação é feita por
+intermédio do comandante (art. 32, § 2º), e o canal \valor{direta} é recusado. Os canais
+\valor{ar}, \valor{email} e \valor{edital-dou} só valem em dano ao erário
+(EB10-IG-13.002, art. 8º, §§ 2º e 3º).
+
+\comando{\notificacaoAntecedenciaDiasUteis}{\marg{dias}}
+Antecedência da notificação para diligências; no mínimo três dias úteis (art. 32).
+
+As notificações dos Anexos I, J e K imprimem sempre o rol de direitos de defesa e o prazo de três
+dias úteis para defesa prévia (art. 33, § 1º).
+
+\comando{\vistaAlegacoesPrazo}{\marg{prazo}}
+Prazo de alegações finais (Anexo U). Se usado, deve ser \valor{5 (cinco) dias corridos}
+(art. 33, § 2º).
+
+% ====================================================================
+\section{Inquirições}
+
+\comando{\PergResp}{\marg{pergunta}\marg{resposta}}
+\comando{\PergRespAberta}{\marg{pergunta}\marg{resposta}}
+Registram perguntas e respostas nos termos de inquirição. Exemplo:
+\begin{lstlisting}
+\PergResp{tinha conhecimento dos fatos}{sim, tomou conhecimento após ser notificado}
+\end{lstlisting}
+
+\comando{\modalidadeInquiricao}{\marg{presencial\textbar videoconferencia\textbar telepresencial\textbar carta-precatoria}}
+Forma da inquirição (art. 13).
+
+\comando{\inquiricaoHorarioMinutos}{\marg{início}\marg{fim}}
+\comando{\inquiricaoPausaMinutos}{\marg{minutos}}
+\comando{\inquiricaoContinuacao}{\marg{data}}
+Horários em minutos desde a meia-noite. Uma inquirição de mais de quatro horas exige pausa de
+pelo menos trinta minutos ou continuação em outra data.
+
+% ====================================================================
+\section{Juntadas}
+
+\comando{\juntadaNumero}{\marg{n}}
+Número da juntada; procura o PDF \arquivo{documentos/docjuntada\meta{n}.pdf}.
+
+\comando{\juntadaArquivo}{\marg{arquivo.pdf}}
+Outro nome de arquivo.
+
+\comando{\juntadaItens}{\marg{lista de \cs{item}}}
+Documentos relacionados no termo de juntada.
+
+\comando{\juntadaForma}{\marg{termo\textbar carimbo}}
+O art. 24, VII, admite a juntada por termo ou pelo carimbo ``Junte-se aos autos''. Com
+\valor{termo} (padrão), o modelo lavra o termo dos Anexos E e L. Com \valor{carimbo}, imprime o
+carimbo do Anexo L, com a data e a assinatura do sindicante, no canto superior esquerdo da
+primeira página do PDF juntado. Confira se o carimbo não cobre informação do documento.
+
+% ====================================================================
+\section{Certidões}
+
+\comando{\certidaoVariante}{\marg{variante}}
+Escolhe o texto da certidão (Anexo V):
+\begin{description}
+\item[\valor{decurso-prazo}] decurso de prazo;
+\item[\valor{ciencia}] ciência de ato;
+\item[\valor{ausencia-sindicado}] ausência do sindicado;
+\item[\valor{nao-comparecimento-sindicado}] não comparecimento à inquirição (art. 9º);
+\item[\valor{inercia-sindicado}] inércia do sindicado notificado (art. 9º, § 3º);
+\item[\valor{testemunha-ausente}] testemunha que falta ou se recusa a depor (art. 10, § 2º);
+\item[\valor{publicacao-prorrogacao}] publicação da prorrogação em boletim (art. 31, § 2º).
+\end{description}
+
+\comando{\certidaoDataAto}{\marg{data}}
+\comando{\certidaoAto}{\marg{ato}}
+\comando{\certidaoPessoa}{\marg{nome}}
+\comando{\certidaoProrrogacaoDias}{\marg{dias}}
+\comando{\certidaoBoletim}{\marg{boletim}}
+Dados das variantes; cada uma exige os seus.
+
+\comando{\certidaoTexto}{\marg{texto}}
+Texto livre, para ocorrências não previstas.
+
+% ====================================================================
+\section{Prazos, prorrogação e expedientes}
+
+\comando{\prorrogacaoPrazo}{\marg{prazo}}
+Deve começar pelo número de dias, por exemplo \valor{20 (vinte) dias corridos}. A classe recusa
+prorrogação acima de vinte dias (arts. 30 e 31) e pedido com menos de 48 horas de antecedência.
+
+\comando{\expedientePrioridade}{\marg{normal\textbar urgente\textbar urgentissima}}
+\comando{\expedienteFinalidade}{\marg{finalidade}}
+Pedidos de informação e requisições indicam finalidade e prioridade (art. 24, VI). No rito
+sumário, a prioridade \valor{normal} é recusada (art. 28, VI).
+
+\comando{\registrarPrazo}{\marg{ato}\marg{início}\marg{vencimento}\marg{critério}\marg{situação}}
+\comando{\registrarRecurso}{\marg{tipo}\marg{data}\marg{recorrente}\marg{situação}}
+\comando{\registrarDependenciaNormativa}{\marg{norma}\marg{tema}\marg{observação}}
+Registros de controle, impressos nos quadros do relatório. Os prazos que dependem do calendário de
+expediente ou de decisão da autoridade (art. 34) ficam para conferência humana.
+
+\subsection{Numeração de DIEx e ofícios}
+
+\comando{\proximoDiex}{\marg{número}}
+\comando{\proximoOficio}{\marg{número}}
+\comando{\registroDiex}{\marg{número}\marg{data}\marg{assunto}}
+\comando{\registroOficio}{\marg{número}\marg{data}\marg{assunto}}
+O controle fica em \arquivo{dados/controle-expedientes.tex}. Se o número da peça ficar vazio, o
+modelo usa o próximo configurado. O \LaTeX\ não incrementa a numeração: depois de emitir, registre
+o número e avance-o à mão. Assim, recompilar não consome número.
+
+% ====================================================================
+\section{Dano ao erário (EB10-IG-13.002)}\label{sec:dano}
+
+Pelo art. 5º, § 1º, da EB10-IG-13.002, a sindicância é o processo padrão para apurar e
+ressarcir dano ao erário. Os dados ficam em \arquivo{dados/dados-dano-erario.tex}.
+
+\comando{\danoErario}{\marg{sim\textbar nao}}
+Liga as regras da EB10-IG-13.002. O padrão é \valor{nao}.
+
+\comando{\tipoDano}{\marg{viatura\textbar uniao\textbar material\textbar pagamento-indevido\textbar outro}}
+Tipo de dano, que define as manifestações exigidas no relatório (art. 8º).
+
+\comando{\debitoTipoResponsabilidade}{\marg{individual\textbar solidaria}}
+Tipo de responsabilidade no Demonstrativo e na Notificação do Débito (art. 132 do RAE).
+
+Com \cs{danoErario}\verb|{sim}|:
+\begin{itemize}
+\item o relatório (Anexo W) imprime o quadro ``Manifestações obrigatórias'' e exige cada
+  \cs{manifestacao\ldots} aplicável ao tipo de dano;
+\item o relatório só compila depois de gerados a Matriz, a Ficha e o Demonstrativo, e com a
+  referência à tela do SIAFI em \cs{danoErarioSiafi} (art. 7º). A Matriz é dispensada quando o
+  prejuízo é imputado à União;
+\item a solução comum (Anexo Z) é recusada; use \valor{solucao-dano-erario} (Anexo G; ADR~0004).
+\end{itemize}
+
+Um responsável por vez: na responsabilidade solidária, gere os Anexos B, D, E, F e H uma vez para
+cada agente. Os campos do responsável (\cs{responsavelNome}, \cs{responsavelCPF}\ldots), do débito
+(\cs{debitoValorOriginal}\ldots) e das manifestações estão comentados no arquivo de dados
+(apêndice~\ref{sec:dados}).
+
+% ====================================================================
+\section{Mapa de documentos}\label{sec:mapa}
+
+\begingroup\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\ttfamily\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\textbf{Anexo} & \textbf{Documento} & \normalfont\textbf{Modelo (\cs{GerarDocumento})}\\\midrule
+\endhead
+A & Portaria de instauração & portaria-instauracao\\
+B & Portaria decorrente de denúncia anônima & portaria-denuncia-anonima\\
+C & Capa dos autos & capa\\
+D & Termo de abertura & termo-abertura\\
+E/L & Juntada & juntada\\
+F & Designação de escrivão & designacao-escrivao\\
+G & Compromisso de escrivão & compromisso-escrivao\\
+H & Despacho & despacho\\
+I & Notificação prévia & notificacao-previa\\
+J & Notificação de novo sindicado & notificacao-novo-sindicado\\
+K & Notificação de diligências complementares & notificacao-diligencias-complementares\\
+M & Comparecimento de sindicado & comparecimento-sindicado\\
+N & Comparecimento de testemunha & comparecimento-testemunha\\
+O & Carta precatória & carta-precatoria\\
+P & Inquirição de testemunha & termo-inquiricao-testemunha\\
+P & Inquirição de denunciante ou ofendido & termo-inquiricao-denunciante\\
+Q & Inquirição de sindicado & termo-inquiricao-sindicado\\
+R & Substituição de sindicante & substituicao-sindicante\\
+S & Acareação & acareacao\\
+T & Encerramento de instrução & termo-encerramento-instrucao\\
+U & Vista para alegações finais & vista-alegacoes-finais\\
+V & Certidão & certidao\\
+W & Relatório & relatorio\\
+X & Termo de encerramento & termo-encerramento\\
+Y & DIEx de remessa & diex-remessa\\
+Z & Solução & solucao-sindicancia\\
+AA & Certidão de modificação do rito & certidao-modificacao-rito\\\midrule
+\multicolumn{3}{@{}l}{\emph{EB10-IG-13.002 (dano ao erário)}}\\
+B & Termo de Reconhecimento de Dívida & termo-reconhecimento-divida\\
+D & Matriz de Responsabilização & matriz-responsabilizacao\\
+E & Ficha de Qualificação do Responsável & ficha-qualificacao-responsavel\\
+F & Demonstrativo Financeiro do Débito & demonstrativo-debito\\
+G & Solução de dano ao erário & solucao-dano-erario\\
+H & Notificação do Débito & notificacao-debito\\\midrule
+\multicolumn{3}{@{}l}{\emph{Auxiliares}}\\
+-- & DIEx & diex\\
+-- & Ofício & oficio\\
+-- & Relatório complementar & relatorio-complementar\\
+-- & Notificação da solução & notificacao-solucao\\
+-- & Consentimento para acesso a prontuário & termo-consentimento-prontuario\\
+-- & Solicitação de prorrogação & solicitacao-prorrogacao\\\bottomrule
+\end{longtable}
+\endgroup
+
+Os Anexos A, B, Z e AA (e o G da EB10-IG-13.002) são de competência da Seção de Apoio
+Jurídico ou da autoridade instauradora. Eles ficam no projeto como referência; a classe emite um
+aviso ao gerá-los.
+
+% ====================================================================
+\section{Mensagens de erro}
+
+Toda mensagem começa por \texttt{Class sindicancia Error:}. As mais comuns:
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule\textbf{Mensagem} & \textbf{O que fazer}\\\midrule\endhead
+Campo obrigatorio ausente: \meta{campo} & Preencha o comando correspondente no arquivo de dados.\\
+Portaria anterior\ldots & O caso segue o regime anterior a 2025, fora do escopo do projeto.\\
+Ordem cronologica: despacho\ldots & A chave cronológica da peça é anterior à da peça precedente.\\
+\ldots exige natureza processual & Registre \cs{converterParaProcessual} antes da peça.\\
+Sindicante\ldots & O sindicante não tem precedência sobre o sindicado (art. 7º).\\
+Denunciante\ldots & O denunciante foi ouvido depois de uma testemunha (art. 8º).\\
+Notificacao direta a sindicado de outra OM & Use \cs{notificacaoCanal}\verb|{comandante}| (art. 32, § 2º).\\
+Prioridade normal no rito sumario & Use \valor{urgente} ou \valor{urgentissima} (art. 28, VI).\\
+Prorrogacao superior a vinte dias & Arts. 30 e 31.\\
+\ldots antecedencia inferior a 48 horas & O pedido de prorrogação foi tardio.\\
+Prazo de alegacoes finais invalido & Use \valor{5 (cinco) dias corridos} (art. 33, § 2º).\\
+\ldots superior a quatro horas & Registre pausa ou continuação da inquirição.\\
+Relatorio de dano ao erario sem\ldots & Gere antes a Matriz, a Ficha e o Demonstrativo (13.002, art. 7º).\\
+Solucao comum em sindicancia de dano ao erario & Use \valor{solucao-dano-erario} (ADR~0004).\\
+Canal de notificacao \ldots\ so vale para dano ao erario & Use \valor{direta} ou \valor{comandante}.\\
+Modelo '\meta{nome}' nao encontrado & Confira a grafia em \cs{GerarDocumento}.\\
+Arquivo de juntada nao encontrado & Confira \cs{juntadaNumero} e a pasta \arquivo{documentos/}.\\\bottomrule
+\end{longtable}
+\endgroup
+
+Se a compilação falhar por \textsf{fontspec}, o arquivo foi compilado com pdf\LaTeX: use Lua\LaTeX.
+Caracteres especiais no texto exigem barra: \verb|\%|, \verb|\&|, \verb|\_|, \verb|\#|, \verb|\$|.
+
+% ====================================================================
+\section{Proteção de dados}\label{sec:lgpd}
+
+\begin{enumerate}
+\item Trabalhe um caso real só em uma cópia \emph{privada} do projeto.
+\item Não publique nomes, CPF, identidade, endereço, telefone, depoimentos, documentos médicos nem
+  PDFs dos autos. O \arquivo{.gitignore} protege os PDFs de \arquivo{documentos/}, mas não o que for
+  digitado nos arquivos \arquivo{.tex}.
+\item Os termos de inquirição não imprimem CPF nem celular, que a norma não exige (LGPD, art. 6º, III).
+\item O termo de consentimento para acesso a prontuário depende de aprovação local; veja
+  \arquivo{docs/REVISAO-JURIDICA-LGPD.md}.
+\item Confira o PDF completo antes de imprimir, assinar ou encaminhar.
+\end{enumerate}
+
+% ====================================================================
+\appendix
+\section{Arquivos de dados comentados}\label{sec:dados}
+
+Os arquivos de \arquivo{dados/} trazem todos os campos de cada peça, com comentários e valores
+fictícios. Esta seção os reproduz diretamente do repositório, por isso está sempre atualizada.
+
+\directlua{dofile("doc/manual-dados.lua")}
+
+\PrintIndex
+\end{document}
