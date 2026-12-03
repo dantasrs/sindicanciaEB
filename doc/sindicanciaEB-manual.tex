@@ -126,6 +126,15 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 
 Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}.
 
+\subsection{Formulário de dados}
+
+Quem prefere não editar o \LaTeX\ à mão pode usar \arquivo{ferramentas/formulario.html}. Abra-o no
+navegador, escolha a pasta \arquivo{dados/} e preencha os campos: cada comando de dados vira um campo,
+com os comentários do arquivo como ajuda. Os arquivos alterados são baixados prontos para substituir
+os originais. Nos campos de uma linha, \verb|%|, \verb|&|, \verb|#|, \verb|$| e \verb|_| são
+escapados automaticamente; os de várias linhas, como listas de \cs{item}, são gravados como \LaTeX.
+O formulário funciona sem internet e não envia nem guarda dados.
+
 \subsection{Opções da classe}
 
 \begin{description}
