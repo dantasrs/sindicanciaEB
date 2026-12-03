@@ -68,6 +68,8 @@ assert.strictEqual(M.formatar({ cfg: { tipo: "hora" }, args: [""] }, "08:30"), "
 assert.ok(M.ehMarcador("POSTO/GRADUAÇÃO") && M.ehMarcador("00 de mês de 2026") && !M.ehMarcador("nada requereu"));
 const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
+const telaFim = fs.readFileSync("ferramentas/assistente.html", "utf8").match(/function telaFim\(\)[\s\S]*?\n\}/)[0];
+assert.ok(telaFim.includes("pecas/"), "a tela final do assistente não cita a pasta pecas/");
 console.log("assistente: ok (" + Object.keys(respostas).length + " respostas, " + arquivos.length + " arquivos)");
 
 if (process.argv.includes("--compilar")) {
