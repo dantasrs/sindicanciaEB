@@ -9,6 +9,7 @@
 - o relatório imprime e exige as manifestações do art. 8º conforme o tipo de dano;
 - `\notificacaoCanal` aceita `ar`, `email` e `edital-dou` em dano ao erário (art. 8º, §§ 2º e 3º);
 - dados de exemplo em `dados/dados-dano-erario.tex` e cenário `tests/cenario-dano-erario.tex`.
+- manual do usuário em LaTeX, no estilo dos manuais do CTAN (`doc/sindicanciaEB-manual.tex`), compilado no CI e anexado aos releases.
 
 ### Validações novas
 

@@ -13,6 +13,8 @@ O projeto separa o conteúdo da formatação: o usuário preenche arquivos simpl
 > [!IMPORTANT]
 > Este é um projeto independente e não oficial. Ele auxilia na preparação material dos documentos, mas não substitui a norma vigente, a orientação da autoridade competente nem a revisão jurídica e administrativa de cada caso.
 
+O **manual do usuário** (`sindicanciaEB-manual.pdf`, anexado a cada [release](https://github.com/dantasrs/sindicanciaEB/releases/latest); fonte em `doc/sindicanciaEB-manual.tex`) documenta cada comando, os valores aceitos, o artigo da norma correspondente e as mensagens de erro.
+
 Consulte também o [mapa de conformidade e aplicabilidade](docs/CONFORMIDADE-EB10-IG-09.001.md), o [glossário](docs/GLOSSARIO.md) e as [decisões de interpretação da norma](docs/adr/).
 As incompatibilidades e orientações de migração de cada versão estão no [histórico de versões](CHANGELOG.md).
 
