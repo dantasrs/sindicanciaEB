@@ -92,6 +92,8 @@ dados/dados-anexo-c-capa.tex
 
 Cada peça possui um arquivo equivalente na pasta `dados/`. O [mapa de documentos](#mapa-de-documentos) mostra as correspondências.
 
+Se preferir não editar o LaTeX à mão, use o **formulário de dados**: abra `ferramentas/formulario.html` no navegador, escolha a pasta `dados/` e preencha os campos. Cada arquivo alterado é baixado pronto para substituir o original. O formulário funciona sem internet e não envia nem guarda nada: os dados ficam só no seu computador.
+
 ### 5. Ative a peça no `main.tex`
 
 No `main.tex`, encontre o bloco desejado e retire o `%` do início destas duas linhas:
