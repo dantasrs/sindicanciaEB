@@ -1,16 +1,21 @@
 # Histórico de versões
 
-## Não lançado
+## 2.3.0 - 2026-12-03
+
+Versão do assistente passo a passo, do parcelamento da dívida em dano ao erário e da separação das peças em PDFs próprios. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.2.0 compilam sem mudança, e o `main.pdf` continua saindo com os autos completos.
 
 ### Novidades
 
-- parcelamento da dívida em sindicância de dano ao erário: modelos `requerimento-parcelamento` (Anexo I) e `decisao-parcelamento` (Anexo J) das EB10-IG-13.002, com `\parcelamentoDecisao{deferido|indeferido}` (art. 13, III e IV; art. 35);
-- lista de conferência humana dos arts. 9º e 10 das EB10-IG-13.002 (pagamento indevido de pessoal) no manual e no mapa de conformidade;
-- ADR 0005: os Anexos A, K, L e M das EB10-IG-13.002 ficam fora do projeto.
+- assistente passo a passo, `ferramentas/assistente.html`: pergunta quem preenche (o sindicante começa pela capa; a Seção de Apoio Jurídico tem todos os anexos, da portaria à solução), faz perguntas sobre o caso e segue as peças na ordem do rito, uma pergunta por tela, com explicação e artigo; gera um `.zip` com o `main.tex` e a pasta `dados/` preenchidos, funciona sem internet e salva rascunho `.json`. Substitui o formulário de dados do #45 (#47);
+- separação das peças: a cada compilação do `main.tex` com `latexmk`, cada peça ativada sai também num PDF próprio na pasta `pecas/`, com nome `<ordem>-<modelo>[-<número>].pdf` (por exemplo, `01-capa.pdf`, `03-juntada-1.pdf`, `12-carta-precatoria-001.pdf`) e título interno vindo do marcador da peça; a juntada leva as páginas do documento juntado; comando avulso `texlua ferramentas/separar-pecas.lua` para quem compila sem `latexmk`; a limpeza apaga só os PDFs registrados em `pecas/.registro`, nunca arquivos do usuário; `pecas/` fica fora do Git; no Overleaf só sai o `main.pdf` (#48; #49 a #52);
+- parcelamento da dívida em sindicância de dano ao erário: modelos `requerimento-parcelamento` (Anexo I) e `decisao-parcelamento` (Anexo J) das EB10-IG-13.002, com `\parcelamentoDecisao{deferido|indeferido}` (art. 13, III e IV; art. 35) (#44);
+- lista de conferência humana dos arts. 9º e 10 das EB10-IG-13.002 (pagamento indevido de pessoal) no manual e no mapa de conformidade (#44);
+- ADR 0005: os Anexos A, K, L e M das EB10-IG-13.002 ficam fora do projeto (#44);
+- manual: seções "Assistente passo a passo" e "Peças em PDFs separados".
 
 ### Validações novas
 
-- parcelamento acima de sessenta parcelas (art. 35, § 5º, III).
+- parcelamento acima de sessenta parcelas (art. 35, § 5º, III) (#44).
 
 ## 2.2.0 - 2026-12-03
 
