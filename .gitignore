@@ -28,8 +28,11 @@
 /build/
 /dist/
 
-# Peças separadas geradas a cada compilação do main.tex (podem ter dados reais)
+# Peças separadas geradas a cada compilação do main.tex (podem ter dados reais):
+# a pasta pecas/, o mapa <nome>.pecas e a pasta de trabalho do recorte
 pecas/
+*.pecas
+*.recorte/
 
 # Temporários
 *.tmp

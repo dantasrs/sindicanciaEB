@@ -216,7 +216,9 @@ aparece com o comentário do próprio arquivo de dados como ajuda. O autoteste
 Para assinar, anexar no SPED, enviar por e-mail ou juntar aos autos, cada peça precisa ser um arquivo
 à parte. Por isso, a cada compilação do \arquivo{main.tex} com \verb|latexmk|, além do
 \arquivo{main.pdf} com os autos completos, o projeto grava um PDF para cada peça ativada na pasta
-\arquivo{pecas/}, na raiz do projeto. Não é preciso nenhum passo extra, e o \arquivo{main.tex} gerado
+\arquivo{pecas/}, ao lado do PDF compilado: na raiz do projeto no uso normal
+(\verb|latexmk -lualatex main.tex|), ou em \arquivo{build/pecas/} quando se compila com
+\verb|-outdir=build|. Não é preciso nenhum passo extra, e o \arquivo{main.tex} gerado
 pelo assistente (seção~\ref{sec:assistente}) também separa as peças. A pasta \arquivo{pecas/} está no
 \arquivo{.gitignore}: as peças contêm os dados do caso e nunca devem ser enviadas ao Git por engano.
 
@@ -256,6 +258,13 @@ seguinte, ou até a última página do \arquivo{main.pdf}. Assim, o PDF de uma j
 páginas do documento juntado; na juntada por carimbo (\cs{juntadaForma}\verb|{|\valor{carimbo}\verb|}|),
 leva só as páginas do documento.
 
+Por isso, tudo o que for escrito no \arquivo{main.tex} entre duas peças (um texto avulso, um
+\cs{includepdf}) entra no PDF da peça anterior. Cada peça precisa começar numa página própria: se
+duas começarem na mesma página, o script para com a mensagem ``começa na página \dots, na mesma
+página da peça seguinte'' e não altera \arquivo{pecas/}. Um modelo próprio que não declare
+\cs{pdfbookmark} não entra no mapa (suas páginas vão para a peça anterior), e a classe avisa no
+\arquivo{.log} com ``sem marcador de PDF''.
+
 \paragraph{Comando avulso.} Quem compila sem \verb|latexmk| separa as peças a partir do último
 \arquivo{main.pdf} com o mesmo script, chamado na raiz do projeto:
 \begin{lstlisting}[language=bash]
@@ -280,9 +289,15 @@ arquivos dessa lista. Arquivos que você colocar em \arquivo{pecas/} nunca são 
   seus, e a leva seguinte para na primeira colisão. Se isso acontecer, apague também os PDFs gerados,
   ou a pasta \arquivo{pecas/} inteira, e compile de novo.
 \item Se a compilação falhar (por exemplo, numa validação de cronologia, estado ou prazo), o script não
-  roda e \arquivo{pecas/} fica como estava. Se a falha for no recorte de uma peça, \arquivo{pecas/}
-  também fica como estava e sobra só a pasta \arquivo{pecas/.recorte/}, com o \arquivo{.log} para
-  diagnóstico; ela pode ser apagada depois.
+  roda e \arquivo{pecas/} fica como estava. As peças são recortadas primeiro numa pasta de trabalho
+  ao lado do PDF, fora de \arquivo{pecas/} (\arquivo{main.recorte/}, ou \arquivo{build/main.recorte/}
+  com \verb|-outdir=build|), apagada ao fim. Se a falha for no recorte de uma peça, \arquivo{pecas/}
+  não é criada nem alterada e a pasta de trabalho fica, com o \arquivo{.log} para diagnóstico; ela
+  pode ser apagada depois e está no \arquivo{.gitignore}.
+\item Se um PDF antigo não puder ser apagado (por exemplo, aberto no leitor de PDF no Windows), o
+  script para com ``não foi possível apagar'' antes de mover qualquer PDF novo. Feche o arquivo e
+  compile de novo. O registro continua listando o que de fato está em \arquivo{pecas/}, mesmo que a
+  troca pare no meio.
 \end{itemize}
 
 \paragraph{Limitações.} No Overleaf só sai o \arquivo{main.pdf}: a separação depende do \verb|latexmk|
