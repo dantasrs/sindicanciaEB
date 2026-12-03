@@ -126,14 +126,88 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 
 Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}.
 
-\subsection{Formulário de dados}
+\subsection{Assistente passo a passo}\label{sec:assistente}
 
-Quem prefere não editar o \LaTeX\ à mão pode usar \arquivo{ferramentas/formulario.html}. Abra-o no
-navegador, escolha a pasta \arquivo{dados/} e preencha os campos: cada comando de dados vira um campo,
-com os comentários do arquivo como ajuda. Os arquivos alterados são baixados prontos para substituir
-os originais. Nos campos de uma linha, \verb|%|, \verb|&|, \verb|#|, \verb|$| e \verb|_| são
-escapados automaticamente; os de várias linhas, como listas de \cs{item}, são gravados como \LaTeX.
-O formulário funciona sem internet e não envia nem guarda dados.
+Quem prefere não editar o \LaTeX\ à mão pode usar o assistente, \arquivo{ferramentas/assistente.html}.
+Abra o arquivo no navegador, com dois cliques. Ele faz uma pergunta por tela, explica cada uma com o
+artigo da norma e segue a ordem do rito. No fim, gera um arquivo \arquivo{.zip} com o \arquivo{main.tex}
+e a pasta \arquivo{dados/} já preenchidos. O assistente funciona sem internet e não envia nem guarda
+nada: as respostas ficam só na tela até você salvar o rascunho.
+
+\paragraph{Quem vai preencher.} A primeira pergunta define o caminho.
+\begin{description}
+\item[Sindicante] já recebeu a portaria. Começa pela capa (Anexo C) e vai até o DIEx de remessa (Anexo Y).
+\item[Seção de Apoio Jurídico] usa todos os anexos. Começa pela portaria (Anexo A ou, se a origem for uma
+  denúncia anônima, Anexo B) e termina na solução (Anexo Z), na notificação da solução e, se houver, na
+  certidão de modificação do rito (Anexo AA). Em dano ao erário, a solução é a do Anexo G da
+  EB10-IG-13.002, seguida da Notificação do Débito (H), do Termo de Reconhecimento de Dívida (B) e do
+  parcelamento (I e J).
+\end{description}
+
+\paragraph{Perguntas sobre o caso.} Depois do perfil, o assistente pergunta o rito, se já existe
+sindicado, a classificação (ostensiva ou sigilosa), se haverá escrivão, se há denunciante, quantas
+testemunhas, juntadas e despachos são previstos, se há dano ao erário e quais peças eventuais serão
+usadas. Cada resposta acrescenta ou retira peças do roteiro. Por exemplo, sem sindicado, saem a
+notificação prévia, a inquirição do sindicado e a vista para alegações finais. Você pode voltar e mudar
+qualquer resposta, e o roteiro se refaz sem apagar o que já foi preenchido.
+
+\paragraph{Ordem das peças.} As peças aparecem nesta ordem; as marcadas com * dependem das respostas
+sobre o caso:
+\begin{enumerate}\small
+\item Dados gerais da sindicância e Numeração de DIEx e ofícios;
+\item Portaria de instauração (A) ou Portaria decorrente de denúncia anônima (B), só para a SAJ;
+\item Capa dos autos (C) e Termo de abertura (D);
+\item Juntada de documentos (E/L), uma por juntada prevista;
+\item Designação de escrivão (F) e Compromisso de escrivão (G)*;
+\item Despacho (H), um por despacho previsto;
+\item Notificação prévia do sindicado (I) e Comparecimento do sindicado (M)*;
+\item Comparecimento de testemunha (N), um por testemunha, e Carta precatória (O)*;
+\item Inquirição do denunciante ou ofendido (P)*, antes das testemunhas, e Inquirição de testemunha (P);
+\item Inquirição do sindicado (Q)*, depois das testemunhas;
+\item Acareação (S)*, Notificação de novo sindicado (J)*, Substituição do sindicante (R)*,
+  Solicitação de prorrogação*, Certidão (V)*, DIEx*, Ofício* e Consentimento para acesso a prontuário*;
+\item em dano ao erário: Dano ao erário: responsável e débito, Matriz de Responsabilização,
+  Ficha de Qualificação do Responsável e Demonstrativo Financeiro do Débito;
+\item Termo de encerramento da instrução (T) e Vista para alegações finais (U)*;
+\item em dano ao erário: Dano ao erário: manifestações do relatório;
+\item Relatório (W), Termo de encerramento (X) e DIEx de remessa dos autos (Y);
+\item Notificação de diligências complementares (K)* e Relatório complementar*;
+\item só para a SAJ: Solução da sindicância (Z) ou Solução da sindicância de dano ao erário (G da
+  13.002), Notificação da solução, Notificação do Débito, Termo de Reconhecimento de Dívida,
+  Requerimento de parcelamento, Decisão sobre o parcelamento e Certidão de modificação do rito (AA)*.
+\end{enumerate}
+O roteiro à esquerda da tela mostra essa sequência, marca as peças completas e permite
+saltar para qualquer uma. O botão \emph{Pular esta peça} passa para a seguinte.
+
+\paragraph{O que o assistente preenche sozinho.} Você escolhe datas e horas no calendário e no relógio, e
+o assistente escreve a data por extenso, a hora no formato \texttt{08h00}, a \cs{chaveCronologica} e a
+\cs{dataDocumento} com a cidade dos dados gerais. Também preenche a duração da inquirição, o rito, a
+natureza e a parte principal (a partir da existência de sindicado), a classificação, a numeração das
+juntadas, despachos e termos de inquirição, e as datas das atas, que o modelo monta sozinho. Campos que
+já repetem um dado geral (por exemplo, o nome do sindicado) vêm preenchidos; se você não os alterar,
+continuam ligados ao dado geral. Os textos de exemplo dos modelos aparecem só como sugestão, abaixo do
+campo, e nunca entram no documento.
+
+\paragraph{Tipos de resposta.} Nos campos de texto, os caracteres especiais do \LaTeX\ (\verb|%|,
+\verb|&|, \verb|#|, \verb|$|, \verb|_|) são escapados. Nas listas, cada linha vira um item. Nas
+perguntas e respostas das inquirições, escreva uma por linha, no formato \texttt{pergunta => resposta}.
+
+\paragraph{Rascunho.} \emph{Salvar rascunho} baixa um arquivo \arquivo{.json} com as respostas e a tela em
+que você parou; \emph{Abrir rascunho} retoma dali. Guarde o rascunho junto com a sua cópia privada do
+projeto: ele contém os dados do caso.
+
+\paragraph{Gerar os arquivos.} \emph{Gerar arquivos} baixa \arquivo{sindicancia-dados.zip}. Extraia-o na
+pasta da sua cópia privada do projeto, substituindo os arquivos, coloque os PDFs das juntadas em
+\arquivo{documentos/docjuntada1.pdf}, \arquivo{docjuntada2.pdf}\dots\ e compile o \arquivo{main.tex}.
+Perguntas deixadas em branco não impedem a geração: a compilação aponta os campos obrigatórios que
+faltarem, com as mesmas mensagens de erro descritas neste manual.
+
+\paragraph{Para quem mantém o projeto.} Os modelos de \arquivo{dados/} vão embutidos em
+\arquivo{ferramentas/modelos-dados.js}. Depois de mudar um arquivo de dados, rode
+\verb|node ferramentas/gerar-modelos.js|; o CI falha se os dois estiverem fora de sincronia. As
+perguntas e explicações ficam em \arquivo{ferramentas/roteiro.js}; um comando novo sem entrada ali
+aparece com o comentário do próprio arquivo de dados como ajuda. O autoteste
+\verb|node tests/assistente.test.js --compilar| responde um caso completo e compila o resultado.
 
 \subsection{Opções da classe}
 
