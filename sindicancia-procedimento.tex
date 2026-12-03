@@ -109,7 +109,38 @@
   \ValidarValorObrigatorio{\@sindDataRecebimentoPortariaISO}{data de recebimento da portaria no formato AAAAMMDD}%
 }
 
+% art. 7º: grau e precedência do sindicante (tabela em sindicancia-postos.lua).
+\directlua{require("sindicancia-postos")}
+\gdef\@sindicanteAntiguidade{}
+\gdef\@sindicanteAperfeicoamento{}
+\newcommand{\sindicanteAntiguidade}[1]{\gdef\@sindicanteAntiguidade{#1}}
+\newcommand{\sindicanteAperfeicoamento}[1]{\gdef\@sindicanteAperfeicoamento{#1}}
+\newif\ifsind@avisoPrecedencia
+\newcommand{\sind@precedencia}[1]{\directlua{tex.sprint(sindicancia_precedencia("\luaescapestring{#1}"))}}
+\newcommand{\ValidarPrecedenciaSindicante}{%
+  \edef\sind@pSindicante{\sind@precedencia{\@sindicantePosto}}%
+  \edef\sind@pSindicado{\sind@precedencia{\@sindicadoPosto}}%
+  \ifnum\sind@pSindicante=0\relax
+    \ifsind@avisoPrecedencia\else
+      \ClassWarningNoLine{sindicancia}{Posto do sindicante fora da tabela; o art. 7 nao foi conferido}%
+      \global\sind@avisoPrecedenciatrue
+    \fi
+  \else
+    \ifnum\sind@pSindicante<7\relax
+      \ClassError{sindicancia}{Sindicante sem grau minimo}{O art. 7 exige oficial, aspirante a oficial, subtenente ou sargento aperfeicoado.}%
+    \else\ifnum\sind@pSindicante<10\relax
+      \ValidarValorObrigatorio{\@sindicanteAperfeicoamento}{aperfeicoamento do sindicante sargento (art. 7)}%
+    \fi\fi
+    \ifnum\sind@pSindicado>\sind@pSindicante\relax
+      \ClassError{sindicancia}{Sindicante com precedencia inferior a do sindicado}{O art. 7 exige sindicante de maior precedencia hierarquica que o sindicado.}%
+    \else\ifnum\sind@pSindicado=\sind@pSindicante\relax
+      \ValidarValorObrigatorio{\@sindicanteAntiguidade}{declaracao de antiguidade do sindicante sobre o sindicado de mesmo posto (art. 7)}%
+    \fi\fi
+  \fi
+}
+
 \newcommand{\ValidarEstadoSindicancia}{%
+  \ValidarPrecedenciaSindicante
   \ifdefstring{\@sindNatureza}{processual}{%
     \ifdefstring{\@sindPartePrincipal}{sindicado}{}{%
       \ClassError{sindicancia}{Estado processual sem sindicado}{Defina a parte principal como sindicado.}%
@@ -244,6 +275,36 @@
     \ClassError{sindicancia}{Mais de tres testemunhas indicadas pelo sindicado}{O art. 17 limita essa indicacao a tres testemunhas.}%
   \fi
 }
+
+% Art. 8º: denunciante ou ofendido ouvido em primeiro lugar.
+% Art. 18: testemunhas do denunciante antes das do sindicado.
+% Uma justificativa registrada (\inquiricaoJustificativaOrdem) dispensa a regra no ato.
+\newif\ifsind@ouviuTestemunha
+\newif\ifsind@ouviuTestemunhaSindicado
+\newcommand{\ValidarOrdemOitiva}{%
+  \ifdefstring{\@inqTestemunhaPapel}{denunciante}{}{%
+    \ifdefstring{\@inqTestemunhaPapel}{testemunha}{}{%
+      \ClassError{sindicancia}{Papel de inquirido invalido: \@inqTestemunhaPapel}{Use testemunha ou denunciante.}}}%
+  \ifcsempty{@inqTestemunhaJustificativaOrdem}{%
+    \ifdefstring{\@inqTestemunhaPapel}{denunciante}{%
+      \ifsind@ouviuTestemunha
+        \ClassError{sindicancia}{Denunciante ouvido depois de testemunha}{O art. 8 manda ouvir o denunciante ou ofendido em primeiro lugar. Registre \string\inquiricaoJustificativaOrdem\space se houver motivo.}%
+      \fi
+    }{%
+      \ifdefstring{\@inqTestemunhaIndicadaPor}{denunciante}{%
+        \ifsind@ouviuTestemunhaSindicado
+          \ClassError{sindicancia}{Testemunha do denunciante ouvida depois das do sindicado}{O art. 18 manda ouvir antes as testemunhas do denunciante ou ofendido. Registre \string\inquiricaoJustificativaOrdem\space se houver motivo.}%
+        \fi
+      }{}%
+    }%
+  }{}%
+  \ifdefstring{\@inqTestemunhaPapel}{testemunha}{\global\sind@ouviuTestemunhatrue}{}%
+  \ifdefstring{\@inqTestemunhaIndicadaPor}{sindicado}{\global\sind@ouviuTestemunhaSindicadotrue}{}%
+}
+\newcommand{\getInqTestemunhaPapel}{\@inqTestemunhaPapel}
+\newcommand{\SeInquiridoDenunciante}[2]{\ifdefstring{\@inqTestemunhaPapel}{denunciante}{#1}{#2}}
+% art. 8º, § 1º
+\newcommand{\TextoAlertaDenunciante}{O denunciante ou ofendido foi alertado sobre a possível consequência de seu ato nas esferas penal, civil e disciplinar, em caso de improcedência da denúncia.}
 
 % ------------------------------------------------------------
 % 5. REGRAS DE INQUIRICAO

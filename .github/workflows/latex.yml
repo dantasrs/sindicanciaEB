@@ -90,6 +90,8 @@ jobs:
             check_rule_rejected tests/falha-prorrogacao-prazo.tex falha-prorrogacao-prazo "Error: Prorrogacao"
             check_rule_rejected tests/falha-notificacao-outra-om.tex falha-notificacao-outra-om "Error: Notificacao direta"
             check_rule_rejected tests/falha-alegacoes-prazo.tex falha-alegacoes-prazo "Error: Prazo de alega"
+            check_rule_rejected tests/falha-precedencia-sindicante.tex falha-precedencia-sindicante "Error: Sindicante"
+            check_rule_rejected tests/falha-ordem-oitiva.tex falha-ordem-oitiva "Error: Denuncian"
 
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
