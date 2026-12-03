@@ -13,8 +13,8 @@ O projeto separa o conteúdo da formatação: o usuário preenche arquivos simpl
 > [!IMPORTANT]
 > Este é um projeto independente e não oficial. Ele auxilia na preparação material dos documentos, mas não substitui a norma vigente, a orientação da autoridade competente nem a revisão jurídica e administrativa de cada caso.
 
-Consulte também o [mapa de conformidade e aplicabilidade](docs/CONFORMIDADE-EB10-IG-09.001.md).
-As incompatibilidades e orientações de migração da versão 2.0.0 estão no [histórico de versões](CHANGELOG.md).
+Consulte também o [mapa de conformidade e aplicabilidade](docs/CONFORMIDADE-EB10-IG-09.001.md), o [glossário](docs/GLOSSARIO.md) e as [decisões de interpretação da norma](docs/adr/).
+As incompatibilidades e orientações de migração de cada versão estão no [histórico de versões](CHANGELOG.md).
 
 ## O que o projeto oferece
 
@@ -175,6 +175,7 @@ sindicanciaEB/
 | N | Comparecimento de testemunha | `dados/dados-anexo-n-comparecimento-testemunha.tex` | `modelos/comparecimento-testemunha.tex` |
 | O | Carta precatória | `dados/dados-anexo-o-carta-precatoria1.tex` | `modelos/carta-precatoria.tex` |
 | P | Inquirição de testemunha | `dados/dados-anexo-p-inquiricao-testemunha1.tex` | `modelos/termo-inquiricao-testemunha.tex` |
+| P (art. 8º) | Inquirição de denunciante ou ofendido | `dados/dados-anexo-p-inquiricao-testemunha1.tex` | `modelos/termo-inquiricao-denunciante.tex` |
 | Q | Inquirição de sindicado | `dados/dados-anexo-q-inquiricao-sindicado1.tex` | `modelos/termo-inquiricao-sindicado.tex` |
 | R | Substituição de sindicante | `dados/dados-anexo-r-substituicao-sindicante.tex` | `modelos/substituicao-sindicante.tex` |
 | S | Acareação | `dados/dados-anexo-s-acareacao.tex` | `modelos/acareacao.tex` |
@@ -365,7 +366,7 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode -outdir=build tests/al
 
 O PDF de teste será criado em `build/all-models.pdf`. O teste confirma que os modelos compilam em conjunto com os dados fictícios; ele não valida juridicamente o conteúdo.
 
-O GitHub Actions executa também cenários sem sindicado, de conversão, dos dois ritos, de sigilo, de inquirição especial, dos três modos de texto e do intervalo da foliação manual. Testes negativos confirmam que o projeto rejeita uso processual sem sindicado, regime anterior a 2025, cronologia invertida, prorrogação intempestiva e inquirição excessiva sem pausa ou continuação.
+O GitHub Actions executa também cenários sem sindicado, de conversão, dos dois ritos, de sigilo, de inquirição especial, dos três modos de texto e do intervalo da foliação manual. Testes negativos confirmam que o projeto rejeita uso processual sem sindicado, regime anterior a 2025, cronologia invertida, prorrogação intempestiva ou acima de vinte dias, inquirição excessiva sem pausa ou continuação, prioridade normal no rito sumário, notificação direta a sindicado de outra OM, prazo de alegações finais diferente do art. 33, sindicante sem precedência sobre o sindicado e denunciante ouvido depois de testemunha.
 
 A opção de classe `permitir-placeholders` existe exclusivamente para a suíte de regressão e para demonstrações públicas. Não a use em documentos reais.
 

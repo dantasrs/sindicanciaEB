@@ -7,7 +7,7 @@
 % ============================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{sindicancia}[2026/06/28 v2.0.0 Sindicancias EB - conformidade processual]
+\ProvidesClass{sindicancia}[2026/12/02 v2.1.0 Sindicancias EB - conformidade processual]
 
 % ============================================================
 % 1. OPÇÕES DA CLASSE
