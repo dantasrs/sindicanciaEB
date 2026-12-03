@@ -481,6 +481,12 @@ ampla defesa%
 \newcommand{\getExpedientePrioridade}{\@expedientePrioridade}
 \newcommand{\ValidarRegrasExpediente}{%
   \ValidarValorObrigatorio{\@expedienteFinalidade}{finalidade do pedido ou requisicao}%
+  % art. 28, VI: no rito sumário a prioridade é urgente ou urgentíssima.
+  \ifdefstring{\@sindRito}{sumario}{%
+    \ifdefstring{\@expedientePrioridade}{normal}{%
+      \ClassError{sindicancia}{Prioridade normal no rito sumario}{O art. 28, VI, admite apenas urgente ou urgentissima no rito sumario.}%
+    }{}%
+  }{}%
   \ifdefstring{\@expedientePrioridade}{normal}{}{%
     \ifdefstring{\@expedientePrioridade}{urgente}{}{%
       \ifdefstring{\@expedientePrioridade}{urgentissima}{}{%
