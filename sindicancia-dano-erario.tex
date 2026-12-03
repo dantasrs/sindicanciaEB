@@ -154,6 +154,35 @@
 \sind@novosCampos{notificacaoDebitoNumero,notificacaoDebitoNarrativa,notificacaoDebitoLocal,%
   notificacaoDebitoPeriodo,notificacaoDebitoResponsavelExecucao}
 \sind@novosCampos{reconhecimentoComplemento,reconhecimentoTestemunhaA,reconhecimentoTestemunhaB}
+% Anexos I e J: parcelamento da dívida (art. 13, III e IV; art. 35, §§ 3º a 5º).
+\sind@novosCampos{debitoValorAtualizadoExtenso,responsavelQualificacao,parcelamentoEmpresa,%
+  parcelamentoDestinatario,parcelamentoInfoNumero,parcelamentoRemetente,parcelamentoParcelas,%
+  parcelamentoParcelasExtenso,parcelamentoValorParcela,parcelamentoValorParcelaExtenso,%
+  parcelamentoMotivoIndeferimento,parcelamentoSecaoAcompanhamento,parcelamentoDiasNaOM}
+\gdef\@parcelamentoDecisao{}
+\newcommand{\parcelamentoDecisao}[1]{\gdef\@parcelamentoDecisao{#1}}
+\newcommand{\SeParcelamentoDeferido}[2]{\ifdefstring{\@parcelamentoDecisao}{deferido}{#1}{#2}}
+\newcommand{\ValidarParcelamento}{%
+  \ValidarResponsavel
+  \CampoObrigatorio{debitoValorAtualizado}{valor atualizado da divida (Anexos I e J)}%
+  \CampoObrigatorio{debitoValorAtualizadoExtenso}{valor atualizado da divida por extenso}%
+}
+\newcommand{\ValidarDecisaoParcelamento}{%
+  \ValidarParcelamento
+  \ifdefstring{\@parcelamentoDecisao}{deferido}{%
+    \CampoObrigatorio{parcelamentoParcelas}{numero de parcelas deferidas}%
+    \CampoObrigatorio{parcelamentoValorParcela}{valor inicial de cada parcela}%
+    % art. 35, § 3º e § 5º, III: até sessenta parcelas mensais.
+    \ifnum\@parcelamentoParcelas>60\relax
+      \ClassError{sindicancia}{Parcelamento superior a sessenta parcelas}{O art. 35, par. 5, III, da EB10-IG-13.002 limita o parcelamento a sessenta parcelas mensais.}%
+    \fi
+    \ifnum\@parcelamentoParcelas<1\relax
+      \ClassError{sindicancia}{Numero de parcelas invalido}{Informe de 1 a 60 parcelas.}%
+    \fi}{%
+  \ifdefstring{\@parcelamentoDecisao}{indeferido}{%
+    \CampoObrigatorio{parcelamentoMotivoIndeferimento}{requisito do art. 35, par. 5, nao atendido}}{%
+    \ClassError{sindicancia}{Decisao de parcelamento invalida: \@parcelamentoDecisao}{Use deferido ou indeferido.}}}%
+}
 
 % Documentos que só existem com \danoErario{sim}.
 \newcommand{\sind@ExigirDanoErario}[1]{%
@@ -167,6 +196,8 @@
   \ifstrequal{#1}{solucao-dano-erario}{\sind@ExigirDanoErario{#1}}{}%
   \ifstrequal{#1}{notificacao-debito}{\sind@ExigirDanoErario{#1}}{}%
   \ifstrequal{#1}{termo-reconhecimento-divida}{\sind@ExigirDanoErario{#1}}{}%
+  \ifstrequal{#1}{requerimento-parcelamento}{\sind@ExigirDanoErario{#1}}{}%
+  \ifstrequal{#1}{decisao-parcelamento}{\sind@ExigirDanoErario{#1}}{}%
   % ADR 0004: com dano ao erário, a solução segue o Anexo G da 13.002.
   \ifstrequal{#1}{solucao-sindicancia}{\SeDanoErario{%
     \ClassError{sindicancia}{Solucao comum em sindicancia de dano ao erario}{Use solucao-dano-erario (Anexo G da EB10-IG-13.002; ADR 0004).}}{}}{}%

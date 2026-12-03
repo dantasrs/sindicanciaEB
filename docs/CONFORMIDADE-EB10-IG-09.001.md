@@ -115,7 +115,17 @@ A Portaria C Ex nº 2.730, de 14/09/2026, aprovou as Instruções Gerais para a 
 | Art. 8º, I a V: manifestações no relatório (Anexo C) | Quadro no `relatorio`; campos `\manifestacao...` exigidos conforme o `\tipoDano`. |
 | Art. 8º, §§ 2º e 3º: AR, e-mail ou edital no DOU | `\notificacaoCanal{ar\|email\|edital-dou}`, aceitos só em dano ao erário. |
 | Anexos B, G e H | Modelos `termo-reconhecimento-divida`, `solucao-dano-erario` (substitui o Anexo Z) e `notificacao-debito`. |
-| Anexos A e I a M; arts. 9º e 10 (boa-fé, responsabilidade subsidiária) | Backlog. Os arts. 9º e 10 dependem de juízo do caso e ficam como conferência humana. |
+| Art. 13, III e IV; art. 35, §§ 3º a 5º: parcelamento (Anexos I e J) | Modelos `requerimento-parcelamento` e `decisao-parcelamento`; até sessenta parcelas, validado. |
+| Anexos A (TCAdm), K, L e M | Fora do projeto (ADR 0005): outro procedimento, documentos do CGCFEx ou ato posterior aos autos. |
+| Arts. 9º e 10: pagamento indevido de pessoal | Conferência humana (lista abaixo). O relatório já exige as manifestações do art. 8º, IV. |
+
+**Conferência humana dos arts. 9º e 10 (pagamento indevido de pessoal):**
+
+1. Houve má-fé comprovada do beneficiado? Se sim, a solução determina anular o benefício e ressarcir integralmente (art. 9º, *caput*).
+2. Com boa-fé presumida, o benefício é recebido há mais de cinco anos? Então não se exige devolução nem se anula o benefício, salvo nas hipóteses dos incisos I a III do § 1º do art. 9º.
+3. Com boa-fé e menos de cinco anos, havia dúvida plausível sobre a norma e interpretação razoável da Administração? Então o beneficiado fica dispensado da devolução (art. 9º, § 3º). Se o pagamento decorreu de erro operacional ou de cálculo, ele deve devolver, salvo se comprovar boa-fé objetiva (§§ 4º e 5º).
+4. Não sendo possível alcançar o beneficiado, cabe apurar, em nova sindicância na OM que implantou o benefício, a responsabilidade subsidiária de quem o implantou (art. 10, §§ 1º a 5º). A equipe de exame de pagamento não responde, salvo má-fé (§ 9º).
+5. Passaram mais de dez anos entre o primeiro pagamento indevido e a primeira notificação dos agentes, sem má-fé? Então o processo de responsabilidade subsidiária é extinto (art. 10, § 7º). O ressarcimento subsidiário alcança só os cinco anos anteriores à ciência do fato (§ 8º).
 
 ## Flexibilidade dos modelos
 

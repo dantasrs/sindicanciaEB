@@ -98,6 +98,7 @@ jobs:
             check_rule_rejected tests/falha-dano-sem-matriz.tex falha-dano-sem-matriz "sem Matriz de Respons"
             check_rule_rejected tests/falha-dano-solucao-comum.tex falha-dano-solucao-comum "Error: Solucao comum"
             check_rule_rejected tests/falha-canal-ar-sem-dano.tex falha-canal-ar-sem-dano "so vale para dano"
+            check_rule_rejected tests/falha-parcelamento-60.tex falha-parcelamento-60 "a sessenta parcelas"
 
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build

@@ -1,0 +1,77 @@
+% EB10-IG-13.002, ANEXO J - INFORMACAO DE REQUERIMENTO DE PARCELAMENTO DA DIVIDA (art. 13, IV; art. 35, § 5º)
+% Decisão do Cmt, Ch ou Dir OM. \parcelamentoDecisao{deferido|indeferido} escolhe a opção do anexo.
+\AvisoModeloApoioJuridico{J da EB10-IG-13.002}
+\pdfbookmark[1]{Decisão sobre o Parcelamento da Dívida}{decisao-parcelamento}
+\ValidarDecisaoParcelamento
+\clearpage
+\SuspenderCaixaFolha
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\begin{flushright}\localData\end{flushright}
+\noindent\textbf{Info nº} \ValorCampo{parcelamentoInfoNumero}\\
+\textbf{Do:} \SeCampoVazio{parcelamentoRemetente}{\rule{5cm}{0.4pt}}\ValorCampo{parcelamentoRemetente}\\
+\textbf{Ao:} \SeCampoVazio{parcelamentoDestinatario}{Sr. \getAutoridadeFuncao}\ValorCampo{parcelamentoDestinatario}\\
+\textbf{Assunto:} requerimento de parcelamento de dívida
+\vspace{1em}
+
+\begin{enumerate}[label=\arabic*.]
+\item Requerimento apresentado por \ValorCampo{responsavelNome}, por meio do qual solicita o
+parcelamento da dívida apurada na sindicância instaurada pela \getPortaria, cujo valor atualizado
+corresponde a R\$ \ValorCampo{debitoValorAtualizado} (\ValorCampo{debitoValorAtualizadoExtenso}).
+\item \textbf{INFORMAÇÃO}
+  \begin{enumerate}[label=\alph*.]
+  \item \textbf{Amparo do requerente.} O requerente reconhece integralmente a dívida e manifesta
+  interesse no parcelamento, nos termos das EB10-IG-13.002.
+  \item \textbf{Estudo fundamentado.} Foram verificadas as condições do § 5º do art. 35 das
+  EB10-IG-13.002:
+    \begin{enumerate}[label=\arabic*)]
+    \item parcela mínima: o valor de cada parcela atende ao limite mínimo de 10\% (dez por cento) da
+    remuneração, proventos ou pensão;
+    \item capacidade de amortização: o valor proposto é suficiente para cobrir os juros e amortizar a
+    dívida atualizada;
+    \item número de parcelas: o parcelamento está dentro do limite máximo de sessenta parcelas;
+    \item atualizações e encargos: consta ciência do requerente quanto à incidência de juros mensais
+    equivalentes à SELIC, à atualização da dívida e ao ajuste de contas após a última parcela; e
+    \item margem consignável e informações complementares: foram analisadas as informações relativas
+    à margem, aos prazos, aos encargos e à forma de atualização da dívida.
+    \end{enumerate}
+  \end{enumerate}
+\item \textbf{PARECER}
+
+\ConteudoDocumentoFlexivel{%
+\SeParcelamentoDeferido{%
+Diante do exposto e considerando o atendimento das condições legais, DEFIRO o requerimento de
+parcelamento apresentado por \ValorCampo{responsavelNome}.
+  \begin{enumerate}[label=\alph*.]
+  \item Fica autorizado o parcelamento da dívida no valor atualizado de
+  R\$ \ValorCampo{debitoValorAtualizado} (\ValorCampo{debitoValorAtualizadoExtenso}), em
+  \ValorCampo{parcelamentoParcelas}\SeCampoPreenchido{parcelamentoParcelasExtenso}{ (\ValorCampo{parcelamentoParcelasExtenso})}
+  parcelas mensais, cada uma no valor inicial de R\$ \ValorCampo{parcelamentoValorParcela}\SeCampoPreenchido{parcelamentoValorParcelaExtenso}{ (\ValorCampo{parcelamentoValorParcelaExtenso})},
+  observados o limite mínimo de 10\% (dez por cento) da remuneração e a atualização mensal das
+  parcelas, acrescidas da taxa SELIC.
+  \item Determino: a comunicação prévia e formal ao responsável quanto ao início dos descontos, com
+  valores, forma de atualização e quantidade de parcelas; o processamento dos descontos em
+  contracheque ou a emissão de GRU, conforme o caso; e o acompanhamento mensal pela
+  \SeCampoVazio{parcelamentoSecaoAcompanhamento}{seção competente}\ValorCampo{parcelamentoSecaoAcompanhamento},
+  para verificar a regularidade dos pagamentos.
+  \item Fica o responsável ciente de que o atraso no pagamento de três parcelas implicará a suspensão
+  do parcelamento e a adoção das medidas cabíveis, como instauração de TCE, inscrição em dívida ativa
+  ou ajuizamento de ação de cobrança (art. 35, § 8º); e de que, havendo saldo remanescente após a
+  última parcela, serão efetuados descontos complementares a título de ajuste de contas.
+  \item Publique-se a presente decisão em boletim interno.
+  \end{enumerate}
+}{%
+Após análise das condições legais previstas nas EB10-IG-13.002, INDEFIRO o pedido de parcelamento
+formulado por \ValorCampo{responsavelNome}, por não atender ao previsto no § 5º do art. 35 das
+EB10-IG-13.002: \ValorCampo{parcelamentoMotivoIndeferimento}.
+
+Notifique-se o interessado. Após o prazo regulamentar, prossiga-se com as medidas administrativas
+cabíveis, conforme a legislação aplicável.
+}%
+}
+\SeCampoPreenchido{parcelamentoDiasNaOM}{\item O presente requerimento permaneceu \ValorCampo{parcelamentoDiasNaOM} dia(s) nesta OM para fins de informação e encaminhamento.}
+\end{enumerate}
+
+\assinaturaAutoridade
+\clearpage
+\RestaurarCaixaFolha
