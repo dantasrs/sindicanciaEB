@@ -1,11 +1,47 @@
 # Histórico de versões
 
-## Não lançado
+## 2.1.0 - 2026-12-02
+
+Versão de revisão de conformidade com as EB10-IG-09.001 (2ª edição, 2024). Cada anexo e cada regra do corpo da norma foi conferido contra os modelos e as validações; os achados estão nas issues #5 a #33 e o resultado em `docs/CONFORMIDADE-EB10-IG-09.001.md`.
 
 ### Correções
 
-- notificações dos Anexos I e J voltam a informar o prazo de três dias úteis e o rol de direitos de defesa do sindicado (#5, #6);
-- notificação do Anexo K volta a citar a portaria instauradora e a cláusula dos demais atos de defesa (#10).
+- notificações dos Anexos I e J voltam a informar o prazo de três dias úteis e o rol de direitos de defesa do sindicado, exigidos pelo art. 33, § 1º (#5, #6);
+- notificações I, J e K voltam a citar a portaria instauradora; a K recupera a cláusula dos demais atos de defesa (#10);
+- portarias dos Anexos A e B: prazo "a contar do primeiro dia útil do recebimento" (ADR 0001) e texto completo do Anexo B (#8, #9, #18);
+- termo de testemunha: alerta do art. 346 do CPM à testemunha compromissada e impressão da profissão (art. 11) (#12, #26);
+- fecho dos termos de inquirição registra o compromisso de sigilo das testemunhas da inquirição (#14);
+- carta precatória pede inquiridor oficial, aspirante a oficial, subtenente ou sargento aperfeiçoado (#11);
+- alegações finais: prazo "contados do recebimento desta notificação" (#13);
+- notificações não imprimem mais "pelo canal direta" (#29).
+
+### Novidades
+
+- modelo `termo-inquiricao-denunciante`, com o alerta do art. 8º, § 1º (#25);
+- certidões `nao-comparecimento-sindicado`, `inercia-sindicado`, `testemunha-ausente` e `publicacao-prorrogacao` (arts. 9º, 10, § 2º, e 31, § 2º) (#28, #31);
+- comandos `\sindicanteAntiguidade`, `\sindicanteAperfeicoamento`, `\inquiricaoTestemunhaPapel`, `\inquiricaoTestemunhaIndicadaPor`, `\inquiricaoJustificativaOrdem`, `\certidaoDataAto`, `\certidaoAto`, `\certidaoPessoa`, `\certidaoProrrogacaoDias` e `\certidaoBoletim`;
+- `\notificacaoCanal` aceita `direta` ou `comandante`;
+- documentação: `docs/GLOSSARIO.md`, ADRs em `docs/adr/` e seção de dados pessoais em `docs/REVISAO-JURIDICA-LGPD.md` (#33);
+- referência normativa da EB10-IG-13.002 (Portaria C Ex nº 2.730/2026) e modelos `.docx` em `bases/`.
+
+### Validações novas
+
+Estas regras passam a impedir a compilação de dados que contrariam a norma:
+
+- grau e precedência do sindicante sobre o sindicado (art. 7º; tabela em `sindicancia-postos.lua`) (#24);
+- denunciante ouvido em primeiro lugar e testemunhas do denunciante antes das do sindicado (arts. 8º e 18) (#25);
+- prioridade urgente ou urgentíssima no rito sumário (art. 28, VI) (#27);
+- prorrogação de até vinte dias corridos (arts. 30 e 31) (#28);
+- notificação por intermédio do comandante quando o sindicado é de outra OM (art. 32, § 2º) (#29);
+- prazo de alegações finais de cinco dias corridos (art. 33, § 2º) (#13).
+
+### Atenção ao atualizar
+
+- sindicante de mesmo posto do sindicado precisa de `\sindicanteAntiguidade{...}`; sargento sindicante precisa de `\sindicanteAperfeicoamento{...}`;
+- `\prorrogacaoPrazo` deve começar pelo número de dias (por exemplo, `20 (vinte) dias corridos`);
+- `\vistaAlegacoesPrazo`, se usado, deve ser `5 (cinco) dias corridos`;
+- `\notificacaoCanal` só aceita `direta` ou `comandante`;
+- os termos de inquirição não imprimem mais CPF nem celular (LGPD, art. 6º, III) (#32).
 
 ## 2.0.0 - 2026-06-28
 
