@@ -50,3 +50,29 @@ Antes de aprovar o modelo, o jurídico e o encarregado de dados devem definir:
 ## Critério de liberação
 
 O arquivo `modelos/termo-consentimento-prontuario.tex` deve ser tratado como **modelo sujeito a aprovação local**. A validação automática evita campos vazios e placeholders, mas não comprova a adequação jurídica do tratamento.
+
+## Dados pessoais nos autos e no repositório
+
+Revisão de 02/12/2026 (#32 e #33). Além do prontuário, os autos tratam dados pessoais de sindicados, testemunhas, denunciantes e escrivães.
+
+### O que o modelo coleta
+
+| Dado | Onde | Base na norma |
+|---|---|---|
+| Nome, posto ou graduação, OM | Todas as peças | Arts. 6º e 24, III |
+| Data de nascimento, naturalidade, estado civil, filiação, residência, profissão, local de trabalho, parentesco, identidade | Termos de inquirição (Anexos P e Q) | Art. 11 |
+| CPF do sindicado | Somente no termo de consentimento para acesso a prontuário | Identificação do titular no consentimento |
+| Depoimentos, provas e documentos juntados | Termos, juntadas e PDFs em `documentos/` | Arts. 24 e 33 |
+
+### Minimização
+
+Desde a revisão, os termos de inquirição **não imprimem CPF nem celular**. Nenhum dos dois consta da qualificação do art. 11, e a LGPD manda limitar o tratamento ao mínimo necessário (art. 6º, III). Os comandos `\testemunhaCPF`, `\testemunhaCelular` e `\sindicadoCelular` continuam aceitos, mas não aparecem nos termos. Os demais campos de qualificação são opcionais: preencha só o que for necessário ao caso.
+
+### Risco no repositório
+
+O `.gitignore` impede a publicação de PDFs reais em `documentos/`, mas **não protege os arquivos `dados/*.tex`**, que são modelos versionados. Quem preencher esses arquivos com dados reais e fizer commit vai publicá-los. Para um caso real:
+
+1. trabalhe numa cópia **privada** do projeto, nunca num fork público;
+2. não faça push de `dados/` preenchidos para repositórios públicos;
+3. confira `git status` e `git diff` antes de cada commit;
+4. siga a política de retenção e descarte da OM para os arquivos locais e os PDFs gerados.
