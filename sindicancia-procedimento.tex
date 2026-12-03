@@ -447,7 +447,25 @@ ampla defesa%
 \newcommand{\getNotificacaoAntecedenciaDiasUteis}{\@notificacaoAntecedenciaDiasUteis}
 \newcommand{\getNotificacaoFatosEspecificos}{\@notificacaoFatosEspecificos}
 \newcommand{\getNotificacaoFormaCiencia}{\@notificacaoFormaCiencia}
+% art. 32: "direta" ou "comandante" (por intermédio do Cmt, Ch ou Dir da OM do sindicado).
+\newcommand{\TextoCanalNotificacao}{%
+  \ifdefstring{\@notificacaoCanal}{comandante}{, por intermédio do comandante, chefe ou diretor de sua organização militar,}{}%
+}
 \newcommand{\ValidarRegrasNotificacao}{%
+  \ifdefstring{\@notificacaoCanal}{direta}{}{%
+    \ifdefstring{\@notificacaoCanal}{comandante}{}{%
+      \ClassError{sindicancia}{Canal de notificacao invalido: \@notificacaoCanal}{Use direta ou comandante.}%
+    }%
+  }%
+  % art. 32, § 2º: sindicado de outra OM é notificado por intermédio do comandante.
+  \edef\sind@omSindicado{\@sindicadoOM}\edef\sind@omSindicante{\@om}%
+  \ifdefempty{\sind@omSindicado}{}{%
+    \ifx\sind@omSindicado\sind@omSindicante\else
+      \ifdefstring{\@notificacaoCanal}{direta}{%
+        \ClassError{sindicancia}{Notificacao direta a sindicado de outra OM}{O art. 32, par. 2, exige notificacao por intermedio do comandante. Use \string\notificacaoCanal{comandante}.}%
+      }{}%
+    \fi
+  }%
   \ifnum\@notificacaoAntecedenciaDiasUteis<3\relax
     \ClassError{sindicancia}{Antecedencia de notificacao inferior a tres dias uteis}{O art. 32 exige antecedencia minima de tres dias uteis para diligencias.}%
   \fi
