@@ -1,0 +1,40 @@
+% EB10-IG-13.002, ANEXO F - DEMONSTRATIVO FINANCEIRO DO DEBITO (art. 7º, IV)
+\pdfbookmark[1]{Demonstrativo Financeiro do Débito}{demonstrativo-debito}
+\ValidarResponsavel
+\ValidarDebito
+\CampoObrigatorio{debitoSintese}{sintese do dano ao erario (Anexo F)}%
+\clearpage
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{1.5em}
+\begin{center}\textbf{DEMONSTRATIVO FINANCEIRO DO DÉBITO}\end{center}
+\vspace{1em}
+\noindent Sindicância NUP \getNup, instaurada pela \getPortaria.
+
+\noindent\textbf{Responsável:} \ValorCampo{responsavelNome} -- CPF \ValorCampo{responsavelCPF}\\
+\textbf{Endereço:} \ValorCampo{responsavelEnderecoResidencial}\\
+\SeCampoPreenchido{responsavelTelefone}{\textbf{Telefone:} \ValorCampo{responsavelTelefone}\\}%
+\SeCampoPreenchido{responsavelCelular}{\textbf{Celular:} \ValorCampo{responsavelCelular}\\}%
+\SeCampoPreenchido{responsavelEmail}{\textbf{E-mail:} \ValorCampo{responsavelEmail}\\}%
+\textbf{Síntese do dano ao erário:} \ValorCampo{debitoSintese}\\
+\textbf{Fundamento legal:} Lei nº 6.830, de 22 de setembro de 1980, e EB10-IG-13.002 (Portaria C Ex nº 2.730/2026).
+
+\vspace{1em}
+{\small\renewcommand{\arraystretch}{1.4}%
+\noindent\begin{tabularx}{\linewidth}{|*{5}{>{\raggedright\arraybackslash}X|}}
+\hline
+\textbf{Responsabilidade}\textsuperscript{1} & \textbf{Data da ocorrência} & \textbf{Valor original} & \textbf{Parcelas recolhidas} & \textbf{Saldo atualizado}\textsuperscript{2}\\\hline
+\TextoTipoResponsabilidade & \ValorCampo{debitoDataOcorrencia} & R\$ \ValorCampo{debitoValorOriginal} & \SeCampoVazio{debitoParcelasRecolhidas}{--}\ValorCampo{debitoParcelasRecolhidas} & \SeCampoVazio{debitoValorAtualizado}{--}\SeCampoPreenchido{debitoValorAtualizado}{R\$ \ValorCampo{debitoValorAtualizado}}\\\hline
+\end{tabularx}}
+
+{\footnotesize\noindent (1) Responsabilidade individual ou solidária (art. 132 do RAE).\\
+(2) Anexar o demonstrativo gerado pelo Sistema de Atualização de Débito do TCU.}
+
+\vspace{1em}
+\noindent\textbf{Forma e data da notificação do devedor:} \SeCampoVazio{debitoFormaNotificacao}{\rule{6cm}{0.4pt}}\ValorCampo{debitoFormaNotificacao}\\
+\textbf{Termo inicial de atualização monetária:} \SeCampoVazio{debitoTermoInicialCorrecao}{\rule{3cm}{0.4pt}}\ValorCampo{debitoTermoInicialCorrecao}\\
+\textbf{Termo inicial de juros de mora:} \SeCampoVazio{debitoTermoInicialJuros}{\rule{3cm}{0.4pt}}\ValorCampo{debitoTermoInicialJuros}\\
+\textbf{Débito atualizado até:} \SeCampoVazio{debitoDataAtualizacao}{\rule{3cm}{0.4pt}}\ValorCampo{debitoDataAtualizacao}
+\begin{flushright}\localData\end{flushright}
+\assinaturaCentral{\SeCampoVazio{debitoResponsavelAtualizacao}{\getSindicantePosto\ \getSindicanteNome}\ValorCampo{debitoResponsavelAtualizacao}}{Responsável pela atualização}
+\clearpage

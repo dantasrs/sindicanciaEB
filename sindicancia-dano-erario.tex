@@ -1,0 +1,185 @@
+% ============================================================
+% SINDICÂNCIA DE DANO AO ERÁRIO (EB10-IG-13.002, Portaria C Ex nº 2.730/2026)
+% Arquivo: sindicancia-dano-erario.tex (carregado por sindicancia.cls)
+%
+% Com \danoErario{sim}, a sindicância segue também a EB10-IG-13.002:
+% juntadas do art. 7º, manifestações do art. 8º no relatório, solução do
+% Anexo G no lugar do Anexo Z (ADR 0004) e os Anexos B, D, E, F e H.
+% ============================================================
+
+% Campo simples: \nome{valor} grava \@nome; \ValorCampo{nome} lê.
+\newcommand{\sind@novoCampo}[1]{%
+  \expandafter\gdef\csname @#1\endcsname{}%
+  \expandafter\newcommand\csname #1\endcsname[1]{\expandafter\gdef\csname @#1\endcsname{##1}}%
+}
+\newcommand{\ValorCampo}[1]{\csname @#1\endcsname}
+\newcommand{\sind@novosCampos}[1]{\forcsvlist{\sind@novoCampo}{#1}}
+
+% ------------------------------------------------------------
+% 1. ESTADO
+% ------------------------------------------------------------
+\gdef\@danoErario{nao}
+\gdef\@tipoDano{}
+\newcommand{\danoErario}[1]{%
+  \ifstrequal{#1}{sim}{\gdef\@danoErario{sim}}{%
+    \ifstrequal{#1}{nao}{\gdef\@danoErario{nao}}{%
+      \ClassError{sindicancia}{Valor invalido em danoErario: #1}{Use sim ou nao.}}}%
+}
+% art. 8º: viatura (I), uniao (II), material (III: instalações, perda ou
+% extravio), pagamento-indevido (IV) ou outro.
+\newcommand{\tipoDano}[1]{\gdef\@tipoDano{#1}}
+\newcommand{\SeDanoErario}[2]{\ifdefstring{\@danoErario}{sim}{#1}{#2}}
+\newcommand{\SeTipoDano}[3]{\ifdefstring{\@tipoDano}{#1}{#2}{#3}}
+
+\newcommand{\ValidarEstadoDanoErario}{%
+  \SeDanoErario{%
+    \ValidarValorObrigatorio{\@tipoDano}{tipo de dano ao erario (art. 8 da EB10-IG-13.002)}%
+    \ifdefstring{\@tipoDano}{viatura}{}{\ifdefstring{\@tipoDano}{uniao}{}{%
+    \ifdefstring{\@tipoDano}{material}{}{\ifdefstring{\@tipoDano}{pagamento-indevido}{}{%
+    \ifdefstring{\@tipoDano}{outro}{}{%
+      \ClassError{sindicancia}{Tipo de dano invalido: \@tipoDano}{Use viatura, uniao, material, pagamento-indevido ou outro.}%
+    }}}}}%
+  }{}%
+}
+
+% ------------------------------------------------------------
+% 2. RESPONSÁVEL E DÉBITO (Anexos B, D, E, F, G e H)
+% ------------------------------------------------------------
+% shortcut: um responsável por sindicância; para responsabilidade
+% solidária com vários agentes, gerar os anexos uma vez por responsável.
+\sind@novosCampos{responsavelNome,responsavelPosto,responsavelCPF,responsavelIdentidade,%
+  responsavelPrecCP,responsavelEnderecoResidencial,responsavelEnderecoProfissional,%
+  responsavelTelefone,responsavelCelular,responsavelEmail,responsavelFuncao,%
+  responsavelPeriodoInicio,responsavelPeriodoFim}
+\sind@novosCampos{debitoSintese,debitoDataOcorrencia,debitoValorOriginal,debitoValorExtenso,%
+  debitoParcelasRecolhidas,debitoValorAtualizado,debitoDataAtualizacao,%
+  debitoTermoInicialCorrecao,debitoTermoInicialJuros,debitoFormaNotificacao,%
+  debitoEnquadramento,debitoResponsavelAtualizacao}
+\gdef\@debitoTipoResponsabilidade{individual}
+\newcommand{\debitoTipoResponsabilidade}[1]{\gdef\@debitoTipoResponsabilidade{#1}}
+\newcommand{\ValidarResponsavel}{%
+  \CampoObrigatorio{responsavelNome}{nome do responsavel pelo dano}%
+  \CampoObrigatorio{responsavelCPF}{CPF ou CNPJ do responsavel}%
+}
+\newcommand{\ValidarDebito}{%
+  \CampoObrigatorio{debitoValorOriginal}{valor original do debito}%
+  \CampoObrigatorio{debitoValorExtenso}{valor do debito por extenso}%
+  \CampoObrigatorio{debitoDataOcorrencia}{data da ocorrencia do dano}%
+  \ifdefstring{\@debitoTipoResponsabilidade}{individual}{}{%
+    \ifdefstring{\@debitoTipoResponsabilidade}{solidaria}{}{%
+      \ClassError{sindicancia}{Tipo de responsabilidade invalido: \@debitoTipoResponsabilidade}{Use individual ou solidaria (art. 132 do RAE).}}}%
+}
+\newcommand{\TextoTipoResponsabilidade}{\ifdefstring{\@debitoTipoResponsabilidade}{solidaria}{solidária}{individual}}
+
+% ------------------------------------------------------------
+% 3. JUNTADAS DO ART. 7º
+% ------------------------------------------------------------
+\newif\ifsind@geradaMatriz
+\newif\ifsind@geradaFicha
+\newif\ifsind@geradoDemonstrativo
+\sind@novoCampo{danoErarioSiafi}
+\newcommand{\ValidarJuntadasDanoErario}{%
+  \ifdefstring{\@tipoDano}{uniao}{}{% art. 8º, IV, c: sem matriz quando o prejuízo é imputado à União
+    \ifsind@geradaMatriz\else
+      \ClassError{sindicancia}{Relatorio de dano ao erario sem Matriz de Responsabilizacao}{Gere matriz-responsabilizacao antes do relatorio (art. 7, II, da EB10-IG-13.002).}%
+    \fi}%
+  \ifsind@geradaFicha\else
+    \ClassError{sindicancia}{Relatorio de dano ao erario sem Ficha de Qualificacao}{Gere ficha-qualificacao-responsavel antes do relatorio (art. 7, III, da EB10-IG-13.002).}%
+  \fi
+  \ifsind@geradoDemonstrativo\else
+    \ClassError{sindicancia}{Relatorio de dano ao erario sem Demonstrativo do Debito}{Gere demonstrativo-debito antes do relatorio (art. 7, IV, da EB10-IG-13.002).}%
+  \fi
+  \CampoObrigatorio{danoErarioSiafi}{referencia da tela do SIAFI juntada aos autos (art. 7, V, da EB10-IG-13.002)}%
+}
+
+% ------------------------------------------------------------
+% 4. MANIFESTAÇÕES OBRIGATÓRIAS DO RELATÓRIO (art. 8º)
+% ------------------------------------------------------------
+\sind@novosCampos{manifestacaoDano,manifestacaoOitivas,manifestacaoNexo,manifestacaoNaoImputacao,%
+  manifestacaoDireitos,manifestacaoFortuito,manifestacaoExcludentes,manifestacaoPrescricao,%
+  manifestacaoParalisacao,manifestacaoViatura,manifestacaoImputacaoUniao,manifestacaoCulpa,%
+  manifestacaoContextoFatico,manifestacaoDataImplantacao,manifestacaoInfluencia,%
+  manifestacaoDuvidaPlausivel,manifestacaoInterpretacaoRazoavel,manifestacaoBoaFe}
+\newcommand{\ValidarManifestacoesDanoErario}{%
+  \CampoObrigatorio{manifestacaoDano}{existencia ou nao de dano, dolo ou culpa (art. 8, V, a)}%
+  \CampoObrigatorio{manifestacaoOitivas}{oitivas dos agentes da epoca (art. 8, V, b)}%
+  \ifdefstring{\@tipoDano}{uniao}{}{\CampoObrigatorio{manifestacaoNexo}{nexo causal pela Matriz de Responsabilizacao (art. 8, V, c)}}%
+  \CampoObrigatorio{manifestacaoDireitos}{direitos do responsavel ou de terceiros (art. 8, V, e)}%
+  \CampoObrigatorio{manifestacaoFortuito}{caso fortuito ou forca maior (art. 8, V, f)}%
+  \CampoObrigatorio{manifestacaoExcludentes}{culpa exclusiva da vitima ou de terceiro (art. 8, V, g)}%
+  \CampoObrigatorio{manifestacaoPrescricao}{prescricao e termo inicial (art. 8, V, h)}%
+  \SeTipoDano{viatura}{\CampoObrigatorio{manifestacaoViatura}{instrucao conforme as IG 10-44 (art. 8, I)}}{}%
+  \SeTipoDano{uniao}{\CampoObrigatorio{manifestacaoImputacaoUniao}{causa que justifica a imputacao a Uniao (art. 8, II)}}{}%
+  \SeTipoDano{material}{\CampoObrigatorio{manifestacaoCulpa}{dolo, negligencia, imprudencia ou impericia (art. 8, III)}}{}%
+  \SeTipoDano{pagamento-indevido}{%
+    \CampoObrigatorio{manifestacaoContextoFatico}{contexto fatico do beneficio indevido (art. 8, IV, b)}%
+    \CampoObrigatorio{manifestacaoDataImplantacao}{data da implantacao ou da desimplantacao devida (art. 8, IV, c)}%
+    \CampoObrigatorio{manifestacaoInfluencia}{influencia do beneficiado (art. 8, IV, d)}%
+    \CampoObrigatorio{manifestacaoDuvidaPlausivel}{duvida plausivel sobre a norma (art. 8, IV, e)}%
+    \CampoObrigatorio{manifestacaoInterpretacaoRazoavel}{razoabilidade da interpretacao da Administracao (art. 8, IV, f)}%
+    \CampoObrigatorio{manifestacaoBoaFe}{boa-fe ou ma-fe do beneficiado (art. 8, IV, g)}%
+  }{}%
+}
+\newcommand{\sind@item}[2]{\SeCampoPreenchido{#1}{\item \textbf{#2:} \ValorCampo{#1}}}
+\newcommand{\QuadroManifestacoesDanoErario}{%
+  \par\vspace{1em}\noindent\textbf{Manifestações obrigatórias (EB10-IG-13.002, art. 8º)}
+  \begin{enumerate}[label=\alph*)]
+    \sind@item{manifestacaoDano}{Dano ao erário}
+    \sind@item{manifestacaoOitivas}{Oitivas dos agentes envolvidos}
+    \sind@item{manifestacaoNexo}{Nexo causal (Matriz de Responsabilização)}
+    \sind@item{manifestacaoNaoImputacao}{Razões da não imputação do dano}
+    \sind@item{manifestacaoDireitos}{Direitos do responsável ou de terceiros}
+    \sind@item{manifestacaoFortuito}{Caso fortuito ou força maior}
+    \sind@item{manifestacaoExcludentes}{Culpa exclusiva da vítima ou de terceiro}
+    \sind@item{manifestacaoPrescricao}{Prescrição}
+    \sind@item{manifestacaoParalisacao}{Paralisação superior a cinco anos}
+    \sind@item{manifestacaoViatura}{Acidente com viatura (IG 10-44)}
+    \sind@item{manifestacaoImputacaoUniao}{Imputação do prejuízo à União}
+    \sind@item{manifestacaoCulpa}{Dolo, negligência, imprudência ou imperícia}
+    \sind@item{manifestacaoContextoFatico}{Contexto fático do benefício indevido}
+    \sind@item{manifestacaoDataImplantacao}{Data da implantação ou da desimplantação devida}
+    \sind@item{manifestacaoInfluencia}{Influência do beneficiado}
+    \sind@item{manifestacaoDuvidaPlausivel}{Dúvida plausível sobre a norma}
+    \sind@item{manifestacaoInterpretacaoRazoavel}{Razoabilidade da interpretação da Administração}
+    \sind@item{manifestacaoBoaFe}{Boa-fé ou má-fé do beneficiado}
+  \end{enumerate}%
+}
+
+% ------------------------------------------------------------
+% 5. MODELOS PRÓPRIOS
+% ------------------------------------------------------------
+\sind@novosCampos{matrizIrregularidade,matrizConduta,matrizNexo,matrizConsideracoes}
+\sind@novosCampos{solucaoDanoConclusao,solucaoDanoConsideracoes,solucaoDanoDestinatario,%
+  solucaoDanoPublicacaoBI}
+\sind@novosCampos{notificacaoDebitoNumero,notificacaoDebitoNarrativa,notificacaoDebitoLocal,%
+  notificacaoDebitoPeriodo,notificacaoDebitoResponsavelExecucao}
+\sind@novosCampos{reconhecimentoComplemento,reconhecimentoTestemunhaA,reconhecimentoTestemunhaB}
+
+% Documentos que só existem com \danoErario{sim}.
+\newcommand{\sind@ExigirDanoErario}[1]{%
+  \SeDanoErario{}{\ClassError{sindicancia}{Documento #1 exige dano ao erario}{Declare \string\danoErario{sim} e \string\tipoDano{...} (EB10-IG-13.002).}}%
+}
+\newcommand{\ValidarDocumentoDanoErario}[1]{%
+  \ValidarEstadoDanoErario
+  \ifstrequal{#1}{matriz-responsabilizacao}{\sind@ExigirDanoErario{#1}\global\sind@geradaMatriztrue}{}%
+  \ifstrequal{#1}{ficha-qualificacao-responsavel}{\sind@ExigirDanoErario{#1}\global\sind@geradaFichatrue}{}%
+  \ifstrequal{#1}{demonstrativo-debito}{\sind@ExigirDanoErario{#1}\global\sind@geradoDemonstrativotrue}{}%
+  \ifstrequal{#1}{solucao-dano-erario}{\sind@ExigirDanoErario{#1}}{}%
+  \ifstrequal{#1}{notificacao-debito}{\sind@ExigirDanoErario{#1}}{}%
+  \ifstrequal{#1}{termo-reconhecimento-divida}{\sind@ExigirDanoErario{#1}}{}%
+  % ADR 0004: com dano ao erário, a solução segue o Anexo G da 13.002.
+  \ifstrequal{#1}{solucao-sindicancia}{\SeDanoErario{%
+    \ClassError{sindicancia}{Solucao comum em sindicancia de dano ao erario}{Use solucao-dano-erario (Anexo G da EB10-IG-13.002; ADR 0004).}}{}}{}%
+}
+
+% ------------------------------------------------------------
+% 6. CANAIS DE NOTIFICAÇÃO DO ART. 8º, §§ 2º e 3º
+% ------------------------------------------------------------
+\newcommand{\sind@canalDanoErario}{%
+  \ifdefstring{\@notificacaoCanal}{ar}{\SeDanoErario{}{\sind@canalSoDano}}{%
+  \ifdefstring{\@notificacaoCanal}{email}{\SeDanoErario{}{\sind@canalSoDano}}{%
+  \ifdefstring{\@notificacaoCanal}{edital-dou}{\SeDanoErario{}{\sind@canalSoDano}}{}}}%
+}
+\newcommand{\sind@canalSoDano}{%
+  \ClassError{sindicancia}{Canal de notificacao \@notificacaoCanal\space so vale para dano ao erario}{O art. 8, par. 2 e 3, da EB10-IG-13.002 admite AR, e-mail e edital apenas nessas sindicancias.}%
+}

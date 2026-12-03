@@ -1671,6 +1671,7 @@
   \CampoObrigatorioRaw{relatorioDiligencias}{diligências realizadas no relatório}%
   \CampoObrigatorioRaw{relatorioParteExpositiva}{parte expositiva do relatório}%
   \CampoObrigatorioRaw{relatorioParteConclusiva}{parte conclusiva do relatório}%
+  \SeDanoErario{\ValidarJuntadasDanoErario\ValidarManifestacoesDanoErario}{}%
 }
 
 % ============================================================
@@ -2072,7 +2073,7 @@
 \newcommand{\assinaturaCentral}[2]{%
   \vspace{3em}%
   \begin{center}
-    \rule{8cm}{0.4pt}\\
+    \rule{\ifdim\linewidth<8cm \linewidth\else 8cm\fi}{0.4pt}\\
     #1\\
     #2
   \end{center}%
@@ -2084,13 +2085,14 @@
   \noindent Data: \rule{1.2cm}{0.4pt}/\rule{1.2cm}{0.4pt}/\rule{1.8cm}{0.4pt}
   \vspace{3em}
   \begin{center}
-    \rule{8cm}{0.4pt}\\
+    \rule{\ifdim\linewidth<8cm \linewidth\else 8cm\fi}{0.4pt}\\
     \getSindicadoPosto\ \getSindicadoNome
   \end{center}%
 }
 
 % Estado processual, regras de aplicabilidade e extensoes da 2a edicao/2024.
 \input{sindicancia-procedimento.tex}
+\input{sindicancia-dano-erario.tex}
 
 \makeatother
 \endinput

@@ -100,14 +100,22 @@ A revisão comparou cada anexo de `bases/` com o modelo LaTeX correspondente e d
 |---|---|
 | Corrigidas | #5, #6, #8 a #11, #13, #14, #18, #19, #24 a #27, #29 |
 | Encerradas sem alteração | #12, #15, #16 |
-| Abertas | #7 (EB10-IG-13.002), #28 (publicação da prorrogação em BI), #30, #31, #32 e #33 (LGPD) |
+| Abertas | #17 (backlog) |
 | Backlog | #17 (carimbo "Junte-se") |
 
 Rótulos no GitHub: `conformidade` ou `lgpd`, mais a severidade `crítico`, `médio` ou `menor`.
 
 ## Norma correlata: EB10-IG-13.002
 
-A Portaria C Ex nº 2.730, de 14/09/2026, aprovou as Instruções Gerais para a Apuração de Irregularidades Administrativas (EB10-IG-13.002), em `bases/`. Pelo art. 5º, § 1º, a sindicância das EB10-IG-09.001 é o processo padrão para apuração e ressarcimento de dano ao erário. Nesses casos, a 13.002 acrescenta juntadas obrigatórias (art. 7º: Anexos D, E e F e tela do SIAFI), manifestações obrigatórias no relatório (art. 8º) e modelos próprios de relatório, solução e notificação do débito. O projeto ainda não tem esse suporte (#7).
+A Portaria C Ex nº 2.730, de 14/09/2026, aprovou as Instruções Gerais para a Apuração de Irregularidades Administrativas (EB10-IG-13.002), em `bases/`. Pelo art. 5º, § 1º, a sindicância das EB10-IG-09.001 é o processo padrão para apuração e ressarcimento de dano ao erário. Nesses casos, a 13.002 acrescenta juntadas obrigatórias (art. 7º: Anexos D, E e F e tela do SIAFI), manifestações obrigatórias no relatório (art. 8º) e modelos próprios de relatório, solução e notificação do débito. Suporte (#7, ADR 0004), ativado por `\danoErario{sim}` e `\tipoDano{...}`:
+
+| Exigência da 13.002 | Como o projeto cumpre |
+|---|---|
+| Art. 7º, II a V: Matriz, Ficha, Demonstrativo e tela do SIAFI | Modelos `matriz-responsabilizacao`, `ficha-qualificacao-responsavel` e `demonstrativo-debito`; `\danoErarioSiafi`. O relatório não compila sem eles (a Matriz é dispensada quando o prejuízo é imputado à União). |
+| Art. 8º, I a V: manifestações no relatório (Anexo C) | Quadro no `relatorio`; campos `\manifestacao...` exigidos conforme o `\tipoDano`. |
+| Art. 8º, §§ 2º e 3º: AR, e-mail ou edital no DOU | `\notificacaoCanal{ar\|email\|edital-dou}`, aceitos só em dano ao erário. |
+| Anexos B, G e H | Modelos `termo-reconhecimento-divida`, `solucao-dano-erario` (substitui o Anexo Z) e `notificacao-debito`. |
+| Anexos A e I a M; arts. 9º e 10 (boa-fé, responsabilidade subsidiária) | Backlog. Os arts. 9º e 10 dependem de juízo do caso e ficam como conferência humana. |
 
 ## Flexibilidade dos modelos
 

@@ -1,5 +1,21 @@
 # Histórico de versões
 
+## Não lançado
+
+### Novidades
+
+- sindicância de dano ao erário segundo as EB10-IG-13.002 (Portaria C Ex nº 2.730/2026): `\danoErario{sim}` e `\tipoDano{...}` (#7; ADR 0004);
+- modelos `matriz-responsabilizacao` (Anexo D), `ficha-qualificacao-responsavel` (Anexo E), `demonstrativo-debito` (Anexo F), `solucao-dano-erario` (Anexo G), `notificacao-debito` (Anexo H) e `termo-reconhecimento-divida` (Anexo B);
+- o relatório imprime e exige as manifestações do art. 8º conforme o tipo de dano;
+- `\notificacaoCanal` aceita `ar`, `email` e `edital-dou` em dano ao erário (art. 8º, §§ 2º e 3º);
+- dados de exemplo em `dados/dados-dano-erario.tex` e cenário `tests/cenario-dano-erario.tex`.
+
+### Validações novas
+
+- relatório de dano ao erário sem Matriz, Ficha, Demonstrativo ou referência ao SIAFI (art. 7º);
+- solução do Anexo Z em sindicância de dano ao erário (ADR 0004);
+- canais `ar`, `email` e `edital-dou` fora de dano ao erário.
+
 ## 2.1.0 - 2026-12-02
 
 Versão de revisão de conformidade com as EB10-IG-09.001 (2ª edição, 2024). Cada anexo e cada regra do corpo da norma foi conferido contra os modelos e as validações; os achados estão nas issues #5 a #33 e o resultado em `docs/CONFORMIDADE-EB10-IG-09.001.md`.

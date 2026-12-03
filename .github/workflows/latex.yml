@@ -31,6 +31,7 @@ jobs:
             tests/cenario-flexibilidade.tex
             tests/cenario-foliacao-manual.tex
             tests/cenario-certidoes.tex
+            tests/cenario-dano-erario.tex
             examples/demo.tex
           latexmk_use_lualatex: true
           texlive_version: 2026
@@ -93,6 +94,9 @@ jobs:
             check_rule_rejected tests/falha-alegacoes-prazo.tex falha-alegacoes-prazo "Error: Prazo de alega"
             check_rule_rejected tests/falha-precedencia-sindicante.tex falha-precedencia-sindicante "Error: Sindicante"
             check_rule_rejected tests/falha-ordem-oitiva.tex falha-ordem-oitiva "Error: Denuncian"
+            check_rule_rejected tests/falha-dano-sem-matriz.tex falha-dano-sem-matriz "sem Matriz de Respons"
+            check_rule_rejected tests/falha-dano-solucao-comum.tex falha-dano-solucao-comum "Error: Solucao comum"
+            check_rule_rejected tests/falha-canal-ar-sem-dano.tex falha-canal-ar-sem-dano "so vale para dano"
 
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build

@@ -33,7 +33,7 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 | **Foliação** | Numeração e rubrica das folhas no canto superior direito, a partir do termo de abertura (art. 24, II). | Caixa `Fl. ____`, preenchida à mão. |
 | **Despacho** | Ato que regula as ações da sindicância, ainda que sem escrivão (art. 24, IV). | Anexo H. |
 | **Juntada** | Incorporação de documentos aos autos por termo, despacho ou carimbo "JUNTE-SE" (art. 24, VII). | Anexos E e L (o carimbo está no backlog, #17). |
-| **Notificação prévia** | Comunica ao sindicado o fato, a data da inquirição e os direitos de defesa (arts. 24, V, 32 e 33, § 1º). | Anexos I, J e K; `\TextoDireitosDefesaSindicado`; `\notificacaoCanal{direta\|comandante}` (art. 32, § 2º). |
+| **Notificação prévia** | Comunica ao sindicado o fato, a data da inquirição e os direitos de defesa (arts. 24, V, 32 e 33, § 1º). | Anexos I, J e K; `\TextoDireitosDefesaSindicado`; `\notificacaoCanal{direta\|comandante}` (art. 32, § 2º); em dano ao erário, também `ar`, `email` e `edital-dou` (13.002, art. 8º, §§ 2º e 3º). |
 | **Defesa prévia** | Faculdade do sindicado, em três dias úteis contados da inquirição, de se defender, arrolar testemunhas, juntar documentos e requerer (art. 33). | Texto das notificações e do termo do Anexo Q. |
 | **Alegações finais** | Manifestação do sindicado após o encerramento da instrução, em cinco dias corridos contados do recebimento da notificação (art. 33, § 2º; art. 34, § 2º). | Anexo U; prazo fixo validado. |
 | **Carta precatória** | Pedido de inquirição de pessoa em outra localidade (arts. 13 e 14). | Anexo O. |
@@ -58,4 +58,9 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 
 | Termo | Definição (norma) | No projeto |
 |---|---|---|
-| **Dano ao erário** | A sindicância é o processo padrão para apuração e ressarcimento de dano ao erário (EB10-IG-13.002, art. 5º, § 1º; Portaria C Ex nº 2.730/2026). | Ainda não suportado (#7). |
+| **Dano ao erário** | A sindicância é o processo padrão para apuração e ressarcimento de dano ao erário (EB10-IG-13.002, art. 5º, § 1º; Portaria C Ex nº 2.730/2026). | `\danoErario{sim}`; `\tipoDano{viatura\|uniao\|material\|pagamento-indevido\|outro}` (art. 8º). Ver ADR 0004. |
+| **Responsável** | Agente a quem se imputa o dano, qualificado na Ficha (13.002, Anexo E). | `\responsavelNome`, `\responsavelCPF` etc. |
+| **Matriz de Responsabilização** | Evidencia irregularidade, conduta, nexo causal e considerações (13.002, art. 7º, II; Anexo D). Dispensada quando o prejuízo é imputado à União. | Modelo `matriz-responsabilizacao`. |
+| **Demonstrativo Financeiro do Débito** | Valor original e atualizado do débito, responsabilidade individual ou solidária (13.002, Anexo F). | Modelo `demonstrativo-debito`; `\debitoValorOriginal`, `\debitoTipoResponsabilidade{individual\|solidaria}`. |
+| **Manifestações do art. 8º** | Pontos que o relatório deve enfrentar conforme o tipo de dano (13.002, art. 8º). | `\manifestacao...`; quadro no relatório. |
+| **Notificação do débito / Termo de Reconhecimento de Dívida** | Comunicação do débito com prazos de quinze e dez dias (13.002, Anexo H) e reconhecimento voluntário da dívida (Anexo B). | Modelos `notificacao-debito` e `termo-reconhecimento-divida`; solução `solucao-dano-erario` (Anexo G). |

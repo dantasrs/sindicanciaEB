@@ -1,0 +1,27 @@
+% EB10-IG-13.002, ANEXO D - MATRIZ DE RESPONSABILIZACAO (art. 7º, II)
+\pdfbookmark[1]{Matriz de Responsabilização}{matriz-responsabilizacao}
+\ValidarResponsavel
+\CampoObrigatorio{matrizIrregularidade}{irregularidade causadora do dano (Anexo D, item I)}%
+\CampoObrigatorio{matrizConduta}{conduta do responsavel (Anexo D, item IV)}%
+\CampoObrigatorio{matrizNexo}{nexo de causalidade (Anexo D, item V)}%
+\clearpage
+\thispagestyle{empty}
+\cabecalhoInstitucional
+\vspace{1.5em}
+\begin{center}\textbf{MATRIZ DE RESPONSABILIZAÇÃO}\end{center}
+\vspace{1em}
+\noindent\textbf{Elaborador:} \getSindicantePosto\ \getSindicanteNome
+\par\vspace{1em}
+{\small\renewcommand{\arraystretch}{1.4}%
+\noindent\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.2cm}|X|}
+\hline
+\textbf{Irregularidade causadora do dano} & \ValorCampo{matrizIrregularidade}\\\hline
+\textbf{Responsável} & \ValorCampo{responsavelNome}\SeCampoPreenchido{responsavelFuncao}{, \ValorCampo{responsavelFuncao}}, CPF/CNPJ \ValorCampo{responsavelCPF}\\\hline
+\textbf{Período de exercício no cargo} & \ValorCampo{responsavelPeriodoInicio} a \ValorCampo{responsavelPeriodoFim}\\\hline
+\textbf{Conduta} & \ValorCampo{matrizConduta}\\\hline
+\textbf{Nexo de causalidade} & \ValorCampo{matrizNexo}\\\hline
+\textbf{Considerações sobre a responsabilidade do agente} & \SeCampoVazio{matrizConsideracoes}{Não foram verificadas atenuantes nem agravantes.}\ValorCampo{matrizConsideracoes}\\\hline
+\end{tabularx}}
+\begin{flushright}\localData\end{flushright}
+\assinaturaSindicante
+\clearpage

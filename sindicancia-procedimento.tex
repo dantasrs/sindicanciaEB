@@ -511,13 +511,20 @@ ampla defesa%
 % art. 32: "direta" ou "comandante" (por intermédio do Cmt, Ch ou Dir da OM do sindicado).
 \newcommand{\TextoCanalNotificacao}{%
   \ifdefstring{\@notificacaoCanal}{comandante}{, por intermédio do comandante, chefe ou diretor de sua organização militar,}{}%
+  \ifdefstring{\@notificacaoCanal}{ar}{, por via postal com aviso de recebimento,}{}%
+  \ifdefstring{\@notificacaoCanal}{email}{, por correio eletrônico com confirmação de recebimento,}{}%
+  \ifdefstring{\@notificacaoCanal}{edital-dou}{, por edital publicado no Diário Oficial da União,}{}%
 }
 \newcommand{\ValidarRegrasNotificacao}{%
   \ifdefstring{\@notificacaoCanal}{direta}{}{%
     \ifdefstring{\@notificacaoCanal}{comandante}{}{%
-      \ClassError{sindicancia}{Canal de notificacao invalido: \@notificacaoCanal}{Use direta ou comandante.}%
-    }%
+    \ifdefstring{\@notificacaoCanal}{ar}{}{%
+    \ifdefstring{\@notificacaoCanal}{email}{}{%
+    \ifdefstring{\@notificacaoCanal}{edital-dou}{}{%
+      \ClassError{sindicancia}{Canal de notificacao invalido: \@notificacaoCanal}{Use direta ou comandante (ou ar, email e edital-dou em dano ao erario).}%
+    }}}}%
   }%
+  \sind@canalDanoErario
   % art. 32, § 2º: sindicado de outra OM é notificado por intermédio do comandante.
   \edef\sind@omSindicado{\@sindicadoOM}\edef\sind@omSindicante{\@om}%
   \ifdefempty{\sind@omSindicado}{}{%
@@ -804,6 +811,7 @@ ampla defesa%
 \newcommand{\ValidarEstadoDocumento}[1]{%
   \ValidarRegimeNormativo
   \ValidarEstadoSindicancia
+  \ValidarDocumentoDanoErario{#1}%
   \ifstrequal{#1}{notificacao-previa}{\sind@ExigirSindicado{#1}}{}%
   \ifstrequal{#1}{notificacao-novo-sindicado}{\sind@ExigirSindicado{#1}}{}%
   \ifstrequal{#1}{notificacao-diligencias-complementares}{\sind@ExigirSindicado{#1}}{}%
