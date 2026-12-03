@@ -1260,6 +1260,9 @@
   \gdef\@inqTestemunhaRelato{}%
   \gdef\@inqTestemunhaPerguntas{}%
   \gdef\@inqTestemunhaAlgoMais{não}%%
+  \gdef\@inqTestemunhaPapel{testemunha}%
+  \gdef\@inqTestemunhaIndicadaPor{sindicante}%
+  \gdef\@inqTestemunhaJustificativaOrdem{}%
 }
 \newcommand{\novaInquiricaoTestemunha}{\sind@limparInqTestemunha}
 
@@ -1273,6 +1276,10 @@
 \newcommand{\inquiricaoTestemunhaRelato}[1]{\gdef\@inqTestemunhaRelato{#1}}
 \newcommand{\inquiricaoTestemunhaPerguntas}[1]{\gdef\@inqTestemunhaPerguntas{#1}}
 \newcommand{\inquiricaoTestemunhaAlgoMais}[1]{\gdef\@inqTestemunhaAlgoMais{#1}}
+% arts. 8º e 18: denunciante|testemunha; quem indicou: sindicante|denunciante|sindicado.
+\newcommand{\inquiricaoTestemunhaPapel}[1]{\gdef\@inqTestemunhaPapel{#1}}
+\newcommand{\inquiricaoTestemunhaIndicadaPor}[1]{\gdef\@inqTestemunhaIndicadaPor{#1}}
+\newcommand{\inquiricaoJustificativaOrdem}[1]{\gdef\@inqTestemunhaJustificativaOrdem{#1}}
 
 \sind@limparInqTestemunha
 
@@ -1302,6 +1309,7 @@
   \CampoObrigatorioRaw{inqTestemunhaPerguntas}{perguntas e respostas da inquirição}%
   \ValidarRegrasInquiricao
   \ValidarLimiteTestemunhas
+  \ValidarOrdemOitiva
 }
 
 
