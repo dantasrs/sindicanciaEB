@@ -1,0 +1,83 @@
+// Autoteste do assistente: node tests/assistente.test.js [--compilar]
+// Responde todas as telas de um caso completo com valores fictícios e confere os arquivos gerados.
+// Com --compilar, monta um projeto em build/assistente-e2e e compila o main.tex gerado (exige LuaLaTeX).
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { execFileSync } = require("child_process");
+
+global.window = global;
+const { conteudo } = require("../ferramentas/gerar-modelos.js");
+assert.strictEqual(fs.readFileSync("ferramentas/modelos-dados.js", "utf8"), conteudo(),
+  "ferramentas/modelos-dados.js está desatualizado: rode node ferramentas/gerar-modelos.js");
+require("../ferramentas/modelos-dados.js");
+const modelos = window.MODELOS_DADOS;
+const M = require("../ferramentas/assistente-motor.js");
+const { ler } = require("../ferramentas/formulario-dados.js");
+
+const caso = { perfil: "saj", origem: "comum", rito: "ordinario", sindicado: "sim", classificacao: "ostensiva",
+  escrivao: "sim", denunciante: "sim", testemunhas: 2, juntadas: 2, despachos: 2, dano: "sim", tipoDano: "material",
+  extras: ["precatoria", "acareacao", "certidao", "prorrogacao", "diex", "oficio", "complementares"] };
+
+const ESCOLHA = { notificacaoCanal: "direta", expedientePrioridade: "urgente", juntadaForma: "termo", modalidadeInquiricao: "presencial",
+  solucaoTipo: "acolher", sindicadoMenor: "nao", tipoDano: "material", debitoTipoResponsabilidade: "individual",
+  relatorioComplementarResultado: "ratifico", parcelamentoDecisao: "deferido" };
+const NUMERO = { portariaPrazoDias: "30", notificacaoAntecedenciaDiasUteis: "3", parcelamentoParcelas: "10", notificacaoSolucaoPrazoRecursoDias: "5",
+  prorrogacaoAntecedenciaHoras: "72", diexRemessaFolhas: "40", inquiricaoPausaMinutos: "0" };
+const TEXTO = { sindicantePosto: "Cap", sindicadoPosto: "3º Sgt", autoridadePosto: "Ten Cel", escrivaoPosto: "2º Sgt",
+  prorrogacaoPrazo: "20 (vinte) dias corridos", sindicanteAntiguidade: "", sindicanteAperfeicoamento: "", omComplemento: "",
+  parcelamentoEmpresa: "", parcelamentoMotivoIndeferimento: "", sindicadoOM: "", sindicanteOM: "", diexNumero: "", oficioNumero: "",
+  cidade: "Cidade Fictícia/UF", cartaPrecatoriaQuesitosDefesa: "", debitoValorOriginal: "1.000,00", debitoValorAtualizado: "1.050,00",
+  parcelamentoValorParcela: "105,00", testemunhaParentesco: "não possui parentesco com as partes" };
+
+const respostas = { "caso": caso };
+let dia = 0;
+const iso = (n) => { const d = new Date(Date.UTC(2026, 4, 2 + n)); return d.toISOString().slice(0, 10); };
+for (const t of M.telas(caso, modelos)) {
+  if (t.tipo !== "campo") continue;
+  const c = t.campo, nome = c.nome, tipo = c.cfg.tipo || "texto";
+  let v;
+  if (nome === "dataDocumento" || nome === "aberturaData") v = iso(dia++);
+  else if (c.args.length > 1) v = { 0: "Fulano de Teste", 1: "testemunha", 2: "manteve a declaração" };
+  else if (nome in ESCOLHA) v = ESCOLHA[nome];
+  else if (nome in NUMERO) v = NUMERO[nome];
+  else if (nome in TEXTO) v = TEXTO[nome];
+  else if (tipo === "data") v = iso(40);
+  else if (tipo === "iso") v = nome === "dataPublicacaoPortariaISO" ? "2026-05-01" : "2026-05-02";
+  else if (tipo === "hora") v = nome === "horaFimInquiricao" ? "09:30" : "09:00";
+  else if (tipo === "escolha") v = c.cfg.opcoes[0][0];
+  else if (tipo === "numero") v = "1";
+  else if (tipo === "lista") v = "primeiro item de " + nome + "\nsegundo item, com 50% & R$ 10";
+  else if (tipo === "perguntas") v = "como soube dos fatos => pelo relato de um colega\nestava presente => não";
+  else v = "Texto de teste de " + nome;
+  respostas[c.id] = v;
+}
+
+const arquivos = M.gerar(caso, respostas, modelos);
+const main = arquivos.find((a) => a.nome === "main.tex").texto;
+for (const inst of M.instancias(caso)) if (inst.etapa.modelo) assert.ok(main.includes("\\GerarDocumento{" + inst.etapa.modelo + "}"), inst.etapa.modelo);
+assert.ok(main.indexOf("{termo-inquiricao-denunciante}") < main.indexOf("{termo-inquiricao-testemunha}"), "denunciante antes das testemunhas");
+assert.ok(main.indexOf("{relatorio}") < main.indexOf("{solucao-dano-erario}"), "relatório antes da solução");
+const gerais = arquivos.find((a) => a.nome === "dados/dados-sindicancia.tex").texto;
+assert.ok(gerais.includes("\\sindicadoPosto{3º Sgt}") && gerais.includes("\\dia{02}") && gerais.includes("\\naturezaSindicancia{processual}"));
+const juntada = arquivos.find((a) => a.nome === "dados/dados-anexo-e-l-juntada2.tex").texto;
+assert.ok(juntada.includes("\\juntadaNumero{2}") && juntada.includes("\\item segundo item, com 50\\% \\& R\\$ 10"));
+for (const a of arquivos) assert.ok(ler(a.texto), a.nome);
+assert.strictEqual(M.formatar({ cfg: { tipo: "data" }, args: [""] }, "2026-06-05"), "05 de junho de 2026");
+assert.strictEqual(M.formatar({ cfg: { tipo: "hora" }, args: [""] }, "08:30"), "08h30");
+assert.ok(M.ehMarcador("POSTO/GRADUAÇÃO") && M.ehMarcador("00 de mês de 2026") && !M.ehMarcador("nada requereu"));
+const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
+for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
+console.log("assistente: ok (" + Object.keys(respostas).length + " respostas, " + arquivos.length + " arquivos)");
+
+if (process.argv.includes("--compilar")) {
+  const destino = path.join("build", "assistente-e2e");
+  fs.rmSync(destino, { recursive: true, force: true });
+  fs.mkdirSync(path.join(destino, "dados"), { recursive: true });
+  for (const a of arquivos) fs.writeFileSync(path.join(destino, a.nome), a.texto);
+  for (const f of ["sindicancia.cls", "sindicancia-procedimento.tex", "sindicancia-dano-erario.tex", "sindicancia-postos.lua"]) fs.copyFileSync(f, path.join(destino, f));
+  for (const d of ["modelos", "figs", "documentos"]) fs.cpSync(d, path.join(destino, d), { recursive: true });
+  fs.copyFileSync("documentos/docjuntada1.pdf", path.join(destino, "documentos", "docjuntada2.pdf"));
+  execFileSync("latexmk", ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], { cwd: destino, stdio: ["ignore", "ignore", "inherit"] });
+  console.log("assistente: main.tex gerado compilou em " + destino);
+}

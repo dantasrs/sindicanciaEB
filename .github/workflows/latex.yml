@@ -17,8 +17,8 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v6
 
-      - name: Testar o leitor do formulário de dados
-        run: node tests/formulario-dados.test.js
+      - name: Testar o assistente e o leitor dos arquivos de dados
+        run: node tests/formulario-dados.test.js && node tests/assistente.test.js
 
       - name: Compilar suíte e PDF demonstrativo
         uses: xu-cheng/latex-action@v4

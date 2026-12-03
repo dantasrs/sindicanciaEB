@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nada sai do computador: a página não acessa a rede nem guarda dados no navegador. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:">
+<title>sindicanciaEB · assistente da sindicância</title>
+<style>
+  :root { --borda: #c9ced6; --fundo: #f4f6f8; --cartao: #fff; --texto: #1d2430; --suave: #5b6575; --destaque: #1f5fbf; --ok: #2e7d32; }
+  @media (prefers-color-scheme: dark) {
+    :root { --borda: #39414e; --fundo: #12161b; --cartao: #1a1f26; --texto: #e6e9ee; --suave: #9aa4b3; --destaque: #7fb0ff; --ok: #7cc47f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
+  header { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; padding: .6rem 1.2rem; background: var(--cartao); border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 1.05rem; margin: 0 auto 0 0; }
+  .progresso { height: 4px; background: var(--borda); }
+  .progresso div { height: 100%; background: var(--destaque); transition: width .2s; }
+  .corpo { display: grid; grid-template-columns: 290px 1fr; gap: 1.5rem; max-width: 1200px; margin: 0 auto; padding: 1.2rem; }
+  nav { font-size: .88rem; max-height: calc(100vh - 6rem); overflow: auto; position: sticky; top: 4.5rem; }
+  nav h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 1rem 0 .3rem; }
+  nav button { display: flex; gap: .4rem; width: 100%; text-align: left; padding: .3rem .5rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  nav button:hover { background: var(--cartao); }
+  nav button[aria-current="step"] { background: var(--destaque); color: #fff; }
+  nav .feito::before { content: "✓"; color: var(--ok); } nav .pendente::before { content: "○"; color: var(--suave); }
+  nav button[aria-current="step"]::before { color: #fff; }
+  main { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 1.6rem 2rem; min-height: 60vh; }
+  .etapa { font-size: .85rem; color: var(--suave); margin: 0 0 .3rem; }
+  main h2 { font-size: 1.35rem; margin: 0 0 .6rem; line-height: 1.3; }
+  .ajuda { background: var(--fundo); border-left: 3px solid var(--destaque); padding: .6rem .9rem; border-radius: 0 6px 6px 0; margin: 0 0 1rem; }
+  .exemplo { font-size: .88rem; color: var(--suave); margin: .4rem 0 0; white-space: pre-wrap; }
+  input[type=text], input[type=number], input[type=date], input[type=time], textarea { width: 100%; padding: .55rem .65rem; border: 1px solid var(--borda); border-radius: 6px; font: inherit; background: var(--cartao); color: var(--texto); }
+  input[type=number], input[type=date], input[type=time] { max-width: 14rem; }
+  textarea { min-height: 10rem; resize: vertical; }
+  .opcao { display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .8rem; border: 1px solid var(--borda); border-radius: 6px; margin: 0 0 .5rem; cursor: pointer; }
+  .opcao:has(input:checked) { border-color: var(--destaque); outline: 1px solid var(--destaque); }
+  .opcao input { margin-top: .3rem; }
+  .argumento { margin: 0 0 .7rem; } .argumento span { display: block; font-size: .85rem; color: var(--suave); }
+  .acoes { display: flex; gap: .6rem; margin-top: 1.6rem; flex-wrap: wrap; }
+  .botao { padding: .5rem 1rem; border-radius: 6px; border: 1px solid var(--destaque); background: var(--destaque); color: #fff; font: inherit; cursor: pointer; }
+  .botao.secundario { background: none; color: var(--destaque); }
+  .botao.discreto { border-color: transparent; background: none; color: var(--suave); }
+  :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .aviso { font-size: .85rem; color: var(--suave); }
+  ol.passos li { margin: .3rem 0; }
+  code { background: var(--fundo); padding: 0 .25rem; border-radius: 3px; }
+  @media (max-width: 800px) { .corpo { grid-template-columns: 1fr; } nav { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Assistente da sindicância</h1>
+  <button class="botao secundario" type="button" id="salvar">Salvar rascunho</button>
+  <label class="botao secundario" for="abrir">Abrir rascunho</label>
+  <input type="file" id="abrir" accept=".json,application/json" hidden>
+  <button class="botao" type="button" id="gerar">Gerar arquivos (.zip)</button>
+</header>
+<div class="progresso" aria-hidden="true"><div id="barra" style="width:0"></div></div>
+<div class="corpo">
+  <nav id="roteiro" aria-label="Roteiro da sindicância"></nav>
+  <main id="tela" aria-live="polite"></main>
+</div>
+<script src="formulario-dados.js"></script>
+<script src="roteiro.js"></script>
+<script src="modelos-dados.js"></script>
+<script src="assistente-motor.js"></script>
+<script src="zip.js"></script>
+<script>
+"use strict";
+const M = AssistenteMotor, modelos = window.MODELOS_DADOS;
+let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
+
+function reconstruir(idAtual) {
+  telas = M.telas(caso, modelos);
+  const i = telas.findIndex((t) => t.id === idAtual);
+  pos = i >= 0 ? i : Math.min(pos, telas.length - 1);
+}
+const respondida = (t) => t.tipo === "decisao" ? caso[t.decisao.id] !== undefined
+  : t.tipo === "campo" ? respostas[t.id] !== undefined : false;
+
+function el(tag, props, ...filhos) {
+  const e = Object.assign(document.createElement(tag), props || {});
+  for (const f of filhos) if (f !== null && f !== undefined) e.append(f);
+  return e;
+}
+
+// ---------------- Roteiro lateral ----------------
+function desenharRoteiro() {
+  const nav = document.getElementById("roteiro");
+  const itens = [el("h2", { textContent: "O caso" })];
+  let grupo = null;
+  telas.forEach((t, i) => {
+    if (t.tipo === "campo") return;
+    if (t.tipo === "etapa" && grupo === null) { grupo = 1; itens.push(el("h2", { textContent: "Peças, na ordem do rito" })); }
+    const campos = telas.filter((x) => x.tipo === "campo" && x.inst === t.inst);
+    const feito = t.tipo === "decisao" ? respondida(t) : t.tipo === "etapa" ? campos.length > 0 && campos.every(respondida) : false;
+    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Gerar os arquivos";
+    const atual = telas[pos] && (telas[pos] === t || (telas[pos].inst && telas[pos].inst === t.inst && t.tipo === "etapa"));
+    const b = el("button", { type: "button", className: feito ? "feito" : "pendente", textContent: texto });
+    if (atual) b.setAttribute("aria-current", "step");
+    b.addEventListener("click", () => { pos = i; desenhar(); });
+    itens.push(b);
+  });
+  nav.replaceChildren(...itens);
+  document.getElementById("barra").style.width = Math.round(100 * pos / Math.max(1, telas.length - 1)) + "%";
+}
+
+// ---------------- Telas ----------------
+function desenhar() {
+  desenharRoteiro();
+  const t = telas[pos], main = document.getElementById("tela");
+  let conteudo, ler = () => {};
+  if (t.tipo === "decisao") [conteudo, ler] = telaDecisao(t.decisao);
+  else if (t.tipo === "etapa") conteudo = telaEtapa(t);
+  else if (t.tipo === "campo") [conteudo, ler] = telaCampo(t.campo);
+  else conteudo = telaFim();
+  const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
+  const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
+  voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
+  avancar.addEventListener("click", () => { ler(); pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
+  const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
+  if (t.tipo === "campo") {
+    const pular = el("button", { type: "button", className: "botao discreto", textContent: "Pular esta peça" });
+    pular.addEventListener("click", () => { ler(); const j = telas.findIndex((x, k) => k > pos && x.inst !== t.inst); pos = j < 0 ? telas.length - 1 : j; desenhar(); });
+    acoes.append(pular);
+  }
+  lerAtual = ler;
+  main.replaceChildren(...conteudo, acoes);
+  main.onkeydown = (e) => {
+    if (e.key === "Enter" && (e.target.tagName === "INPUT" || (e.ctrlKey && e.target.tagName === "TEXTAREA"))) { e.preventDefault(); avancar.click(); }
+  };
+  const foco = main.querySelector("input:not([type=hidden]), textarea");
+  if (foco) foco.focus(); else avancar.focus();
+}
+
+function telaDecisao(d) {
+  const titulo = el("h2", { textContent: d.pergunta, id: "q" });
+  const ajuda = el("p", { className: "ajuda", textContent: d.ajuda });
+  if (d.tipo === "numero") {
+    const inp = el("input", { type: "number", min: d.min, max: d.max, value: caso[d.id] ?? d.min, "aria-labelledby": "q" });
+    inp.setAttribute("aria-labelledby", "q");
+    return [[el("p", { className: "etapa", textContent: "O caso" }), titulo, ajuda, inp], () => mudarCaso(d.id, Math.max(d.min, Math.min(d.max, +inp.value || 0)))];
+  }
+  const multipla = d.tipo === "varias";
+  const atual = caso[d.id] ?? (multipla ? [] : d.opcoes[0][0]);
+  const grupo = el("div", { role: multipla ? "group" : "radiogroup" });
+  grupo.setAttribute("aria-labelledby", "q");
+  for (const [valor, texto] of d.opcoes) {
+    const inp = el("input", { type: multipla ? "checkbox" : "radio", name: d.id, value: valor, checked: multipla ? atual.includes(valor) : atual === valor });
+    grupo.append(el("label", { className: "opcao" }, inp, el("span", { textContent: texto })));
+  }
+  const ler = () => {
+    const marcados = [...grupo.querySelectorAll("input:checked")].map((i) => i.value);
+    mudarCaso(d.id, multipla ? marcados : marcados[0]);
+  };
+  return [[el("p", { className: "etapa", textContent: "O caso" }), titulo, ajuda, grupo], ler];
+}
+
+function mudarCaso(id, valor) {
+  if (JSON.stringify(caso[id]) === JSON.stringify(valor)) return;
+  caso[id] = valor; alterado = true;
+  reconstruir(telas[pos].id);
+}
+
+function telaEtapa(t) {
+  const e = t.inst.etapa;
+  return [el("p", { className: "etapa", textContent: e.anexo ? "Anexo " + e.anexo : "Peça" }),
+    el("h2", { textContent: t.inst.titulo }),
+    el("p", { className: "ajuda", textContent: e.explicacao }),
+    el("p", { textContent: t.quantos ? t.quantos + (t.quantos === 1 ? " pergunta." : " perguntas.") : "Esta peça não precisa de dados: ela já sai pronta com os dados gerais." })];
+}
+
+function telaCampo(c) {
+  const cfg = c.cfg, tipo = cfg.tipo || "texto";
+  const rotulo = cfg.rotulo || c.nome.replace(/([A-Z])/g, " $1").toLowerCase();
+  const titulo = el("label", {}, el("h2", { textContent: rotulo }));
+  const partes = [el("p", { className: "etapa", textContent: c.inst.titulo + (c.inst.etapa.anexo ? " · Anexo " + c.inst.etapa.anexo : "") }), titulo];
+  const ajuda = cfg.ajuda || c.ajudaArquivo;
+  if (ajuda) partes.push(el("p", { className: "ajuda", textContent: ajuda }));
+  let ler;
+  if (c.args.length > 1 && tipo !== "data-documento") {
+    const atual = respostas[c.id] || {};
+    const inps = c.args.map((a, i) => el("input", { type: "text", value: atual[i] ?? "", placeholder: M.ehMarcador(a) ? a : "" }));
+    inps.forEach((inp, i) => partes.push(el("label", { className: "argumento" }, el("span", { textContent: (cfg.argumentos || [])[i] || "Parte " + (i + 1) }), inp)));
+    ler = () => guardar(c.id, Object.fromEntries(inps.map((x, i) => [i, x.value])));
+  } else if (tipo === "escolha") {
+    const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const grupo = el("div", { role: "radiogroup" });
+    for (const [valor, texto] of cfg.opcoes) {
+      grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
+    }
+    partes.push(grupo);
+    ler = () => guardar(c.id, (grupo.querySelector("input:checked") || {}).value);
+  } else {
+    const longo = ["longo", "lista", "perguntas"].includes(tipo);
+    const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas) });
+    titulo.htmlFor = inp.id = "campo";
+    partes.push(inp);
+    const ex = M.exemplo(c);
+    if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
+    if (longo) partes.push(el("p", { className: "aviso", textContent: tipo === "lista" ? "Um item por linha." : tipo === "perguntas" ? "Uma pergunta por linha, no formato: pergunta => resposta." : "Linha em branco separa parágrafos. Ctrl+Enter avança." }));
+    if (tipo === "data-documento") partes.push(el("p", { className: "aviso", textContent: "A cidade é a dos dados gerais. A ordem cronológica das peças é conferida na compilação." }));
+    ler = () => guardar(c.id, inp.value);
+  }
+  return [partes, ler];
+}
+
+function guardar(id, valor) {
+  if (valor === undefined) return;
+  if (JSON.stringify(respostas[id]) !== JSON.stringify(valor)) { respostas[id] = valor; alterado = true; }
+}
+
+function telaFim() {
+  const pendentes = telas.filter((t) => t.tipo === "campo" && !respondida(t)).length;
+  const gerar = el("button", { type: "button", className: "botao", textContent: "Gerar arquivos (.zip)" });
+  gerar.addEventListener("click", baixarZip);
+  return [el("h2", { textContent: "Pronto para gerar os arquivos" }),
+    el("p", { textContent: pendentes ? pendentes + " pergunta(s) ficaram sem resposta. Você pode gerar assim mesmo: a compilação aponta os campos obrigatórios que faltarem." : "Todas as perguntas foram respondidas." }),
+    el("ol", { className: "passos" },
+      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com o main.tex e a pasta dados/." }),
+      el("li", { textContent: "Extraia o .zip na pasta da sua cópia privada do projeto, substituindo os arquivos." }),
+      el("li", { textContent: "Coloque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf..." }),
+      el("li", { textContent: "Compile na pasta do projeto: latexmk -lualatex main.tex" }),
+      el("li", { textContent: "Salve também o rascunho, para continuar depois sem perder as respostas." })),
+    el("div", { className: "acoes" }, gerar)];
+}
+
+// ---------------- Rascunho e ZIP ----------------
+function baixar(nome, conteudo, tipo) {
+  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  const a = el("a", { href: url, download: nome });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.getElementById("salvar").addEventListener("click", () => {
+  lerAtual();
+  baixar("rascunho-sindicancia.json", JSON.stringify({ versao: 1, caso, respostas, tela: telas[pos].id }, null, 1), "application/json");
+  alterado = false;
+});
+document.getElementById("abrir").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const r = JSON.parse(await f.text());
+    if (r.versao !== 1 || typeof r.caso !== "object") throw new Error("formato");
+    caso = r.caso; respostas = r.respostas || {}; alterado = false;
+    reconstruir(r.tela); desenhar();
+  } catch { alert("Este arquivo não é um rascunho do assistente."); }
+  e.target.value = "";
+});
+function baixarZip() {
+  const arquivos = M.gerar(caso, respostas, modelos);
+  arquivos.push({ nome: "LEIA-ME.txt", texto: "Extraia este .zip na pasta do projeto sindicanciaEB (cópia privada), substituindo os arquivos.\nDepois compile: latexmk -lualatex main.tex\nOs PDFs das juntadas vão em documentos/docjuntada1.pdf, docjuntada2.pdf...\n" });
+  baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+}
+document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); baixarZip(); });
+window.addEventListener("beforeunload", (e) => { if (alterado) e.preventDefault(); });
+
+reconstruir(null);
+desenhar();
+</script>
+</body>
+</html>

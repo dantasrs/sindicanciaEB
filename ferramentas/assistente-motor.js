@@ -1,0 +1,226 @@
+// Motor do assistente: monta as telas a partir do roteiro e gera os arquivos .tex e o main.tex.
+// Sem DOM: roda no navegador e no Node (tests/assistente.test.js).
+(function (global) {
+  "use strict";
+  const req = typeof require === "function";
+  const FD = req ? require("./formulario-dados.js") : global.FormularioDados;
+  const R = req ? require("./roteiro.js") : global.Roteiro;
+  const { ler, gravar, escapar } = FD;
+
+  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const pad = (n) => String(n).padStart(2, "0");
+  // "2026-06-05" (input type=date) -> partes
+  function partesData(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? { ano: m[1], mes: +m[2], dia: +m[3] } : null;
+  }
+  const dataExtenso = (d) => pad(d.dia) + " de " + MESES[d.mes - 1] + " de " + d.ano;
+  const horaTexto = (h) => (/^(\d{2}):(\d{2})$/.test(h || "") ? h.replace(":", "h") : h);
+  const minutos = (h) => { const m = /^(\d{2}):(\d{2})$/.exec(h || ""); return m ? String(+m[1] * 60 + +m[2]) : null; };
+
+  // Valor de exemplo do modelo que não deve virar resposta (SINDICANTE, 00 de mês, XX...).
+  function ehMarcador(v) {
+    const s = v.replace(/^%.*$/gm, "").trim();
+    return !s || /\b(XX|000+|0000)\b|00 de mês|00h00|mês de|DIA DO|[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}[ /][A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}|^[A-ZÁÉÍÓÚÂÊÔÃÕÇ/ ]{6,}$/.test(s);
+  }
+  const temAutomatico = (v) => /\\get[A-Z]/.test(v);
+
+  function pergunta(nome) { return R.PERGUNTAS[nome] || {}; }
+
+  // Peças do caso, na ordem do rito, com o arquivo de dados de cada uma.
+  function instancias(caso) {
+    const lista = [];
+    for (const e of R.ETAPAS) {
+      if (e.quando && !e.quando(caso)) continue;
+      const n = e.repetir ? Math.max(0, +caso[e.repetir] || 0) : 1;
+      for (let k = 1; k <= n; k++) {
+        const arquivo = e.repetir ? e.nomeRepeticao(k) : (e.nomeArquivo || e.arquivo);
+        lista.push({ etapa: e, k, n, arquivo, chave: e.id + (e.repetir ? k : ""),
+          titulo: e.titulo + (e.repetir && n > 1 ? " " + k : "") });
+      }
+    }
+    return lista;
+  }
+
+  // Campos perguntáveis de uma peça.
+  function campos(inst, caso, modelos) {
+    const e = inst.etapa;
+    const out = [];
+    if (e.id === "gerais") out.push({ id: "gerais|aberturaData|0", nome: "aberturaData", args: [""], inst,
+      cfg: { tipo: "data", rotulo: "Data de abertura dos trabalhos", ajuda: "O dia em que o sindicante começa a apuração. Serve de data padrão das peças." } });
+    if (e.dataNoMain) out.push({ id: inst.chave + "|dataDocumento|0", nome: "dataDocumento", args: ["", "", "", ""], cfg: pergunta("dataDocumento"), inst });
+    const partes = ler(modelos[e.arquivo]);
+    const ocorr = {};
+    for (const p of partes) {
+      if (p.tipo !== "comando") continue;
+      const nome = p.nome === "newcommand" ? p.args[0].replace(/^\\/, "") : p.nome;
+      const occ = (ocorr[nome] = (ocorr[nome] || 0) + 1) - 1;
+      if (e.campos && !e.campos.test(nome)) continue;
+      if (e.dataNoMain && nome === "dataDocumento") continue;
+      const cfg = pergunta(nome);
+      if (cfg.oculto || (cfg.quando && !cfg.quando(caso))) continue;
+      const args = p.nome === "newcommand" ? [p.args[1]] : p.args;
+      out.push({ id: inst.chave + "|" + nome + "|" + occ, nome, args, cfg, inst, ajudaArquivo: [p.ajuda, p.dica].filter(Boolean).join(" ") });
+    }
+    return out;
+  }
+
+  // Sequência de telas: decisões, depois, por peça, uma introdução e um campo por tela.
+  function telas(caso, modelos) {
+    const t = [];
+    for (const d of R.DECISOES) if (!d.quando || d.quando(caso)) t.push({ tipo: "decisao", id: "caso|" + d.id, decisao: d });
+    for (const inst of instancias(caso)) {
+      const cs = campos(inst, caso, modelos);
+      t.push({ tipo: "etapa", id: "etapa|" + inst.chave, inst, quantos: cs.length });
+      for (const c of cs) t.push({ tipo: "campo", id: c.id, campo: c, inst });
+    }
+    t.push({ tipo: "fim", id: "fim" });
+    return t;
+  }
+
+  // Texto que a pessoa vê para um valor com \getX (ex.: \getOm -> nome da OM informado).
+  function humanizar(v, respostas) {
+    const mapa = { Om: "om", SindicadoNome: "sindicadoNome", SindicadoPosto: "sindicadoPosto", SindicanteNome: "sindicanteNome",
+      SindicantePosto: "sindicantePosto", AutoridadeNome: "autoridadeNome", AutoridadePosto: "autoridadePosto", Portaria: "portaria",
+      SindicadoIdentidade: "sindicadoIdentidade", SindicadoCPF: "sindicadoCPF", SindicanteOM: "om", SindicadoOM: "om" };
+    return v.replace(/\\get([A-Za-z]+)(\\ )?/g, (_, n, esp) => {
+      const r = respostas["gerais|" + (mapa[n] || n.charAt(0).toLowerCase() + n.slice(1)) + "|0"];
+      return (r !== undefined && r !== "" ? r : "[" + n.replace(/([A-Z])/g, " $1").trim().toLowerCase() + "]") + (esp ? " " : "");
+    }).replace(/\\,|\\ /g, " ");
+  }
+
+  // Valor inicial mostrado na tela.
+  function valorInicial(c, respostas) {
+    if (respostas[c.id] !== undefined) return respostas[c.id];
+    if (c.nome === "dataDocumento" || c.args.length > 1) return "";
+    const v = c.args[0];
+    if (temAutomatico(v)) return humanizar(v, respostas);
+    if (ehMarcador(v) || /^%/.test(v.trim())) return "";
+    if (c.cfg.tipo === "escolha" || c.cfg.tipo === "numero" || !c.cfg.tipo || c.cfg.tipo === "texto") return v;
+    return "";
+  }
+  function exemplo(c) {
+    if (c.cfg.exemplo) return c.cfg.exemplo;
+    const v = (c.args[0] || "").replace(/^\s*%\s?/gm, "").trim();
+    return v && !temAutomatico(v) ? v.slice(0, 300) : "";
+  }
+
+  // Valor digitado -> argumento LaTeX, conforme o tipo.
+  function formatar(c, valor) {
+    const tipo = c.cfg.tipo || "texto";
+    const linhas = () => String(valor).split("\n").map((l) => l.trim()).filter(Boolean);
+    switch (tipo) {
+      case "data": { const d = partesData(valor); return d ? dataExtenso(d) : escapar(valor); }
+      case "iso": { const d = partesData(valor); return d ? d.ano + pad(d.mes) + pad(d.dia) : valor; }
+      case "hora": return horaTexto(valor);
+      case "escolha": return valor;
+      case "lista": {
+        const itens = linhas().map((l) => "  \\item " + escapar(l)).join("\n");
+        if (!itens) return "";
+        return /begin\{enumerate\}/.test(c.args[0]) ? "%\n  \\begin{enumerate}[label=\\alph*)]\n" + itens + "\n  \\end{enumerate}\n" : "%\n" + itens + "\n";
+      }
+      case "perguntas": {
+        const ps = linhas().map((l) => { const [q, ...r] = l.split("=>"); return "\\PergRespAberta{" + escapar(q.trim()) + "}{" + escapar(r.join("=>").trim()) + "}"; });
+        return ps.length ? "%\n" + ps.join("\n") + "\n" : "";
+      }
+      case "longo": {
+        let s = escapar(String(valor).trim());
+        if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";   // o modelo emenda o texto seguinte
+        if (c.cfg.fraseSeguida && s) s += " ";
+        return s.includes("\n") ? "%\n" + s + "\n" : s;
+      }
+      default: return escapar(String(valor).replace(/\s*\n\s*/g, " ").trim());
+    }
+  }
+
+  // Aplica respostas e valores derivados ao modelo de um arquivo.
+  function preencher(texto, chaves, caso, respostas, inst) {
+    const partes = ler(texto);
+    const ocorr = {};
+    const r = (nome, occ) => { for (const ch of chaves) { const v = respostas[ch + "|" + nome + "|" + (occ || 0)]; if (v !== undefined) return v; } };
+    const abertura = partesData(respostas["gerais|aberturaData|0"]);
+    let inicio = null, fim = null;
+    for (const p of partes) {
+      if (p.tipo !== "comando") continue;
+      const nome = p.nome === "newcommand" ? p.args[0].replace(/^\\/, "") : p.nome;
+      const occ = (ocorr[nome] = (ocorr[nome] || 0) + 1) - 1;
+      const cfg = pergunta(nome);
+      const definir = (v) => { if (p.nome === "newcommand") p.args[1] = v; else p.args[0] = v; };
+      // Derivados
+      if (nome === "dataDocumento" || nome === "chaveCronologica") {
+        const d = partesData(r("dataDocumento", 0));
+        if (!d) { if (nome === "dataDocumento" && ehMarcador(p.args.join(" "))) p.args = ["", "", "", ""]; continue; }
+        if (nome === "dataDocumento") p.args = [String(d.dia), MESES[d.mes - 1], d.ano, escapar(respostas["gerais|cidade|0"] || "")];
+        else p.args = [d.ano + pad(d.mes) + pad(d.dia)];
+        continue;
+      }
+      if (/DataAta$/.test(nome)) { p.args = [""]; continue; }
+      if (/^(juntadaNumero|despachoNumero|inquiricaoTestemunhaNumero|designacaoEscrivaoNumero)$/.test(nome)) { p.args = [String(inst ? inst.k : 1)]; continue; }
+      if (nome === "ritoSindicancia") { p.args = [caso.rito || "ordinario"]; continue; }
+      if (nome === "naturezaSindicancia") { p.args = [caso.sindicado === "sim" ? "processual" : "investigatoria"]; continue; }
+      if (nome === "partePrincipalSindicancia") { p.args = [caso.sindicado === "sim" ? "sindicado" : "nenhuma"]; continue; }
+      if (nome === "classificacaoSindicancia") { p.args = [caso.classificacao || "ostensiva"]; continue; }
+      if (nome === "danoErario") { p.args = [caso.dano === "sim" ? "sim" : "nao"]; continue; }
+      if (abertura && nome === "dia") { p.args = [pad(abertura.dia)]; continue; }
+      if (abertura && nome === "mes") { p.args = [MESES[abertura.mes - 1]]; continue; }
+      if (abertura && nome === "ano") { p.args = [abertura.ano]; continue; }
+      if (nome === "horaInicioInquiricao") inicio = r(nome, occ);
+      if (nome === "horaFimInquiricao") fim = r(nome, occ);
+      if (nome === "inquiricaoHorarioMinutos" && minutos(inicio) && minutos(fim)) { p.args = [minutos(inicio), minutos(fim)]; continue; }
+      // Respostas
+      const v = r(nome, occ);
+      const campo = { cfg, args: p.nome === "newcommand" ? [p.args[1]] : p.args };
+      if (v !== undefined && typeof v === "object") { p.args = p.args.map((a, i) => (v[i] !== undefined ? escapar(v[i]) : a)); continue; }
+      if (v !== undefined) {
+        const atual = campo.args[0];
+        if (temAutomatico(atual) && v === humanizar(atual, respostas)) continue;   // manteve o automático
+        definir(v === "" ? "" : formatar(campo, v));
+        continue;
+      }
+      if (!cfg.oculto && p.args.length === 1 && ehMarcador(p.args[0]) && !temAutomatico(p.args[0])) definir("");
+    }
+    return gravar(partes);
+  }
+
+  // Todos os arquivos do caso: dados/*.tex preenchidos e main.tex.
+  function gerar(caso, respostas, modelos) {
+    const insts = instancias(caso);
+    const arquivos = new Map();
+    const porArquivo = new Map();
+    for (const inst of insts) {
+      if (!porArquivo.has(inst.arquivo)) porArquivo.set(inst.arquivo, []);
+      porArquivo.get(inst.arquivo).push(inst);
+    }
+    for (const [arquivo, lista] of porArquivo) {
+      arquivos.set(arquivo, preencher(modelos[lista[0].etapa.arquivo], lista.map((i) => i.chave), caso, respostas, lista[0]));
+    }
+    const m = [];
+    m.push("% ============================================================",
+      "% MAIN DA SINDICÂNCIA, gerado pelo assistente (ferramentas/assistente.html)",
+      "% As peças estão na ordem do rito. Para não gerar uma peça, comente as linhas dela com %.",
+      "% Compile na raiz do projeto: latexmk -lualatex main.tex",
+      "% ============================================================", "",
+      "\\documentclass{sindicancia}", "\\input{dados/dados-sindicancia.tex}", "\\InputIfFileExists{dados/controle-expedientes.tex}{}{}");
+    if (caso.dano === "sim") m.push("\\input{dados/dados-dano-erario.tex}");
+    m.push("", "\\begin{document}");
+    for (const inst of insts) {
+      const e = inst.etapa;
+      if (!e.modelo) continue;
+      m.push("", "% " + inst.titulo + (e.anexo ? " (Anexo " + e.anexo + ")" : ""));
+      if (e.dataNoMain) {
+        const d = partesData(respostas[inst.chave + "|dataDocumento|0"]);
+        if (d) m.push("\\dataDocumento{" + d.dia + "}{" + MESES[d.mes - 1] + "}{" + d.ano + "}{" + escapar(respostas["gerais|cidade|0"] || "") + "}",
+          "\\chaveCronologica{" + d.ano + pad(d.mes) + pad(d.dia) + "}");
+      } else m.push("\\input{dados/" + inst.arquivo + "}");
+      m.push("\\GerarDocumento{" + e.modelo + "}");
+    }
+    m.push("", "\\end{document}", "");
+    const saida = [{ nome: "main.tex", texto: m.join("\n") }];
+    for (const [nome, texto] of arquivos) saida.push({ nome: "dados/" + nome, texto });
+    return saida;
+  }
+
+  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.AssistenteMotor = api;
+})(this);
