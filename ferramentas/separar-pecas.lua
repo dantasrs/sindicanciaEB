@@ -3,9 +3,11 @@
 -- O .latexmkrc chama este script sozinho após cada compilação bem-sucedida do main.tex.
 --
 -- Lê o mapa <nome>.pecas que a classe grava ao lado do PDF (uma linha
--- "modelo|página inicial|título" por peça) e extrai as páginas de cada peça
--- com pdfpages, gravando o título nos metadados. A peça termina na página
--- anterior ao início da seguinte, ou na última página do PDF.
+-- "modelo|página inicial|número|título" por peça) e extrai as páginas de cada
+-- peça com pdfpages, gravando o título nos metadados. A peça termina na página
+-- anterior ao início da seguinte, ou na última página do PDF; assim a juntada
+-- leva junto as páginas do documento juntado. Nome: <ordem>-<modelo>[-<número>].pdf,
+-- com o número só nas peças repetíveis.
 
 local pdf = arg[1] or "main.pdf"
 local base = pdf:gsub("%.pdf$", "")
@@ -20,8 +22,12 @@ local mapa = io.open(base .. ".pecas", "r")
 if not mapa then falhar("mapa " .. base .. ".pecas não encontrado; compile o documento antes") end
 local pecas = {}
 for linha in mapa:lines() do
-  local modelo, inicio, titulo = linha:match("^([^|]+)|(%d+)|(.*)$")
-  if modelo then pecas[#pecas + 1] = { modelo = modelo, inicio = tonumber(inicio), titulo = titulo } end
+  local modelo, inicio, numero, titulo = linha:match("^([^|]+)|(%d+)|([^|]*)|(.*)$")
+  if modelo then
+    -- o número vem dos dados do usuário: só letras, dígitos e hífen no nome do arquivo
+    numero = numero:gsub("[^%w-]+", "-")
+    pecas[#pecas + 1] = { modelo = modelo, inicio = tonumber(inicio), numero = numero, titulo = titulo }
+  end
 end
 mapa:close()
 
@@ -38,6 +44,7 @@ lfs.mkdir(trabalho)
 for i, p in ipairs(pecas) do
   local fim = pecas[i + 1] and pecas[i + 1].inicio - 1 or total
   local nome = string.format("%0" .. digitos .. "d-%s", i, p.modelo)
+    .. (p.numero ~= "" and "-" .. p.numero or "")
   local tex = trabalho .. "/" .. nome .. ".tex"
   local f = assert(io.open(tex, "w"))
   f:write("\\documentclass{article}\n\\usepackage{pdfpages}\n\\usepackage{hyperref}\n",
