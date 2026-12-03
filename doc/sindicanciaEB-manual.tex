@@ -386,6 +386,31 @@ Com \cs{danoErario}\verb|{sim}|:
 \item a solução comum (Anexo Z) é recusada; use \valor{solucao-dano-erario} (Anexo G; ADR~0004).
 \end{itemize}
 
+\subsection{Parcelamento da dívida}
+
+\comando{\parcelamentoDecisao}{\marg{deferido\textbar indeferido}}
+\comando{\parcelamentoParcelas}{\marg{n}}
+Depois da notificação do débito, o responsável pode pedir, em dez dias, o parcelamento em até
+sessenta parcelas mensais (art. 35, §§ 3º e 4º; Anexo I, modelo \valor{requerimento-parcelamento}).
+O comandante decide (art. 35, § 5º; Anexo J, modelo \valor{decisao-parcelamento}). Com
+\valor{deferido}, a classe exige o número e o valor das parcelas e recusa mais de sessenta; com
+\valor{indeferido}, exige \cs{parcelamentoMotivoIndeferimento}.
+
+\subsection{Pagamento indevido de pessoal: conferência humana}
+
+Os arts. 9º e 10 dependem de prova e de juízo do caso, e a classe não os valida. Antes da solução,
+confira: má-fé comprovada (ressarcimento integral); boa-fé e benefício há mais de cinco anos (não se
+exige devolução, salvo art. 9º, § 1º, I a III); boa-fé, menos de cinco anos e dúvida plausível sobre a
+norma (dispensa de devolução, art. 9º, § 3º), ou erro operacional ou de cálculo (devolução, salvo boa-fé
+objetiva, §§ 4º e 5º); responsabilidade subsidiária de quem implantou o benefício, em nova
+sindicância (art. 10); e o prazo de dez anos do art. 10, § 7º. A lista completa está em
+\arquivo{docs/CONFORMIDADE-EB10-IG-09.001.md}.
+
+\subsection{Fora do projeto}
+
+Os Anexos A (Termo Circunstanciado Administrativo), K e L (documentos do CGCFEx) e M (arquivamento
+de processos prescritos) não são peças da sindicância (ADR~0005).
+
 Um responsável por vez: na responsabilidade solidária, gere os Anexos B, D, E, F e H uma vez para
 cada agente. Os campos do responsável (\cs{responsavelNome}, \cs{responsavelCPF}\ldots), do débito
 (\cs{debitoValorOriginal}\ldots) e das manifestações estão comentados no arquivo de dados
@@ -432,7 +457,9 @@ D & Matriz de Responsabilização & matriz-responsabilizacao\\
 E & Ficha de Qualificação do Responsável & ficha-qualificacao-responsavel\\
 F & Demonstrativo Financeiro do Débito & demonstrativo-debito\\
 G & Solução de dano ao erário & solucao-dano-erario\\
-H & Notificação do Débito & notificacao-debito\\\midrule
+H & Notificação do Débito & notificacao-debito\\
+I & Requerimento de parcelamento & requerimento-parcelamento\\
+J & Decisão sobre o parcelamento & decisao-parcelamento\\\midrule
 \multicolumn{3}{@{}l}{\emph{Auxiliares}}\\
 -- & DIEx & diex\\
 -- & Ofício & oficio\\
@@ -471,7 +498,8 @@ Relatorio de dano ao erario sem\ldots & Gere antes a Matriz, a Ficha e o Demonst
 Solucao comum em sindicancia de dano ao erario & Use \valor{solucao-dano-erario} (ADR~0004).\\
 Canal de notificacao \ldots\ so vale para dano ao erario & Use \valor{direta} ou \valor{comandante}.\\
 Modelo '\meta{nome}' nao encontrado & Confira a grafia em \cs{GerarDocumento}.\\
-Arquivo de juntada nao encontrado & Confira \cs{juntadaNumero} e a pasta \arquivo{documentos/}.\\\bottomrule
+Arquivo de juntada nao encontrado & Confira \cs{juntadaNumero} e a pasta \arquivo{documentos/}.\\
+Parcelamento superior a sessenta parcelas & Art. 35, § 5º, III, da EB10-IG-13.002.\\\bottomrule
 \end{longtable}
 \endgroup
 

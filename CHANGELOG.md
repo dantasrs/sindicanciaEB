@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## Não lançado
+
+### Novidades
+
+- parcelamento da dívida em sindicância de dano ao erário: modelos `requerimento-parcelamento` (Anexo I) e `decisao-parcelamento` (Anexo J) das EB10-IG-13.002, com `\parcelamentoDecisao{deferido|indeferido}` (art. 13, III e IV; art. 35);
+- lista de conferência humana dos arts. 9º e 10 das EB10-IG-13.002 (pagamento indevido de pessoal) no manual e no mapa de conformidade;
+- ADR 0005: os Anexos A, K, L e M das EB10-IG-13.002 ficam fora do projeto.
+
+### Validações novas
+
+- parcelamento acima de sessenta parcelas (art. 35, § 5º, III).
+
 ## 2.2.0 - 2026-12-03
 
 Versão de suporte à sindicância de dano ao erário (EB10-IG-13.002) e de lançamento do manual do usuário. Não há incompatibilidades: sem `\danoErario{sim}` e sem `\juntadaForma{carimbo}`, os documentos saem como na 2.1.0.

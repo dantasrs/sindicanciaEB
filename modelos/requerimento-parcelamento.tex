@@ -1,0 +1,68 @@
+% EB10-IG-13.002, ANEXO I - REQUERIMENTO DE PARCELAMENTO DA DIVIDA (art. 13, III; art. 35, §§ 3º e 4º)
+% Peça do responsável; o modelo ajuda a formalizá-la. O TRD (Anexo B) acompanha o requerimento.
+\pdfbookmark[1]{Requerimento de Parcelamento da Dívida}{requerimento-parcelamento}
+\ValidarParcelamento
+\clearpage
+\thispagestyle{empty}
+\begin{center}
+  \textbf{REQUERIMENTO}\\
+  NUP: \getNup
+\end{center}
+\vspace{1em}
+\noindent\textbf{Do:} \ValorCampo{responsavelNome}\\
+\textbf{Ao:} \SeCampoVazio{parcelamentoDestinatario}{Sr. \getAutoridadeFuncao}\ValorCampo{parcelamentoDestinatario}\\
+\textbf{Objeto:} requerimento de parcelamento de dívida perante \getOm
+\vspace{1em}
+
+\ConteudoDocumentoFlexivel{%
+\begin{enumerate}[label=\arabic*.]
+\item \SeCampoPreenchido{parcelamentoEmpresa}{\ValorCampo{parcelamentoEmpresa}, neste ato representada por }%
+\ValorCampo{responsavelNome}\SeCampoPreenchido{responsavelQualificacao}{, \ValorCampo{responsavelQualificacao}},
+portador(a) do CPF nº \ValorCampo{responsavelCPF}\SeCampoPreenchido{responsavelIdentidade}{ e da Identidade nº \ValorCampo{responsavelIdentidade}},
+domiciliado(a) em \ValorCampo{responsavelEnderecoResidencial}, venho, respeitosamente, apresentar o presente
+Requerimento de Parcelamento de Dívida, com fundamento nas Instruções Gerais para a Apuração de
+Irregularidades Administrativas no Âmbito do Exército (EB10-IG-13.002).
+\item Reconheço a existência da dívida sob a minha responsabilidade, no valor original de
+R\$ \ValorCampo{debitoValorOriginal} (\ValorCampo{debitoValorExtenso}) e valor atualizado de
+R\$ \ValorCampo{debitoValorAtualizado} (\ValorCampo{debitoValorAtualizadoExtenso}), apurado na
+sindicância instaurada pela \getPortaria, a ser restituído à Fazenda Nacional.
+\item Considerando a impossibilidade de quitação em parcela única, manifesto interesse em aderir ao
+parcelamento previsto nas normas vigentes, solicitando o fracionamento da dívida em prestações
+mensais e sucessivas\SeCampoPreenchido{parcelamentoParcelas}{, em \ValorCampo{parcelamentoParcelas} parcelas}, conforme o limite legal.
+\end{enumerate}
+}
+% Ciência do art. 35, § 5º: conteúdo obrigatório, fora do bloco flexível (ADR 0002).
+\begin{enumerate}[label=\arabic*.,start=4]
+\item Declaro, ainda, ter ciência de que:
+  \begin{enumerate}[label=\alph*)]
+  \item a falta de pagamento de quaisquer parcelas poderá implicar a rescisão do parcelamento;
+  \item a dívida será consolidada na data do deferimento do parcelamento, resultando da soma do valor
+  atualizado da dívida e dos juros de mora;
+  \item o valor de cada parcela será obtido mediante a divisão do valor da dívida consolidada pelo
+  número de parcelas em aberto, observada a limitação da margem consignável;
+  \item o valor de cada parcela não poderá ser inferior ao correspondente a 10\% (dez por cento) da
+  remuneração, proventos, reparação econômica ou pensão ou, atingido o limite de desconto, o mais
+  próximo desse valor, observado o § 3º do art. 14 da Medida Provisória nº 2.215-10, de 31 de agosto
+  de 2001;
+  \item o valor de cada parcela será acrescido de juros equivalentes à taxa SELIC, acumulada
+  mensalmente, calculados a partir do mês subsequente ao da consolidação até o mês anterior ao do
+  pagamento; e
+  \item após o pagamento da última parcela, havendo saldo devedor remanescente, ele deverá ser
+  descontado em nova(s) parcela(s), até a quitação da dívida.
+  \end{enumerate}
+\item Diante do exposto, requer:
+  \begin{enumerate}[label=\alph*)]
+  \item o deferimento do parcelamento da dívida acima descrita, nos termos da legislação em vigor;
+  \item a expedição das orientações necessárias para a formalização do ajuste e o início da cobrança
+  parcelada;
+  \item o desconto das parcelas em contracheque (quando aplicável) ou a emissão das respectivas Guias
+  de Recolhimento da União (GRU).
+  \end{enumerate}
+\item É a primeira vez que requer.
+\end{enumerate}
+
+Nestes termos, pede deferimento.
+
+\begin{flushright}\localData\end{flushright}
+\assinaturaCentral{\ValorCampo{responsavelNome}}{Requerente}
+\clearpage

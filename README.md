@@ -204,6 +204,10 @@ Declare `\danoErario{sim}` e `\tipoDano{...}` (veja `dados/dados-dano-erario.tex
 | F | Demonstrativo Financeiro do Débito | `modelos/demonstrativo-debito.tex` |
 | G | Solução de sindicância de dano ao erário | `modelos/solucao-dano-erario.tex` |
 | H | Notificação do Débito | `modelos/notificacao-debito.tex` |
+| I | Requerimento de parcelamento da dívida | `modelos/requerimento-parcelamento.tex` |
+| J | Informação e decisão sobre o parcelamento | `modelos/decisao-parcelamento.tex` |
+
+Os Anexos A (TCAdm), K, L e M da 13.002 ficam fora do projeto (ADR 0005).
 
 ### Modelos auxiliares
 
