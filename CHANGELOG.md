@@ -1,6 +1,8 @@
 # Histórico de versões
 
-## Não lançado
+## 2.2.0 - 2026-12-03
+
+Versão de suporte à sindicância de dano ao erário (EB10-IG-13.002) e de lançamento do manual do usuário. Não há incompatibilidades: sem `\danoErario{sim}` e sem `\juntadaForma{carimbo}`, os documentos saem como na 2.1.0.
 
 ### Novidades
 
@@ -9,7 +11,7 @@
 - modelos `matriz-responsabilizacao` (Anexo D), `ficha-qualificacao-responsavel` (Anexo E), `demonstrativo-debito` (Anexo F), `solucao-dano-erario` (Anexo G), `notificacao-debito` (Anexo H) e `termo-reconhecimento-divida` (Anexo B);
 - o relatório imprime e exige as manifestações do art. 8º conforme o tipo de dano;
 - `\notificacaoCanal` aceita `ar`, `email` e `edital-dou` em dano ao erário (art. 8º, §§ 2º e 3º);
-- dados de exemplo em `dados/dados-dano-erario.tex` e cenário `tests/cenario-dano-erario.tex`.
+- dados de exemplo em `dados/dados-dano-erario.tex` e cenário `tests/cenario-dano-erario.tex`;
 - manual do usuário em LaTeX, no estilo dos manuais do CTAN (`doc/sindicanciaEB-manual.tex`), compilado no CI e anexado aos releases.
 
 ### Validações novas
