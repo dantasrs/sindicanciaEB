@@ -18,93 +18,18 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Testar o assistente e o leitor dos arquivos de dados
-        run: node tests/formulario-dados.test.js && node tests/assistente.test.js
+        run: bash tests/rodar.sh node
 
       - name: Compilar suíte e PDF demonstrativo
         uses: xu-cheng/latex-action@v4
         with:
-          root_file: |
-            tests/all-models.tex
-            tests/cenario-sem-sindicado.tex
-            tests/cenario-conversao-sindicado.tex
-            tests/cenario-sumario.tex
-            tests/cenario-sumario-ordinario.tex
-            tests/cenario-sigiloso.tex
-            tests/cenario-inquiricao-especial.tex
-            tests/cenario-flexibilidade.tex
-            tests/cenario-foliacao-manual.tex
-            tests/cenario-certidoes.tex
-            tests/cenario-dano-erario.tex
-            examples/demo.tex
-            doc/sindicanciaEB-manual.tex
+          root_file: examples/demo.tex
           latexmk_use_lualatex: true
           texlive_version: 2026
           os: debian
           pre_compile: mkdir -p build
           post_compile: |
-            check_rejected() {
-              file="$1"
-              name="$2"
-              expected="$3"
-              console_log="build/${name}-console.txt"
-
-              if lualatex --file-line-error --halt-on-error --interaction=nonstopmode --output-directory=build "$file" >"$console_log" 2>&1; then
-                cat "$console_log"
-                echo "::error ::O teste negativo $file foi aceito indevidamente."
-                return 1
-              fi
-
-              if ! grep -Fq "Class sindicancia Error: Placeholder" "$console_log" || ! grep -Fq "$expected" "$console_log"; then
-                cat "$console_log"
-                echo "::error ::O teste $file falhou por uma razão inesperada."
-                return 1
-              fi
-
-              echo "Validação negativa confirmada: $file"
-            }
-
-            check_rejected tests/placeholder-validation.tex placeholder-validation "cidade"
-            check_rejected tests/medical-consent-validation.tex medical-consent-validation "finalidade"
-
-            check_rule_rejected() {
-              file="$1"
-              name="$2"
-              expected="$3"
-              console_log="build/${name}-console.txt"
-
-              if lualatex --file-line-error --halt-on-error --interaction=nonstopmode --output-directory=build "$file" >"$console_log" 2>&1; then
-                cat "$console_log"
-                echo "::error ::O teste normativo $file foi aceito indevidamente."
-                return 1
-              fi
-
-              if ! grep -Fq "$expected" "$console_log"; then
-                cat "$console_log"
-                echo "::error ::O teste normativo $file falhou por uma razão inesperada."
-                return 1
-              fi
-
-              echo "Regra normativa confirmada: $file"
-            }
-
-            check_rule_rejected tests/falha-sem-sindicado-documento-processual.tex falha-sem-sindicado "notificacao-previa exige natureza processual"
-            check_rule_rejected tests/falha-regime-anterior.tex falha-regime-anterior "Portaria anterior"
-            check_rule_rejected tests/falha-cronologia.tex falha-cronologia "cronologica: despacho"
-            check_rule_rejected tests/falha-prorrogacao-48h.tex falha-prorrogacao-48h "antecedencia inferior a 48 horas"
-            check_rule_rejected tests/falha-inquiricao-duracao.tex falha-inquiricao-duracao "superior a quatro horas"
-            check_rule_rejected tests/falha-sumario-prioridade.tex falha-sumario-prioridade "Error: Prioridade normal"
-            check_rule_rejected tests/falha-prorrogacao-prazo.tex falha-prorrogacao-prazo "Error: Prorrogacao"
-            check_rule_rejected tests/falha-notificacao-outra-om.tex falha-notificacao-outra-om "Error: Notificacao direta"
-            check_rule_rejected tests/falha-alegacoes-prazo.tex falha-alegacoes-prazo "Error: Prazo de alega"
-            check_rule_rejected tests/falha-precedencia-sindicante.tex falha-precedencia-sindicante "Error: Sindicante"
-            check_rule_rejected tests/falha-ordem-oitiva.tex falha-ordem-oitiva "Error: Denuncian"
-            check_rule_rejected tests/falha-dano-sem-matriz.tex falha-dano-sem-matriz "sem Matriz de Respons"
-            check_rule_rejected tests/falha-dano-solucao-comum.tex falha-dano-solucao-comum "Error: Solucao comum"
-            check_rule_rejected tests/falha-canal-ar-sem-dano.tex falha-canal-ar-sem-dano "so vale para dano"
-            check_rule_rejected tests/falha-parcelamento-60.tex falha-parcelamento-60 "a sessenta parcelas"
-
-            texlua tests/pecas.test.lua
-
+            bash tests/rodar.sh latex
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
 
