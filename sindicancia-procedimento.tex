@@ -331,12 +331,34 @@
   }%
 }
 
+% Rol de direitos dos Anexos I e J: conteúdo obrigatório, não exemplificativo.
+\newcommand{\TextoDireitosDefesaSindicado}{%
+bem como assegurado o direito de, pessoalmente ou por intermédio de advogado
+constituído, no prazo de três dias úteis contados de sua inquirição, oferecer
+defesa prévia, arrolar testemunhas, juntar documentos e requerer o que julgar de
+direito; podendo, ainda, assistir a depoimentos, oferecer alegações finais e
+praticar todos os demais atos necessários ao exercício do contraditório e da
+ampla defesa%
+}
+
 \newcommand{\TextoCompromissoTestemunha}{%
   \ifcsempty{@testemunhaDispensaCompromisso}{%
     prestou o compromisso de dizer a verdade sobre o que souber e lhe for perguntado%
   }{%
     não prestou compromisso, em razão de \@testemunhaDispensaCompromisso%
   }%
+}
+% Anexo P: a advertência do art. 346 do CPM só cabe a quem prestou compromisso.
+\newcommand{\TextoAdvertenciaTestemunha}{%
+  \ifcsempty{@testemunhaDispensaCompromisso}{%
+    foi alertada sobre o conteúdo do art. 346 do Código Penal Militar (CPM), que trata do crime de falso testemunho e falsa perícia%
+  }{%
+    foi alertada sobre as consequências legais de declaração falsa%
+  }%
+}
+% Fecho dos Anexos P e Q quando há testemunhas da inquirição.
+\newcommand{\TextoSigiloTestemunhasInquiricao}{%
+  \SeCampoPreenchido{testemunhaInquiricaoNome}{, inclusive pelas testemunhas que presenciaram a inquirição sob o compromisso de guardar o sigilo do que foi dito}%
 }
 \newcommand{\TextoSegredoProfissionalTestemunha}{%
   \ifcsempty{@testemunhaSegredoProfissional}{}{%

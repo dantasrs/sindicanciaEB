@@ -1442,7 +1442,10 @@
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do sindicado}%
   \CampoObrigatorioRaw{vistaAlegacoesNumero}{número da vista para alegações finais}%
   \CampoObrigatorioRaw{vistaAlegacoesLocal}{local da vista para alegações finais}%
-  \CampoObrigatorioRaw{vistaAlegacoesPrazo}{prazo para alegações finais}%
+  % art. 33, § 2º: prazo fixo de cinco dias corridos; outro valor é erro.
+  \ifdefstring{\@vistaAlegacoesPrazo}{5 (cinco) dias corridos}{}{%
+    \ClassError{sindicancia}{Prazo de alegacoes finais invalido: \@vistaAlegacoesPrazo}{O art. 33, par. 2, das EB10-IG-09.001 fixa 5 (cinco) dias corridos. Remova \string\vistaAlegacoesPrazo\space ou use esse valor.}%
+  }%
 }
 
 

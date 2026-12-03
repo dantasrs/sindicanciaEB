@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Não lançado
+
+### Correções
+
+- notificações dos Anexos I e J voltam a informar o prazo de três dias úteis e o rol de direitos de defesa do sindicado (#5, #6);
+- notificação do Anexo K volta a citar a portaria instauradora e a cláusula dos demais atos de defesa (#10).
+
 ## 2.0.0 - 2026-06-28
 
 Versão principal de adequação à Portaria C Ex nº 2.394/2024 e às EB10-IG-09.001 (2ª edição, 2024).
