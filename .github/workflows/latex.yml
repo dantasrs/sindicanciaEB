@@ -34,13 +34,13 @@ jobs:
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
 
       - name: Compactar o pacote do usuário
-        run: cd dist && zip -qr sindicanciaEB.zip sindicanciaEB
+        run: cd dist && zip -qr ../sindicanciaEB.zip sindicanciaEB
 
       - name: Publicar o pacote do usuário
         uses: actions/upload-artifact@v7
         with:
           name: sindicanciaEB-pacote
-          path: dist/sindicanciaEB.zip
+          path: sindicanciaEB.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -76,6 +76,6 @@ jobs:
           files: |
             build/sindicanciaEB-demo.pdf
             build/sindicanciaEB-manual.pdf
-            dist/sindicanciaEB.zip
+            sindicanciaEB.zip
           fail_on_unmatched_files: true
           make_latest: true
