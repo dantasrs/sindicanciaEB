@@ -1442,7 +1442,10 @@
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do sindicado}%
   \CampoObrigatorioRaw{vistaAlegacoesNumero}{número da vista para alegações finais}%
   \CampoObrigatorioRaw{vistaAlegacoesLocal}{local da vista para alegações finais}%
-  \CampoObrigatorioRaw{vistaAlegacoesPrazo}{prazo para alegações finais}%
+  % art. 33, § 2º: prazo fixo de cinco dias corridos; outro valor é erro.
+  \ifdefstring{\@vistaAlegacoesPrazo}{5 (cinco) dias corridos}{}{%
+    \ClassError{sindicancia}{Prazo de alegacoes finais invalido: \@vistaAlegacoesPrazo}{O art. 33, par. 2, das EB10-IG-09.001 fixa 5 (cinco) dias corridos. Remova \string\vistaAlegacoesPrazo\space ou use esse valor.}%
+  }%
 }
 
 
@@ -1762,6 +1765,13 @@
   \ifnum\@prorrogacaoAntecedenciaHoras<48\relax
     \ClassError{sindicancia}{Solicitacao de prorrogacao com antecedencia inferior a 48 horas}{Registre e observe a antecedencia minima de 48 horas.}%
   \fi
+  % arts. 30 e 31: cada prorrogação é de até vinte dias corridos; o prazo deve começar pelo número.
+  \edef\sind@prorrogacaoDias{\directlua{tex.sprint(string.match("\luaescapestring{\@prorrogacaoPrazo}", "^[ ]*([0-9]+)") or "-1")}}%
+  \ifnum\sind@prorrogacaoDias<1\relax
+    \ClassError{sindicancia}{Prazo de prorrogacao sem numero de dias}{Comece \string\prorrogacaoPrazo\space pelo numero de dias, por exemplo 20 (vinte) dias corridos.}%
+  \else\ifnum\sind@prorrogacaoDias>20\relax
+    \ClassError{sindicancia}{Prorrogacao superior a vinte dias}{Os arts. 30 e 31 limitam cada prorrogacao a vinte dias corridos.}%
+  \fi\fi
 }
 
 
