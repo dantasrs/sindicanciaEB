@@ -101,6 +101,16 @@ Roman, se instalada; na falta dela, Liberation Serif ou \TeX\ Gyre Termes.
 
 \subsection{Obter o projeto}
 
+Para só usar os modelos, baixe o \arquivo{sindicanciaEB.zip} da versão mais recente, na página de
+releases do repositório. É o pacote do usuário: classe, modelos, \arquivo{dados/}, \arquivo{main.tex},
+o assistente, este manual em PDF, o \arquivo{LEIA-ME.txt} e dois atalhos que compilam o
+\arquivo{main.tex} e abrem a pasta \arquivo{pecas/}: \arquivo{compilar.bat} (Windows, com dois cliques)
+e \arquivo{compilar.sh} (Linux). Ele não traz testes nem documentos de desenvolvimento. No TeXstudio,
+compile com o Latexmk usando LuaLaTeX; com o pdflatex não funciona, e sem o Latexmk a pasta
+\arquivo{pecas/} não é gerada.
+
+Para trabalhar com o repositório completo:
+
 \begin{lstlisting}[language=bash]
 git clone https://github.com/dantasrs/sindicanciaEB.git
 cd sindicanciaEB

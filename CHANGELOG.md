@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Não lançado
+
+### Novidades
+
+- Pacote do usuário: `sindicanciaEB.zip`, anexado a cada release, com só o necessário para preencher e compilar (modelos, dados, assistente, manual em PDF, `LEIA-ME.txt` e os atalhos `compilar.bat` e `compilar.sh`). Montado por `ferramentas/empacotar.sh` e testado no CI: compila e gera as peças em `pecas/`.
+
 ## 2.3.0 - 2026-12-03
 
 Versão do assistente passo a passo, do parcelamento da dívida em dano ao erário e da separação das peças em PDFs próprios. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.2.0 compilam sem mudança, e o `main.pdf` continua saindo com os autos completos.

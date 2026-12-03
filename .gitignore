@@ -52,3 +52,4 @@ venv/
 # Mantenha PDFs reais fora do repositório público.
 documentos/*.pdf
 !documentos/docjuntada1.pdf
+/dist/
