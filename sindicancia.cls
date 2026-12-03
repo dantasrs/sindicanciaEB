@@ -857,6 +857,7 @@
   \gdef\@juntadaNumero{}%
   \gdef\@juntadaArquivo{}%
   \gdef\@juntadaItens{}%
+  \gdef\@juntadaForma{termo}%
 }
 \newcommand{\novaJuntada}{\sind@limparJuntada}
 
@@ -871,6 +872,24 @@
 
 \newcommand{\juntadaItens}[1]{%
   \gdef\@juntadaItens{#1}%
+}
+
+% art. 24, VII: juntada por termo (Anexo E/L) ou por carimbo "Junte-se" no próprio documento.
+\newcommand{\juntadaForma}[1]{%
+  \ifstrequal{#1}{termo}{}{\ifstrequal{#1}{carimbo}{}{%
+    \ClassError{sindicancia}{Forma de juntada invalida: #1}{Use termo ou carimbo.}}}%
+  \gdef\@juntadaForma{#1}%
+}
+\newcommand{\SeJuntadaCarimbo}[2]{\ifdefstring{\@juntadaForma}{carimbo}{#1}{#2}}
+% Carimbo do Anexo L, na parte superior esquerda da primeira página do documento juntado.
+\newcommand{\CarimboJunteSe}{%
+  \put(0,0){\makebox(0,0)[lb]{\hspace*{2cm}\raisebox{\dimexpr\paperheight-2cm-\height\relax}{%
+    \fbox{\begin{minipage}{6.5cm}\centering\small
+      Junte-se aos autos\\[0.3em]
+      Em \getDia\ de \getMes\ de \getAno\\[1.6em]
+      \rule{5.5cm}{0.4pt}\\
+      \getSindicantePosto\ \getSindicanteNome
+    \end{minipage}}}}}%
 }
 
 \sind@limparJuntada
@@ -941,7 +960,7 @@
   \CampoObrigatorio{sindicantePosto}{posto/graduação do sindicante}%
   \CampoObrigatorioRaw{juntadaNumero}{numero da juntada}%
   \CampoObrigatorioRaw{juntadaArquivo}{arquivo PDF da juntada}%
-  \CampoObrigatorioRaw{juntadaItens}{lista de documentos da juntada}%
+  \SeJuntadaCarimbo{}{\CampoObrigatorioRaw{juntadaItens}{lista de documentos da juntada}}%
 }
 
 % ============================================================

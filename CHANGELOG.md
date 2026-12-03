@@ -4,6 +4,7 @@
 
 ### Novidades
 
+- juntada pelo carimbo "Junte-se aos autos" no próprio documento, com `\juntadaForma{carimbo}` (art. 24, VII; Anexo L) (#17);
 - sindicância de dano ao erário segundo as EB10-IG-13.002 (Portaria C Ex nº 2.730/2026): `\danoErario{sim}` e `\tipoDano{...}` (#7; ADR 0004);
 - modelos `matriz-responsabilizacao` (Anexo D), `ficha-qualificacao-responsavel` (Anexo E), `demonstrativo-debito` (Anexo F), `solucao-dano-erario` (Anexo G), `notificacao-debito` (Anexo H) e `termo-reconhecimento-divida` (Anexo B);
 - o relatório imprime e exige as manifestações do art. 8º conforme o tipo de dano;
