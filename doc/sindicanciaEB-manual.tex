@@ -34,7 +34,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 2.2.0.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 2.3.0.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -124,7 +124,8 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 \end{lstlisting}
 \end{enumerate}
 
-Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}.
+Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}, e cada uma
+sai também num PDF próprio na pasta \arquivo{pecas/} (seção~\ref{sec:pecas}).
 
 \subsection{Assistente passo a passo}\label{sec:assistente}
 
@@ -198,7 +199,8 @@ projeto: ele contém os dados do caso.
 
 \paragraph{Gerar os arquivos.} \emph{Gerar arquivos} baixa \arquivo{sindicancia-dados.zip}. Extraia-o na
 pasta da sua cópia privada do projeto, substituindo os arquivos, coloque os PDFs das juntadas em
-\arquivo{documentos/docjuntada1.pdf}, \arquivo{docjuntada2.pdf}\dots\ e compile o \arquivo{main.tex}.
+\arquivo{documentos/docjuntada1.pdf}, \arquivo{docjuntada2.pdf}\dots\ e compile o \arquivo{main.tex}. As
+peças separadas aparecem em \arquivo{pecas/} (seção~\ref{sec:pecas}).
 Perguntas deixadas em branco não impedem a geração: a compilação aponta os campos obrigatórios que
 faltarem, com as mesmas mensagens de erro descritas neste manual.
 
@@ -208,6 +210,99 @@ faltarem, com as mesmas mensagens de erro descritas neste manual.
 perguntas e explicações ficam em \arquivo{ferramentas/roteiro.js}; um comando novo sem entrada ali
 aparece com o comentário do próprio arquivo de dados como ajuda. O autoteste
 \verb|node tests/assistente.test.js --compilar| responde um caso completo e compila o resultado.
+
+\subsection{Peças em PDFs separados}\label{sec:pecas}
+
+Para assinar, anexar no SPED, enviar por e-mail ou juntar aos autos, cada peça precisa ser um arquivo
+à parte. Por isso, a cada compilação do \arquivo{main.tex} com \verb|latexmk|, além do
+\arquivo{main.pdf} com os autos completos, o projeto grava um PDF para cada peça ativada na pasta
+\arquivo{pecas/}, ao lado do PDF compilado: na raiz do projeto no uso normal
+(\verb|latexmk -lualatex main.tex|), ou em \arquivo{build/pecas/} quando se compila com
+\verb|-outdir=build|. Não é preciso nenhum passo extra, e o \arquivo{main.tex} gerado
+pelo assistente (seção~\ref{sec:assistente}) também separa as peças. A pasta \arquivo{pecas/} está no
+\arquivo{.gitignore}: as peças contêm os dados do caso e nunca devem ser enviadas ao Git por engano.
+
+\paragraph{Nome dos arquivos.} Cada arquivo segue o formato
+\begin{center}
+\verb|<ordem>-<modelo>[-<número>].pdf|
+\end{center}
+% \sloppy: nomes longos de modelos em \texttt não hifenizam
+\begingroup\sloppy
+\begin{description}
+\item[ordem] é a posição da peça no \arquivo{main.pdf}, com dois dígitos, ou três quando o processo
+  passa de 99 peças. Listada por nome, a pasta fica na ordem dos autos.
+\item[modelo] é o nome passado ao \cs{GerarDocumento}: minúsculo, sem acento, sem espaço e sem a
+  palavra ``anexo''. As peças da EB10-IG-13.002 também levam o nome do modelo, como
+  \valor{matriz-responsabilizacao}, e por isso não se confundem com os anexos de mesma letra da
+  EB10-IG-09.001.
+\item[número] só aparece nas peças que se repetem (seção~\ref{sec:repetem}): \valor{juntada},
+  \valor{despacho}, \valor{termo-inquiricao-testemunha}, \valor{comparecimento-testemunha},
+  \valor{carta-precatoria}, \valor{diex} e \valor{oficio}. Aparece sempre, mesmo que só haja uma, e é
+  o número escrito no próprio documento, com os zeros à esquerda quando a peça os imprime.
+\end{description}
+Por exemplo: \arquivo{01-capa.pdf}, \arquivo{02-termo-abertura.pdf}, \arquivo{03-juntada-1.pdf},
+\arquivo{09-termo-inquiricao-testemunha-1.pdf}, \arquivo{12-carta-precatoria-001.pdf},
+\arquivo{15-matriz-responsabilizacao.pdf} e \arquivo{20-relatorio.pdf}. Caracteres do número que não
+sejam letras, dígitos ou hífen viram hífen no nome.\par\endgroup
+
+As demais peças não levam número, mesmo quando o título tem um, como a notificação prévia, a
+inquirição do denunciante ou do sindicado e o DIEx de remessa. Duas peças desses tipos não se
+sobrescrevem, porque a ordem difere, mas o nome não diz qual é qual: confira pelo título interno.
+
+\paragraph{Título interno.} Cada PDF recebe um título legível e acentuado, que aparece no leitor de PDF,
+como ``Termo de Abertura'' ou ``Carta Precatória 001''. Ele é o texto do marcador que o modelo já
+declara no \arquivo{main.pdf}.
+
+\paragraph{Páginas de cada peça.} A peça vai da página em que começa até a página anterior à peça
+seguinte, ou até a última página do \arquivo{main.pdf}. Assim, o PDF de uma juntada leva o termo e as
+páginas do documento juntado; na juntada por carimbo (\cs{juntadaForma}\verb|{|\valor{carimbo}\verb|}|),
+leva só as páginas do documento.
+
+Por isso, tudo o que for escrito no \arquivo{main.tex} entre duas peças (um texto avulso, um
+\cs{includepdf}) entra no PDF da peça anterior. Cada peça precisa começar numa página própria: se
+duas começarem na mesma página, o script para com a mensagem ``começa na página \dots, na mesma
+página da peça seguinte'' e não altera \arquivo{pecas/}. Um modelo próprio que não declare
+\cs{pdfbookmark} não entra no mapa (suas páginas vão para a peça anterior), e a classe avisa no
+\arquivo{.log} com ``sem marcador de PDF''.
+
+\paragraph{Comando avulso.} Quem compila sem \verb|latexmk| separa as peças a partir do último
+\arquivo{main.pdf} com o mesmo script, chamado na raiz do projeto:
+\begin{lstlisting}[language=bash]
+texlua ferramentas/separar-pecas.lua
+\end{lstlisting}
+O script lê o mapa \arquivo{main.pecas}, que a classe grava ao lado do PDF a cada compilação; se o PDF
+estiver em outra pasta, passe o caminho dele como argumento. O mapa tem uma linha por peça, no formato
+\begin{center}
+\verb+modelo|página inicial|número|título+
+\end{center}
+
+\paragraph{Limpeza segura.} Ao comentar uma peça no \arquivo{main.tex} e recompilar, o PDF antigo dela
+some de \arquivo{pecas/}, e a pasta sempre reflete o \arquivo{main.tex} atual. O script guarda em
+\arquivo{pecas/.registro} a lista dos PDFs que ele próprio gerou e, a cada compilação, apaga só os
+arquivos dessa lista. Arquivos que você colocar em \arquivo{pecas/} nunca são apagados.
+\begin{itemize}
+\item Não dê a arquivos seus nomes no formato \verb|NN-modelo.pdf|. Se um nome novo já existir em
+  \arquivo{pecas/} sem constar do registro, o script para com a mensagem ``já existe e não foi gerado
+  por este script; renomeie-o ou mova-o'' e não altera nada. Renomeie ou mova o arquivo e compile de
+  novo.
+\item Não apague \arquivo{pecas/.registro} à mão. Sem ele, todos os PDFs da pasta passam a contar como
+  seus, e a leva seguinte para na primeira colisão. Se isso acontecer, apague também os PDFs gerados,
+  ou a pasta \arquivo{pecas/} inteira, e compile de novo.
+\item Se a compilação falhar (por exemplo, numa validação de cronologia, estado ou prazo), o script não
+  roda e \arquivo{pecas/} fica como estava. As peças são recortadas primeiro numa pasta de trabalho
+  ao lado do PDF, fora de \arquivo{pecas/} (\arquivo{main.recorte/}, ou \arquivo{build/main.recorte/}
+  com \verb|-outdir=build|), apagada ao fim. Se a falha for no recorte de uma peça, \arquivo{pecas/}
+  não é criada nem alterada e a pasta de trabalho fica, com o \arquivo{.log} para diagnóstico; ela
+  pode ser apagada depois e está no \arquivo{.gitignore}.
+\item Se um PDF antigo não puder ser apagado (por exemplo, aberto no leitor de PDF no Windows), o
+  script para com ``não foi possível apagar'' antes de mover qualquer PDF novo. Feche o arquivo e
+  compile de novo. O registro continua listando o que de fato está em \arquivo{pecas/}, mesmo que a
+  troca pare no meio.
+\end{itemize}
+
+\paragraph{Limitações.} No Overleaf só sai o \arquivo{main.pdf}: a separação depende do \verb|latexmk|
+local ou do comando avulso. As peças avulsas não têm marcadores nem links internos; quem precisa deles
+usa o \arquivo{main.pdf}.
 
 \subsection{Opções da classe}
 
@@ -291,7 +386,7 @@ Cabeçalho, datas, assinaturas e validações continuam a cargo da classe. Conte
 no ato (direitos de defesa, prazos, advertências legais) fica fora do bloco flexível sempre que
 possível; no modo personalizado, quem escreve o texto responde por ele.
 
-\subsection{Peças que se repetem}
+\subsection{Peças que se repetem}\label{sec:repetem}
 
 Para uma segunda testemunha, um novo despacho ou uma nova juntada, copie o arquivo de dados (por
 exemplo, \arquivo{dados-diex1.tex} para \arquivo{dados-diex2.tex}) e duplique o par
@@ -595,7 +690,8 @@ Caracteres especiais no texto exigem barra: \verb|\%|, \verb|\&|, \verb|\_|, \ve
 \begin{enumerate}
 \item Trabalhe um caso real só em uma cópia \emph{privada} do projeto.
 \item Não publique nomes, CPF, identidade, endereço, telefone, depoimentos, documentos médicos nem
-  PDFs dos autos. O \arquivo{.gitignore} protege os PDFs de \arquivo{documentos/}, mas não o que for
+  PDFs dos autos. O \arquivo{.gitignore} protege os PDFs de \arquivo{documentos/} e de
+  \arquivo{pecas/}, mas não o que for
   digitado nos arquivos \arquivo{.tex}.
 \item Os termos de inquirição não imprimem CPF nem celular, que a norma não exige (LGPD, art. 6º, III).
 \item O termo de consentimento para acesso a prontuário depende de aprovação local; veja

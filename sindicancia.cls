@@ -7,7 +7,7 @@
 % ============================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{sindicancia}[2026/12/03 v2.2.0 Sindicancias EB - conformidade processual]
+\ProvidesClass{sindicancia}[2026/12/03 v2.3.0 Sindicancias EB - conformidade processual]
 
 % ============================================================
 % 1. OPÇÕES DA CLASSE
@@ -770,15 +770,59 @@
   \endgroup
 }
 
+% Mapa das peças: uma linha "modelo|página inicial|número|título" por peça em
+% \jobname.pecas, ao lado do PDF. O título é o do primeiro marcador de PDF do
+% modelo; a página é a física, gravada na expedição da página do marcador.
+% O número só existe nas peças repetíveis (lista abaixo) e é o que a própria
+% peça imprime; vira o sufixo do arquivo (ex. 03-juntada-1.pdf).
+% ferramentas/separar-pecas.lua lê o mapa e recorta o PDF em pecas/.
+\csdef{sind@numeropeca@juntada}{\getJuntadaNumero}
+\csdef{sind@numeropeca@despacho}{\getDespachoNumero}
+\csdef{sind@numeropeca@termo-inquiricao-testemunha}{\getInqTestemunhaNumero}
+\csdef{sind@numeropeca@comparecimento-testemunha}{\getComparecimentoTestemunhaNumero}
+\csdef{sind@numeropeca@carta-precatoria}{\getCartaPrecatoriaNumero}
+\csdef{sind@numeropeca@diex}{\getDiexNumero}
+\csdef{sind@numeropeca@oficio}{\getOficioNumero}
+\newwrite\sind@mapapecas
+\newif\ifsind@pecaaberta
+\AtBeginDocument{%
+  \immediate\openout\sind@mapapecas=\jobname.pecas\relax
+  \NewCommandCopy\sind@pdfbookmarkoriginal\pdfbookmark
+  \RenewDocumentCommand\pdfbookmark{O{0}mm}{%
+    \sind@registrarpeca{#2}%
+    \sind@pdfbookmarkoriginal[#1]{#2}{#3}%
+  }%
+}
+\newcommand{\sind@registrarpeca}[1]{%
+  \ifsind@pecaaberta
+    \global\sind@pecaabertafalse
+    \protected@edef\sind@pecatitulo{#1}%
+    \protected@edef\sind@pecanumero{\ifcsdef{sind@numeropeca@\sind@pecamodelo}%
+      {\csname sind@numeropeca@\sind@pecamodelo\endcsname}{}}%
+    \edef\sind@tmp{%
+      \write\sind@mapapecas{%
+        \sind@pecamodelo|\noexpand\the\ReadonlyShipoutCounter|%
+        \unexpanded\expandafter{\sind@pecanumero}|%
+        \unexpanded\expandafter{\sind@pecatitulo}}}%
+    \sind@tmp
+  \fi
+}
+
 % Seleciona modelos por nome, procurando primeiro em modelos/ e depois em anexos/.
 \newcommand{\GerarDocumento}[1]{%
   \ValidarEstadoDocumento{#1}%
   \ValidarDataDocumentoParaModelo{#1}%
+  \gdef\sind@pecamodelo{#1}%
+  \global\sind@pecaabertatrue
   \InputIfFileExists{modelos/#1.tex}{}{%
     \InputIfFileExists{anexos/#1.tex}{}{%
       \ClassError{sindicancia}{Modelo '#1' nao encontrado}{Crie modelos/#1.tex ou anexos/#1.tex.}%
     }%
   }%
+  \ifsind@pecaaberta
+    \global\sind@pecaabertafalse
+    \ClassWarning{sindicancia}{Peca '#1' sem marcador de PDF (\string\pdfbookmark); ela nao entra no mapa de pecas nem sai em PDF separado}%
+  \fi
   \limparDataDocumento
 }
 

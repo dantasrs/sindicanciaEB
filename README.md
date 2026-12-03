@@ -122,6 +122,8 @@ Também é possível usar:
 latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 ```
 
+Com `latexmk`, cada peça ativada sai também num PDF próprio na pasta `pecas/` (por exemplo, `01-capa.pdf`, `02-termo-abertura.pdf`, `03-juntada-1.pdf`), pronto para assinar ou anexar no SPED. A pasta fica fora do Git, e arquivos seus colocados nela nunca são apagados. Quem compila sem `latexmk` separa as peças com `texlua ferramentas/separar-pecas.lua`; no Overleaf só sai o `main.pdf`. Veja a seção "Peças em PDFs separados" do [manual](https://github.com/dantasrs/sindicanciaEB/releases/latest) (fonte em `doc/sindicanciaEB-manual.tex`).
+
 ### 7. Faça a conferência final
 
 Confira nomes, números, datas, paginação, anexos, campos em branco e assinaturas. O sistema formata o conteúdo informado, mas não verifica se os fatos, prazos ou fundamentos jurídicos estão corretos.

@@ -1,0 +1,10 @@
+% Peça sem marcador de PDF (revisão do #48): a classe emite \ClassWarning e a peça
+% fica fora do mapa. Compilado por tests/pecas.test.lua.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\begin{document}
+\input{dados/dados-anexo-c-capa.tex}
+\GerarDocumento{capa}
+\dataDocumento{20}{maio}{2026}{CIDADE/UF}\chaveCronologica{20260520}
+\GerarDocumento{../tests/pecas-sem-marcador/peca}
+\end{document}
