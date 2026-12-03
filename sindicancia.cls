@@ -770,10 +770,19 @@
   \endgroup
 }
 
-% Mapa das peças: uma linha "modelo|página inicial|título" por peça em
+% Mapa das peças: uma linha "modelo|página inicial|número|título" por peça em
 % \jobname.pecas, ao lado do PDF. O título é o do primeiro marcador de PDF do
 % modelo; a página é a física, gravada na expedição da página do marcador.
+% O número só existe nas peças repetíveis (lista abaixo) e é o que a própria
+% peça imprime; vira o sufixo do arquivo (ex. 03-juntada-1.pdf).
 % ferramentas/separar-pecas.lua lê o mapa e recorta o PDF em pecas/.
+\csdef{sind@numeropeca@juntada}{\getJuntadaNumero}
+\csdef{sind@numeropeca@despacho}{\getDespachoNumero}
+\csdef{sind@numeropeca@termo-inquiricao-testemunha}{\getInqTestemunhaNumero}
+\csdef{sind@numeropeca@comparecimento-testemunha}{\getComparecimentoTestemunhaNumero}
+\csdef{sind@numeropeca@carta-precatoria}{\getCartaPrecatoriaNumero}
+\csdef{sind@numeropeca@diex}{\getDiexNumero}
+\csdef{sind@numeropeca@oficio}{\getOficioNumero}
 \newwrite\sind@mapapecas
 \newif\ifsind@pecaaberta
 \AtBeginDocument{%
@@ -788,9 +797,12 @@
   \ifsind@pecaaberta
     \global\sind@pecaabertafalse
     \protected@edef\sind@pecatitulo{#1}%
+    \protected@edef\sind@pecanumero{\ifcsdef{sind@numeropeca@\sind@pecamodelo}%
+      {\csname sind@numeropeca@\sind@pecamodelo\endcsname}{}}%
     \edef\sind@tmp{%
       \write\sind@mapapecas{%
         \sind@pecamodelo|\noexpand\the\ReadonlyShipoutCounter|%
+        \unexpanded\expandafter{\sind@pecanumero}|%
         \unexpanded\expandafter{\sind@pecatitulo}}}%
     \sind@tmp
   \fi

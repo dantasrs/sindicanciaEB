@@ -98,6 +98,13 @@ conferir("pecas-cenario1", {
   { nome = "02-termo-abertura.pdf", paginas = 1, titulo = "Termo de Abertura" },
 })
 
+-- Cada juntada: 1 página do termo + as 3 de documentos/docjuntada1.pdf.
+conferir("pecas-cenario2", {
+  { nome = "01-juntada-1.pdf", paginas = 4, titulo = "Juntada 1" },
+  { nome = "02-juntada-2.pdf", paginas = 4, titulo = "Juntada 2" },
+  { nome = "03-matriz-responsabilizacao.pdf", paginas = 1, titulo = "Matriz de Responsabilização" },
+})
+
 -- Cenário 3 (#51): recompilar sem a capa apaga só o que o script gerou antes;
 -- uma compilação com falha não mexe em pecas/.
 do

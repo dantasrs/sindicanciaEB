@@ -1,0 +1,19 @@
+% Cenário 2 da separação por peça (#48): duas juntadas com documento e a
+% Matriz de Responsabilização (EB10-IG-13.002).
+% Compilado por tests/pecas.test.lua; o nome main.tex aciona o recorte do .latexmkrc.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\input{dados/dados-dano-erario.tex}
+\begin{document}
+\input{dados/dados-anexo-e-l-juntada1.tex}
+\GerarDocumento{juntada}
+
+\input{dados/dados-anexo-e-l-juntada1.tex}
+\juntadaNumero{2}
+\juntadaArquivo{documentos/docjuntada1.pdf}
+\GerarDocumento{juntada}
+
+\dataDocumento{20}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260520}
+\GerarDocumento{matriz-responsabilizacao}
+\end{document}
