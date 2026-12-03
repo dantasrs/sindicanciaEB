@@ -1,0 +1,29 @@
+sindicanciaEB: modelos de sindicância (EB10-IG-09.001 e EB10-IG-13.002)
+=========================================================================
+
+Requisito: TeX Live (ou MiKTeX) com LuaLaTeX e latexmk. O TeX Live completo já tem tudo.
+
+COMO USAR
+
+1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela vai guardar dados reais.
+
+2. Preencha os dados de um destes jeitos:
+   a) Assistente: abra ferramentas/assistente.html no navegador e responda às perguntas.
+      No fim, ele baixa um .zip: extraia-o aqui, substituindo os arquivos.
+   b) À mão: edite dados/dados-sindicancia.tex e o arquivo de dados de cada peça,
+      e retire o % das duas linhas de cada peça desejada no main.tex.
+
+3. Coloque os documentos a juntar em documentos/docjuntada1.pdf, docjuntada2.pdf...
+
+4. Compile:
+   - Windows: dois cliques em compilar.bat
+   - Linux:   bash compilar.sh
+   - TeXstudio: o main.tex precisa ser compilado pelo latexmk com LuaLaTeX. Configure uma vez:
+     em Opções > Configurar TeXstudio > Compilação, escolha Latexmk como compilador padrão
+     e, no comando do Latexmk, troque -pdf por -lualatex. Com o pdflatex não funciona,
+     e sem o latexmk a pasta pecas/ não é gerada.
+
+5. Resultado: main.pdf com os autos completos e, na pasta pecas/, um PDF para cada peça
+   (01-capa.pdf, 02-termo-abertura.pdf...).
+
+O manual completo está em sindicanciaEB-manual.pdf.
