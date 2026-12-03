@@ -330,6 +330,14 @@ Para a segunda juntada, use `\juntadaNumero{2}` e `documentos/docjuntada2.pdf`. 
 
 `documentos/docjuntada1.pdf` é apenas um exemplo fictício. PDFs reais dessa pasta são ignorados pelo Git, com exceção desse arquivo de demonstração.
 
+O art. 24, VII, admite duas formas de juntada. Por padrão, o projeto lavra o termo (Anexos E e L). Para juntar pelo carimbo "Junte-se aos autos", sem termo, use:
+
+```latex
+\juntadaForma{carimbo}
+```
+
+O carimbo, com a data do documento e a assinatura do sindicante, é impresso no canto superior esquerdo da primeira página do PDF juntado. Confira se ele não cobre informação importante do documento.
+
 ## Numeração de DIEx e Ofícios
 
 O controle fica em `dados/controle-expedientes.tex`:

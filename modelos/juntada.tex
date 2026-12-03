@@ -8,6 +8,7 @@
 
 \ValidarJuntada
 
+\SeJuntadaCarimbo{}{%
 \clearpage
 \thispagestyle{empty}
 
@@ -36,9 +37,10 @@ a seguir especificados, do que, para constar, lavrei o presente termo.
 \assinaturaSindicante
 
 \clearpage
+}% fim do termo; com carimbo, o "Junte-se" vai no próprio documento
 
 \IfFileExists{\getJuntadaArquivo}{%
-  \incluirDocumento{\getJuntadaArquivo}%
+  \SeJuntadaCarimbo{\incluirDocumento[picturecommand*={\CarimboJunteSe}]{\getJuntadaArquivo}}{\incluirDocumento{\getJuntadaArquivo}}%
 }{%
   \ClassError{sindicancia}
     {Arquivo de juntada nao encontrado: \getJuntadaArquivo}

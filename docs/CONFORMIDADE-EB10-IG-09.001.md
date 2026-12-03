@@ -100,8 +100,8 @@ A revisão comparou cada anexo de `bases/` com o modelo LaTeX correspondente e d
 |---|---|
 | Corrigidas | #5, #6, #8 a #11, #13, #14, #18, #19, #24 a #27, #29 |
 | Encerradas sem alteração | #12, #15, #16 |
-| Abertas | #17 (backlog) |
-| Backlog | #17 (carimbo "Junte-se") |
+| Abertas | nenhuma |
+| Backlog | formulário de preenchimento; Anexos A e I a M da EB10-IG-13.002 |
 
 Rótulos no GitHub: `conformidade` ou `lgpd`, mais a severidade `crítico`, `médio` ou `menor`.
 

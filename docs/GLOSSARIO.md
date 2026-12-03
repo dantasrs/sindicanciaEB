@@ -32,7 +32,7 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 | **NUP** | Número Único de Protocolo, indicado na capa (art. 24, III). | `\nup`; Anexo C. |
 | **Foliação** | Numeração e rubrica das folhas no canto superior direito, a partir do termo de abertura (art. 24, II). | Caixa `Fl. ____`, preenchida à mão. |
 | **Despacho** | Ato que regula as ações da sindicância, ainda que sem escrivão (art. 24, IV). | Anexo H. |
-| **Juntada** | Incorporação de documentos aos autos por termo, despacho ou carimbo "JUNTE-SE" (art. 24, VII). | Anexos E e L (o carimbo está no backlog, #17). |
+| **Juntada** | Incorporação de documentos aos autos por termo, despacho ou carimbo "JUNTE-SE" (art. 24, VII). | Anexos E e L; `\juntadaForma{termo\|carimbo}` (o carimbo sai no canto superior esquerdo do documento juntado). |
 | **Notificação prévia** | Comunica ao sindicado o fato, a data da inquirição e os direitos de defesa (arts. 24, V, 32 e 33, § 1º). | Anexos I, J e K; `\TextoDireitosDefesaSindicado`; `\notificacaoCanal{direta\|comandante}` (art. 32, § 2º); em dano ao erário, também `ar`, `email` e `edital-dou` (13.002, art. 8º, §§ 2º e 3º). |
 | **Defesa prévia** | Faculdade do sindicado, em três dias úteis contados da inquirição, de se defender, arrolar testemunhas, juntar documentos e requerer (art. 33). | Texto das notificações e do termo do Anexo Q. |
 | **Alegações finais** | Manifestação do sindicado após o encerramento da instrução, em cinco dias corridos contados do recebimento da notificação (art. 33, § 2º; art. 34, § 2º). | Anexo U; prazo fixo validado. |
