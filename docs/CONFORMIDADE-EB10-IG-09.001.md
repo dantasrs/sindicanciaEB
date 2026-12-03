@@ -60,6 +60,12 @@ O projeto verifica:
 - finalidade e prioridade dos expedientes;
 - quesitos da defesa e notificação na carta precatória processual;
 - antecedência mínima declarada de 48 horas para prorrogação;
+- prorrogação de até vinte dias corridos (arts. 30 e 31);
+- prioridade urgente ou urgentíssima no rito sumário (art. 28, VI);
+- notificação por intermédio do comandante quando o sindicado é de outra OM (art. 32, § 2º);
+- prazo de alegações finais de cinco dias corridos (art. 33, § 2º);
+- grau e precedência do sindicante sobre o sindicado (art. 7º);
+- ordem de oitiva: denunciante primeiro e testemunhas do denunciante antes das do sindicado (arts. 8º e 18);
 - total real de folhas informado na remessa, sem numeração automática pelo LaTeX;
 - publicação, notificados e prazo recursal na solução.
 
@@ -84,6 +90,23 @@ Recursos efetivamente interpostos podem ser anotados com `\registrarRecurso{tipo
 Prazos concretos são cadastrados com `\registrarPrazo{ato}{inicio}{vencimento}{criterio}{situacao}`. O registro não calcula feriados nem substitui a conferência dos marcos.
 
 Use `\registrarDependenciaNormativa{norma}{tema}{observacao}` para manter explícitas as regras externas incidentes. O arquivo geral traz lembretes sobre processo penal militar, acesso à informação, proteção de dados e atos remotos. Substitua descrições genéricas pela identificação exata do ato vigente no caso concreto.
+
+## Revisão de conformidade de 02/12/2026
+
+A revisão comparou cada anexo de `bases/` com o modelo LaTeX correspondente e depois as regras do corpo da norma com as validações. Os critérios estão no [ADR 0002](adr/0002-texto-exemplificativo-e-conteudo-obrigatorio.md). As interpretações de pontos ambíguos da norma estão em [`docs/adr/`](adr/), e os termos, no [glossário](GLOSSARIO.md).
+
+| Situação | Issues |
+|---|---|
+| Corrigidas | #5, #6, #8 a #11, #13, #14, #18, #19, #24 a #27, #29 |
+| Encerradas sem alteração | #12, #15, #16 |
+| Abertas | #7 (EB10-IG-13.002), #28 (publicação da prorrogação em BI), #30, #31, #32 e #33 (LGPD) |
+| Backlog | #17 (carimbo "Junte-se") |
+
+Rótulos no GitHub: `conformidade` ou `lgpd`, mais a severidade `crítico`, `médio` ou `menor`.
+
+## Norma correlata: EB10-IG-13.002
+
+A Portaria C Ex nº 2.730, de 14/09/2026, aprovou as Instruções Gerais para a Apuração de Irregularidades Administrativas (EB10-IG-13.002), em `bases/`. Pelo art. 5º, § 1º, a sindicância das EB10-IG-09.001 é o processo padrão para apuração e ressarcimento de dano ao erário. Nesses casos, a 13.002 acrescenta juntadas obrigatórias (art. 7º: Anexos D, E e F e tela do SIAFI), manifestações obrigatórias no relatório (art. 8º) e modelos próprios de relatório, solução e notificação do débito. O projeto ainda não tem esse suporte (#7).
 
 ## Flexibilidade dos modelos
 

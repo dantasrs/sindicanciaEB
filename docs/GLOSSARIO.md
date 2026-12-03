@@ -1,0 +1,61 @@
+# Glossário
+
+Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os artigos são das EB10-IG-09.001, salvo indicação. Para a regra completa, leia a norma em `bases/`.
+
+## Participantes
+
+| Termo | Definição (norma) | No projeto |
+|---|---|---|
+| **Autoridade nomeante** (ou instauradora) | Militar competente que instaura a sindicância (art. 6º, I; competência no art. 4º). | `\autoridadeNome`, `\autoridadePosto`, `\autoridadeFuncao`; assina portarias (Anexos A e B) e solução (Anexo Z). |
+| **Sindicante** | Encarregado da sindicância (art. 6º, II). Oficial, aspirante a oficial, subtenente ou sargento aperfeiçoado, de maior precedência que o sindicado (art. 7º). | `\sindicanteNome`, `\sindicantePosto`; `\sindicanteAperfeicoamento` (sargento) e `\sindicanteAntiguidade` (mesmo posto). Precedência em `sindicancia-postos.lua`. |
+| **Sindicado** | Pessoa envolvida no fato, cujo desfecho pode afetar seus direitos (art. 6º, III). Sua existência torna a sindicância processual (art. 2º, § 1º). | `\sindicadoNome`, `\sindicadoPosto`, `\sindicadoOM`; parte principal `sindicado`. |
+| **Interessado** | No rito sumário, pessoa física ou jurídica envolvida diretamente no processo (art. 28, § 1º). | `\interessadoNome`; parte principal `interessado`. |
+| **Testemunha** | Quem relata o que sabe sobre o fato (art. 6º, IV). Qualificação no art. 11; compromisso no art. 11, §§ 1º e 2º. | `\testemunhaNome`, `\testemunhaProfissao` etc.; termo do Anexo P. Quem indicou: `\inquiricaoTestemunhaIndicadaPor`. |
+| **Denunciante ou ofendido** | Quem provoca a ação da administração militar (art. 6º, VI). É ouvido em primeiro lugar e alertado sobre as consequências de denúncia improcedente (art. 8º). | Modelo `termo-inquiricao-denunciante` (papel `denunciante`). |
+| **Escrivão** | Auxiliar do sindicante em casos complexos, designado na portaria ou em ato próprio, com termo de compromisso (art. 6º, parágrafo único). | `\escrivaoNome`; Anexos F e G. |
+| **Testemunha da inquirição** (instrumentária) | Duas pessoas que assistem à inquirição sob compromisso de sigilo (art. 17, parágrafo único). | `\testemunhaInquiricaoNome`, `\testemunhaInquiricaoBNome`. |
+
+## Estado da sindicância
+
+| Termo | Definição (norma) | No projeto |
+|---|---|---|
+| **Natureza investigatória / processual** | Sem sindicado identificado, a sindicância é meramente investigatória; com sindicado, é processual e exige contraditório (art. 2º, § 1º). | `\naturezaSindicancia{investigatoria\|processual}`. |
+| **Conversão processual** | Surgindo indícios contra alguém, o sindicante certifica e notifica o interessado já como sindicado (art. 36, § 4º). | `\converterParaProcessual{data}{fundamento}`; Anexo J. |
+| **Rito ordinário / sumário** | O sumário cabe para provas emprestadas e matéria exclusivamente de direito (art. 2º, §§ 2º e 3º; arts. 27 e 28). | `\ritoSindicancia{ordinario\|sumario}`. |
+| **Modificação de rito** | Passagem do sumário para o ordinário, registrada em certidão (art. 28, § 3º). | `\converterRitoParaOrdinario{data}{fundamento}`; Anexo AA. |
+| **Sigilo** | A sindicância é ostensiva, em regra; pode ser classificada como sigilosa, sem restringir o acesso do sindicado e do advogado (art. 23). | `\classificacaoSindicancia{ostensiva\|sigilosa}`, `\sigiloAutoridade`, `\sigiloFundamento`, `\sigiloData`. |
+
+## Atos e peças
+
+| Termo | Definição (norma) | No projeto |
+|---|---|---|
+| **NUP** | Número Único de Protocolo, indicado na capa (art. 24, III). | `\nup`; Anexo C. |
+| **Foliação** | Numeração e rubrica das folhas no canto superior direito, a partir do termo de abertura (art. 24, II). | Caixa `Fl. ____`, preenchida à mão. |
+| **Despacho** | Ato que regula as ações da sindicância, ainda que sem escrivão (art. 24, IV). | Anexo H. |
+| **Juntada** | Incorporação de documentos aos autos por termo, despacho ou carimbo "JUNTE-SE" (art. 24, VII). | Anexos E e L (o carimbo está no backlog, #17). |
+| **Notificação prévia** | Comunica ao sindicado o fato, a data da inquirição e os direitos de defesa (arts. 24, V, 32 e 33, § 1º). | Anexos I, J e K; `\TextoDireitosDefesaSindicado`; `\notificacaoCanal{direta\|comandante}` (art. 32, § 2º). |
+| **Defesa prévia** | Faculdade do sindicado, em três dias úteis contados da inquirição, de se defender, arrolar testemunhas, juntar documentos e requerer (art. 33). | Texto das notificações e do termo do Anexo Q. |
+| **Alegações finais** | Manifestação do sindicado após o encerramento da instrução, em cinco dias corridos contados do recebimento da notificação (art. 33, § 2º; art. 34, § 2º). | Anexo U; prazo fixo validado. |
+| **Carta precatória** | Pedido de inquirição de pessoa em outra localidade (arts. 13 e 14). | Anexo O. |
+| **Videoconferência / telepresencial** | Inquirição a distância a partir de ambiente de OM (videoconferência) ou externo a ela (telepresencial) (art. 13, § 1º). | `\modalidadeInquiricao`. |
+| **Acareação** | Confronto entre depoentes com declarações divergentes (arts. 19 e 20). | Anexo S. |
+| **Relatório** | Peça final do sindicante, em quatro partes: introdução, diligências, parte expositiva e parte conclusiva (art. 24, X). | Anexo W. |
+| **Solução** | Decisão da autoridade nomeante, explícita, clara, coerente e motivada (art. 25), em dez dias úteis (art. 34). | Anexo Z. |
+| **Diligências complementares** | Determinadas pela autoridade antes da solução, com prazo de até vinte dias corridos (art. 34). | Anexo K e relatório complementar. |
+| **Prorrogação** | Extensão do prazo por até vinte dias corridos cada, pedida com 48 horas de antecedência e publicada em BI (arts. 30 e 31). | Solicitação de prorrogação; `\prorrogacaoPrazo` começa pelo número de dias. |
+| **Termo inicial do prazo** | Dia em que começa a contagem dos trinta dias corridos. A norma diverge entre o art. 30, parágrafo único, e os Anexos A e B. | Os modelos seguem os anexos ("primeiro dia útil do recebimento"); ver ADR 0001. |
+| **Denúncia anônima / medidas sumárias de verificação** | A denúncia sem provas não enseja sindicância; a autoridade pode verificar a plausibilidade e instaurar com base nos elementos verificados, sem juntar a denúncia (art. 41). | Anexo B. |
+
+## Texto dos modelos
+
+| Termo | Definição (norma) | No projeto |
+|---|---|---|
+| **Modelo exemplificativo** | Os anexos "deverão ser adaptados conforme cada caso" (art. 43). | Ver ADR 0002. |
+| **Conteúdo obrigatório** | Elementos que a norma exige no ato, independentemente da redação: direitos, prazos, advertências legais. | Sempre presente no modo `padrao`. |
+| **Modo padrão / adaptado / personalizado** | — | `\modoDocumento{padrao\|adaptado\|personalizado}`; `\textoComplementarDocumento` (adaptado) e `\textoDocumentoPersonalizado` (personalizado). |
+
+## Norma correlata
+
+| Termo | Definição (norma) | No projeto |
+|---|---|---|
+| **Dano ao erário** | A sindicância é o processo padrão para apuração e ressarcimento de dano ao erário (EB10-IG-13.002, art. 5º, § 1º; Portaria C Ex nº 2.730/2026). | Ainda não suportado (#7). |
