@@ -1,7 +1,7 @@
 # Sindicância EB em LaTeX
 
 [![Compilação LaTeX](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml/badge.svg)](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+[![Licença proprietária](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-red.svg)](LICENSE)
 [![Última versão](https://img.shields.io/github/v/release/dantasrs/sindicanciaEB)](https://github.com/dantasrs/sindicanciaEB/releases/latest)
 
 Modelos em LaTeX para produzir e padronizar peças de sindicância no âmbito do Exército Brasileiro, com base nos anexos da **EB10-IG-09.001 (2ª edição, 2024)**.
@@ -468,6 +468,6 @@ Para relatar um erro, abra uma issue informando o modelo, o compilador usado e o
 
 ## Licença e conteúdo de terceiros
 
-O código, a classe LaTeX, os modelos e a documentação original são disponibilizados sob a [licença MIT](LICENSE).
+O código, a classe LaTeX, os modelos e a documentação original são de propriedade do autor, com todos os direitos reservados: o uso depende de licença escrita (veja [LICENSE](LICENSE)). As versões até a 2.4.0, inclusive, continuam sob a licença MIT com que foram publicadas.
 
-Os materiais de `bases/` e o elemento gráfico de `figs/` **não são relicenciados** pela licença MIT. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de copiar, redistribuir ou adaptar esses itens.
+Os materiais de `bases/` e o elemento gráfico de `figs/` **não são abrangidos** pela licença do projeto. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de copiar, redistribuir ou adaptar esses itens.

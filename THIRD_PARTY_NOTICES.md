@@ -1,8 +1,8 @@
 # Avisos sobre conteúdo de terceiros
 
-A licença MIT do repositório cobre o código, a classe LaTeX, os modelos e a documentação original do projeto, salvo indicação expressa em contrário.
+A licença do projeto (arquivo `LICENSE`) cobre o código, a classe LaTeX, os modelos e a documentação original, salvo indicação expressa em contrário. As versões até a 2.4.0, inclusive, foram publicadas sob a licença MIT.
 
-Ela **não concede direitos** sobre materiais cuja autoria, titularidade ou regime jurídico pertençam a terceiros, especialmente os itens abaixo.
+A licença do projeto **não concede direitos** sobre materiais cuja autoria, titularidade ou regime jurídico pertençam a terceiros, especialmente os itens abaixo.
 
 ## `bases/`
 
@@ -12,11 +12,11 @@ Esses arquivos são mantidos para rastreabilidade e conferência do desenvolvime
 
 ## `figs/`
 
-`figs/Coat.pdf` é um elemento gráfico institucional utilizado no cabeçalho dos modelos. Símbolos, brasões, marcas e identidades visuais oficiais não são abrangidos pela licença MIT deste projeto. O usuário deve confirmar se possui autorização e se o uso pretendido respeita as normas institucionais aplicáveis.
+`figs/Coat.pdf` é um elemento gráfico institucional utilizado no cabeçalho dos modelos. Símbolos, brasões, marcas e identidades visuais oficiais não são abrangidos pela licença deste projeto. O usuário deve confirmar se possui autorização e se o uso pretendido respeita as normas institucionais aplicáveis.
 
 ## `texlive/` nos pacotes do usuário
 
-Os pacotes do release (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`) trazem, na pasta `texlive/`, uma instalação mínima do **TeX Live**, montada por `ferramentas/montar-texlive.sh` com os pacotes de `pacote/texlive-pacotes.txt`. Cada componente mantém a licença própria (GPL, LPPL, OFL, entre outras), descrita em `texlive/LICENSE.TL` e `texlive/LICENSE.CTAN`; as versões instaladas estão em `texlive/VERSAO.txt`. O código-fonte do TeX Live está disponível em <https://tug.org/texlive/> e no arquivo histórico <https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/>. A licença MIT deste projeto não se aplica a essa pasta.
+Os pacotes do release (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`) trazem, na pasta `texlive/`, uma instalação mínima do **TeX Live**, montada por `ferramentas/montar-texlive.sh` com os pacotes de `pacote/texlive-pacotes.txt`. Cada componente mantém a licença própria (GPL, LPPL, OFL, entre outras), descrita em `texlive/LICENSE.TL` e `texlive/LICENSE.CTAN`; as versões instaladas estão em `texlive/VERSAO.txt`. O código-fonte do TeX Live está disponível em <https://tug.org/texlive/> e no arquivo histórico <https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/>. A licença deste projeto não se aplica a essa pasta.
 
 ## Responsabilidade do redistribuidor
 

@@ -1,21 +1,20 @@
-MIT License
+Copyright (c) 2026 Rafael dos Santos Dantas. Todos os direitos reservados.
 
-Copyright (c) 2026 Rafael dos Santos Dantas
+Este software (a classe LaTeX, os modelos, os arquivos de dados, o assistente, as ferramentas,
+os scripts e a documentação deste repositório) é de propriedade exclusiva do autor.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Nenhum direito de usar, copiar, modificar, distribuir, sublicenciar, vender ou publicar este
+software, no todo ou em parte, é concedido sem licença escrita do autor. Quem receber o software
+por meio de licença adquirida do autor só pode usá-lo nos termos dessa licença.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Estes termos valem para as versões posteriores à 2.4.0. As versões até a 2.4.0, inclusive,
+foram publicadas sob a licença MIT e continuam regidas por ela: o texto está no arquivo LICENSE
+da tag v2.4.0.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Os materiais de terceiros incluídos no software, como o TeX Live da pasta texlive/ dos pacotes
+do usuário e os itens de bases/ e figs/, seguem as próprias licenças e regimes jurídicos,
+descritos em THIRD_PARTY_NOTICES.md.
+
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO, EXPRESSA
+OU IMPLÍCITA. O AUTOR NÃO RESPONDE POR DANOS DECORRENTES DO USO DO SOFTWARE, NOS LIMITES DA LEI.
+O usuário é responsável por conferir cada documento gerado contra as normas vigentes.

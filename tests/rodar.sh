@@ -83,7 +83,7 @@ testar_pacote() {
   bash tests/ativar-capa-termo.sh "$teste/main.tex"
   SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash "$teste/compilar.sh" >"build/pacote-teste-console.txt" 2>&1 \
     || { cat build/pacote-teste-console.txt; echo "::error ::O pacote do usuário não compilou."; return 1; }
-  for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf sindicanciaEB-manual.pdf LEIA-ME.txt compilar.bat compilar.command; do
+  for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf sindicanciaEB-manual.pdf LEIA-ME.txt LICENSE compilar.bat compilar.command; do
     [ -f "$teste/$f" ] || { echo "::error ::Falta $f no pacote do usuário."; return 1; }
   done
   [ ! -e "$teste/tests" ] || { echo "::error ::O pacote do usuário não deve levar tests/."; return 1; }

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Não lançado
+
+### Licença
+
+- as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
+- o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
+
 ## 2.4.0 - 2026-12-06
 
 Versão do pacote do usuário com TeX portátil: um zip por sistema, que compila sem instalar nada e sempre com o TeX testado, e fonte fixa. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.3.0 compilam sem mudança.

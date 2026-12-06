@@ -1,7 +1,11 @@
 name: Compilação LaTeX
 
+# Repositório privado: o Actions cobra minutos (macOS conta 10x, Windows 2x). Roda nos PRs, na main
+# e nas tags, mas não em cada push de branch, que já é testado pelo PR.
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
