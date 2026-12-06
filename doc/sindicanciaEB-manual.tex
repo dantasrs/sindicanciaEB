@@ -101,13 +101,15 @@ Roman, se instalada; na falta dela, Liberation Serif ou \TeX\ Gyre Termes.
 
 \subsection{Obter o projeto}
 
-Para só usar os modelos, baixe o \arquivo{sindicanciaEB.zip} da versão mais recente, na página de
-releases do repositório. É o pacote do usuário: classe, modelos, \arquivo{dados/}, \arquivo{main.tex},
-o assistente, este manual em PDF, o \arquivo{LEIA-ME.txt} e dois atalhos que compilam o
-\arquivo{main.tex} e abrem a pasta \arquivo{pecas/}: \arquivo{compilar.bat} (Windows, com dois cliques)
-e \arquivo{compilar.sh} (Linux). Ele não traz testes nem documentos de desenvolvimento. No TeXstudio,
-compile com o Latexmk usando LuaLaTeX; com o pdflatex não funciona, e sem o Latexmk a pasta
-\arquivo{pecas/} não é gerada.
+Para só usar os modelos, baixe o pacote do seu sistema na página de releases do repositório:
+\arquivo{sindicanciaEB-windows.zip}, \arquivo{sindicanciaEB-macos.zip} ou \arquivo{sindicanciaEB-linux.zip}.
+É o pacote do usuário: classe, modelos, \arquivo{dados/}, \arquivo{main.tex}, o assistente, este manual
+em PDF, o \arquivo{LEIA-ME.txt}, um \TeX\,Live mínimo e portátil na pasta \arquivo{texlive/} e os
+atalhos que compilam o \arquivo{main.tex} e abrem a pasta \arquivo{pecas/}: \arquivo{compilar.bat}
+(Windows), \arquivo{compilar.command} (macOS), ambos com dois cliques, e \arquivo{compilar.sh} (Linux).
+Não é preciso instalar o \TeX: os atalhos usam sempre o da pasta \arquivo{texlive/}, mesmo que o
+computador tenha outro, porque é esse que os testes conferem em cada sistema. Por isso, não compile o
+pacote pelo TeXstudio ou outro editor. Ele não traz testes nem documentos de desenvolvimento.
 
 Para trabalhar com o repositório completo:
 

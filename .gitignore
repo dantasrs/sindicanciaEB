@@ -53,4 +53,4 @@ venv/
 documentos/*.pdf
 !documentos/docjuntada1.pdf
 /dist/
-/sindicanciaEB.zip
+/sindicanciaEB*.zip

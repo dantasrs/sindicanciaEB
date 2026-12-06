@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Instala em <destino> o TeX Live portátil mínimo do pacote do usuário, para o sistema em que roda
+# (Linux, macOS ou Windows pelo Git Bash). Os pacotes vêm de pacote/texlive-pacotes.txt.
+# Uso, na raiz: bash ferramentas/montar-texlive.sh <destino>
+# Modo portátil: TEXMFHOME, TEXMFVAR e TEXMFCONFIG ficam dentro de <destino>, e o ~/texmf do usuário é ignorado.
+set -euo pipefail
+raiz=$(cd "$(dirname "$0")/.." && pwd)
+[ $# -eq 1 ] || { echo "Uso: bash ferramentas/montar-texlive.sh <destino>" >&2; exit 2; }
+mkdir -p "$1"; destino=$(cd "$1" && pwd)
+[ -z "$(ls -A "$destino")" ] || { echo "O destino $destino precisa estar vazio." >&2; exit 1; }
+trabalho=$(mktemp -d)
+trap 'rm -rf "$trabalho"' EXIT
+
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) windows=1 ;; *) windows=0 ;; esac
+caminho() { if [ $windows = 1 ]; then cygpath -m "$1"; else echo "$1"; fi; }
+
+# Fixa um espelho só: o redirecionador do CTAN pode mandar instalador e tlmgr para espelhos em estados diferentes.
+# shortcut: usa o TeX Live corrente do CTAN, sem fixar revisões; se precisar reproduzir um pacote antigo,
+# instale do arquivo histórico (ftp.math.utah.edu/pub/tex/historic) com o VERSAO.txt dele.
+espelho=${CTAN_ESPELHO:-$(curl -fsSIL -o /dev/null -w '%{url_effective}' https://mirror.ctan.org/systems/texlive/tlnet/)}
+espelho=${espelho%/}
+echo "Espelho: $espelho"
+
+dir=$(caminho "$destino")
+cat >"$trabalho/perfil" <<EOF
+selected_scheme scheme-infraonly
+TEXDIR $dir
+TEXMFLOCAL $dir/texmf-local
+TEXMFSYSVAR $dir/texmf-var
+TEXMFSYSCONFIG $dir/texmf-config
+TEXMFHOME \$TEXMFLOCAL
+TEXMFVAR \$TEXMFSYSVAR
+TEXMFCONFIG \$TEXMFSYSCONFIG
+instopt_portable 1
+instopt_adjustpath 0
+instopt_letter 0
+tlpdbopt_install_docfiles 0
+tlpdbopt_install_srcfiles 0
+tlpdbopt_autobackup 0
+tlpdbopt_desktop_integration 0
+tlpdbopt_file_assocs 0
+tlpdbopt_w32_multi_user 0
+EOF
+
+# Variáveis TEX* do ambiente da máquina de montagem não podem vazar para a instalação.
+export TEXLIVE_INSTALL_ENV_NOCHECK=1
+cd "$trabalho"
+if [ $windows = 1 ]; then
+  curl -fsSL -o install-tl.zip "$espelho/install-tl.zip"
+  unzip -q install-tl.zip
+  cmd //c "$(cygpath -w install-tl-*/install-tl-windows.bat)" -no-gui -no-interaction \
+    -repository "$espelho" -profile "$(cygpath -w perfil)"
+  tlmgr() { cmd //c "$(cygpath -w "$destino/bin/windows/tlmgr.bat")" "$@"; }
+else
+  curl -fsSL "$espelho/install-tl-unx.tar.gz" | tar xz --strip-components=1
+  ./install-tl -no-interaction -repository "$espelho" -profile perfil
+  tlmgr() { "$destino"/bin/*/tlmgr "$@"; }
+fi
+
+# shellcheck disable=SC2046 # a lista é separada por espaços de propósito
+tlmgr install $(grep -v '^#' "$raiz/pacote/texlive-pacotes.txt")
+tlmgr info --list --only-installed --data name,localrev >"$destino/VERSAO.txt"
+rm -f "$destino/install-tl.log"
+echo "TeX Live portátil montado em $destino ($(du -sh "$destino" | cut -f1))"

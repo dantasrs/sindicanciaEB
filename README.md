@@ -58,7 +58,7 @@ A classe usa `fontspec` e, por isso, **não funciona com pdfLaTeX**. Times New R
 
 ### 2. Baixe o projeto
 
-**Só quer usar os modelos?** Baixe o `sindicanciaEB.zip` da [versão mais recente](https://github.com/dantasrs/sindicanciaEB/releases/latest). Ele traz só o necessário para preencher e compilar: modelos, dados, assistente, manual em PDF e os atalhos `compilar.bat` (Windows) e `compilar.sh` (Linux). Siga o `LEIA-ME.txt` que vem dentro dele; o restante deste guia é para quem trabalha com o repositório completo.
+**Só quer usar os modelos?** Não precisa instalar o LaTeX: baixe o pacote do seu sistema (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` ou `sindicanciaEB-linux.zip`) da [versão mais recente](https://github.com/dantasrs/sindicanciaEB/releases/latest). Ele traz só o necessário para preencher e compilar: modelos, dados, assistente, manual em PDF, um TeX Live mínimo e portátil na pasta `texlive/` e os atalhos `compilar.bat` (Windows), `compilar.command` (macOS) e `compilar.sh` (Linux). Os atalhos usam sempre esse TeX, mesmo que o computador tenha outro instalado, porque é ele que o CI testa em cada sistema. Siga o `LEIA-ME.txt` que vem dentro dele; o restante deste guia é para quem trabalha com o repositório completo.
 
 Se você usa Git:
 

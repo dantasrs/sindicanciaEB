@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## Não lançado
+
+### Novidades
+
+- pacote do usuário com TeX portátil: o release passa a ter um zip por sistema (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`), cada um com um TeX Live mínimo na pasta `texlive/`; não é preciso instalar o LaTeX;
+- os atalhos de compilação usam sempre o TeX da pasta `texlive/`, mesmo que o computador tenha outro instalado, e ignoram as variáveis `TEX*` do ambiente; compilam sem `latexmk` e sem Perl, repetindo o LuaLaTeX até as referências se estabilizarem;
+- atalho `compilar.command` para o macOS, que tira a quarentena dos arquivos baixados;
+- CI monta o TeX portátil e testa o pacote como o usuário o usa no Linux, no Windows e no macOS; no Linux, a suíte LaTeX inteira roda também com o TeX portátil;
+- `ferramentas/montar-texlive.sh` e `pacote/texlive-pacotes.txt`.
+
+### Atenção ao atualizar
+
+- o `sindicanciaEB.zip` sem TeX deixa de existir;
+- o pacote do usuário não deve mais ser compilado pelo TeXstudio ou outro editor, que usariam outro TeX.
+
 ## 2.3.0 - 2026-12-03
 
 Versão do assistente passo a passo, do parcelamento da dívida em dano ao erário, da separação das peças em PDFs próprios e do pacote do usuário. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.2.0 compilam sem mudança, e o `main.pdf` continua saindo com os autos completos.

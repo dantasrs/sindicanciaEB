@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Monta em dist/sindicanciaEB/ o pacote do usuário: só o que é preciso para preencher e compilar.
-# O CI compacta essa pasta no release. Uso, na raiz: bash ferramentas/empacotar.sh
+# O CI compacta essa pasta no release. Uso, na raiz: bash ferramentas/empacotar.sh [pasta-do-texlive]
+# Com a pasta (montada por ferramentas/montar-texlive.sh), o TeX portátil entra em texlive/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 destino=dist/sindicanciaEB
@@ -11,7 +12,12 @@ cp -r main.tex .latexmkrc sindicancia.cls sindicancia-*.tex sindicancia-postos.l
 cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/formulario-dados.js \
   ferramentas/modelos-dados.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/separar-pecas.lua \
   "$destino/ferramentas/"
-cp pacote/compilar.sh pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
-chmod +x "$destino/compilar.sh"
+cp pacote/compilar.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
+chmod +x "$destino/compilar.sh" "$destino/compilar.command"
+if [ -n "${1:-}" ]; then
+  cp -R "$1" "$destino/texlive"
+  # Cache de fontes da máquina que montou: o compilar.sh do usuário refaz o dele na primeira compilação.
+  rm -rf "$destino/texlive/texmf-var/luatex-cache"
+fi
 if [ -f build/sindicanciaEB-manual.pdf ]; then cp build/sindicanciaEB-manual.pdf "$destino/"; fi
 echo "Pacote montado em $destino"

@@ -1,7 +1,9 @@
 sindicanciaEB: modelos de sindicância (EB10-IG-09.001 e EB10-IG-13.002)
 =========================================================================
 
-Requisito: TeX Live (ou MiKTeX) com LuaLaTeX e latexmk. O TeX Live completo já tem tudo.
+Não precisa instalar nada: o pacote traz, na pasta texlive/, o TeX que foi testado com esta versão.
+Os atalhos de compilação usam sempre esse TeX, mesmo que o computador tenha outro instalado.
+Baixe o pacote do seu sistema: sindicanciaEB-windows.zip, sindicanciaEB-macos.zip ou sindicanciaEB-linux.zip.
 
 COMO USAR
 
@@ -17,11 +19,13 @@ COMO USAR
 
 4. Compile:
    - Windows: dois cliques em compilar.bat
+   - macOS:   dois cliques em compilar.command. Na primeira vez o macOS bloqueia, porque o
+              arquivo não é assinado pela Apple: clique com o botão direito em compilar.command,
+              escolha Abrir e confirme (no macOS 15 ou mais novo: Ajustes do Sistema >
+              Privacidade e Segurança > Abrir Mesmo Assim). Depois disso, dois cliques bastam.
    - Linux:   bash compilar.sh
-   - TeXstudio: o main.tex precisa ser compilado pelo latexmk com LuaLaTeX. Configure uma vez:
-     em Opções > Configurar TeXstudio > Compilação, escolha Latexmk como compilador padrão
-     e, no comando do Latexmk, troque -pdf por -lualatex. Com o pdflatex não funciona,
-     e sem o latexmk a pasta pecas/ não é gerada.
+   A primeira compilação demora um ou dois minutos a mais: o TeX monta o catálogo de fontes.
+   Não compile pelo TeXstudio ou outro editor: eles usariam outro TeX, não o testado.
 
 5. Resultado: main.pdf com os autos completos e, na pasta pecas/, um PDF para cada peça
    (01-capa.pdf, 02-termo-abertura.pdf...).

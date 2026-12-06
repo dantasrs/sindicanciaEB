@@ -1,0 +1,11 @@
+# Pacotes do TeX Live portátil que vai no pacote do usuário (ferramentas/montar-texlive.sh).
+# Lista conferida pela suíte de testes: pacote novo na classe ou no manual entra aqui.
+amsmath atbegshi atveryend auxhook babel babel-portuges bigintcalc bitset bookmark booktabs cm
+dehyph enumitem epstopdf epstopdf-pkg eso-pic etex etexcmds etoolbox euenc filehook firstaid
+fontspec fp geometry gettitlestring graphics graphics-cfg graphics-def grfext grffile hycolor
+hypdoc hyperref hyphen-base hyphen-portuguese hyph-utf8 iftex infwarerr intcalc knuth-lib
+kvdefinekeys kvoptions kvsetkeys l3kernel l3packages latex latex-bin latexconfig latex-fonts
+latexmk letltxmacro listings lm ltxcmds lua-alt-getopt luahbtex lualatex-math lualibs luaotfload
+luatex lua-uni-algos microtype nameref oberdiek pdfescape pdflscape pdfpages pdftex pdftexcmds pgf
+plain ragged2e refcount rerunfilecheck setspace stringenc tex-gyre tex-ini-files tipa titlesec
+tools unicode-data uniquecounter url xcolor xkeyval xunicode zapfding
