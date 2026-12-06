@@ -1,10 +1,12 @@
 # Histórico de versões
 
-## Não lançado
+## 2.4.0 - 2026-12-06
+
+Versão do pacote do usuário com TeX portátil: um zip por sistema, que compila sem instalar nada e sempre com o TeX testado, e fonte fixa. Não há incompatibilidades: o `main.tex` e os arquivos de dados da 2.3.0 compilam sem mudança.
 
 ### Novidades
 
-- pacote do usuário com TeX portátil: o release passa a ter um zip por sistema (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`), cada um com um TeX Live mínimo na pasta `texlive/`; não é preciso instalar o LaTeX;
+- pacote do usuário com TeX portátil: o release passa a ter um zip por sistema (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`), cada um com um TeX Live mínimo na pasta `texlive/`; não é preciso instalar o LaTeX (#57);
 - os atalhos de compilação usam sempre o TeX da pasta `texlive/`, mesmo que o computador tenha outro instalado, e ignoram as variáveis `TEX*` do ambiente; compilam sem `latexmk` e sem Perl, repetindo o LuaLaTeX até as referências se estabilizarem;
 - atalho `compilar.command` para o macOS, que tira a quarentena dos arquivos baixados;
 - CI monta o TeX portátil e testa o pacote como o usuário o usa no Linux, no Windows e no macOS; no Linux, a suíte LaTeX inteira roda também com o TeX portátil;
