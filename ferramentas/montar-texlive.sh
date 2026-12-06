@@ -17,7 +17,14 @@ caminho() { if [ $windows = 1 ]; then cygpath -m "$1"; else echo "$1"; fi; }
 # Fixa um espelho só: o redirecionador do CTAN pode mandar instalador e tlmgr para espelhos em estados diferentes.
 # shortcut: usa o TeX Live corrente do CTAN, sem fixar revisões; se precisar reproduzir um pacote antigo,
 # instale do arquivo histórico (ftp.math.utah.edu/pub/tex/historic) com o VERSAO.txt dele.
-espelho=${CTAN_ESPELHO:-$(curl -fsSIL -o /dev/null -w '%{url_effective}' https://mirror.ctan.org/systems/texlive/tlnet/)}
+# Sorteia de novo se o espelho sorteado não responder (já houve espelho fora do ar no CI).
+espelho=${CTAN_ESPELHO:-}
+for tentativa in 1 2 3 4 5; do
+  [ -n "$espelho" ] && break
+  candidato=$(curl -fsSIL --max-time 20 -o /dev/null -w '%{url_effective}' https://mirror.ctan.org/systems/texlive/tlnet/) || continue
+  curl -fsS --max-time 20 -o /dev/null "${candidato%/}/tlpkg/texlive.tlpdb.sha512" && espelho=$candidato
+done
+[ -n "$espelho" ] || { echo "Nenhum espelho do CTAN respondeu." >&2; exit 1; }
 espelho=${espelho%/}
 echo "Espelho: $espelho"
 

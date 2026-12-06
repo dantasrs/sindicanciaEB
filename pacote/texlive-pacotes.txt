@@ -1,6 +1,6 @@
 # Pacotes do TeX Live portátil que vai no pacote do usuário (ferramentas/montar-texlive.sh).
 # Lista conferida pela suíte de testes: pacote novo na classe ou no manual entra aqui.
-amsmath atbegshi atveryend auxhook babel babel-portuges bigintcalc bitset bookmark booktabs cm
+amsfonts amsmath atbegshi atveryend auxhook babel babel-portuges bigintcalc bitset bookmark booktabs cm
 dehyph enumitem epstopdf epstopdf-pkg eso-pic etex etexcmds etoolbox euenc filehook firstaid
 fontspec fp geometry gettitlestring graphics graphics-cfg graphics-def grfext grffile hycolor
 hypdoc hyperref hyphen-base hyphen-portuguese hyph-utf8 iftex infwarerr intcalc knuth-lib
