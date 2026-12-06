@@ -95,9 +95,11 @@ As normas estão em \arquivo{bases/}. As interpretações de trechos ambíguos e
 
 \subsection{Requisitos}
 
-Você precisa de uma distribuição \TeX\ recente (\TeX\,Live ou MiK\TeX) com Lua\LaTeX. A classe usa
-\textsf{fontspec} e uma tabela em Lua, por isso \emph{não} funciona com pdf\LaTeX. A fonte é Times New
-Roman, se instalada; na falta dela, Liberation Serif ou \TeX\ Gyre Termes.
+Quem usa o pacote do usuário não precisa instalar nada: ele traz o \TeX\ que foi testado com a versão
+(seção~\ref{sec:compilar}). Quem trabalha com o repositório completo precisa de uma distribuição \TeX\
+recente (\TeX\,Live ou MiK\TeX) com Lua\LaTeX. A classe usa \textsf{fontspec} e uma tabela em Lua, por
+isso \emph{não} funciona com pdf\LaTeX. A fonte é sempre a \TeX\ Gyre Termes, equivalente à Times, que vem
+no \TeX\,Live: o PDF sai igual em qualquer computador, sem depender das fontes instaladas nele.
 
 \subsection{Obter o projeto}
 
@@ -107,9 +109,8 @@ Para só usar os modelos, baixe o pacote do seu sistema na página de releases d
 em PDF, o \arquivo{LEIA-ME.txt}, um \TeX\,Live mínimo e portátil na pasta \arquivo{texlive/} e os
 atalhos que compilam o \arquivo{main.tex} e abrem a pasta \arquivo{pecas/}: \arquivo{compilar.bat}
 (Windows), \arquivo{compilar.command} (macOS), ambos com dois cliques, e \arquivo{compilar.sh} (Linux).
-Não é preciso instalar o \TeX: os atalhos usam sempre o da pasta \arquivo{texlive/}, mesmo que o
-computador tenha outro, porque é esse que os testes conferem em cada sistema. Por isso, não compile o
-pacote pelo TeXstudio ou outro editor. Ele não traz testes nem documentos de desenvolvimento.
+Ele não traz testes nem documentos de desenvolvimento. Como usá-lo em cada sistema está na
+seção~\ref{sec:compilar}.
 
 Para trabalhar com o repositório completo:
 
@@ -130,7 +131,8 @@ Para um caso real, faça antes uma cópia \emph{privada} do repositório.
 \input{dados/dados-anexo-c-capa.tex}
 \GerarDocumento{capa}
 \end{lstlisting}
-\item Compile a partir da raiz do projeto:
+\item Compile. No pacote do usuário, pelo atalho do seu sistema (seção~\ref{sec:compilar}); no
+repositório completo, a partir da raiz do projeto:
 \begin{lstlisting}[language=bash]
 latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 \end{lstlisting}
@@ -138,6 +140,92 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode main.tex
 
 Todas as peças ativadas são reunidas em \arquivo{main.pdf}, na ordem do \arquivo{main.tex}, e cada uma
 sai também num PDF próprio na pasta \arquivo{pecas/} (seção~\ref{sec:pecas}).
+
+\subsection{Compilar pelo pacote do usuário}\label{sec:compilar}
+
+Cada pacote traz, na pasta \arquivo{texlive/}, um \TeX\,Live mínimo e portátil. Os atalhos de compilação
+usam sempre esse \TeX, mesmo que o computador tenha outro instalado, e ignoram as configurações de
+outros \TeX\ da máquina: é ele que os testes conferem em cada sistema a cada versão. Por isso, não
+compile o pacote pelo TeXstudio ou por outro editor, que usariam outro \TeX. Os atalhos repetem a
+compilação até as referências se estabilizarem e, no fim, separam as peças na pasta \arquivo{pecas/}
+(seção~\ref{sec:pecas}).
+
+Em todos os sistemas:
+\begin{itemize}
+\item extraia o pacote numa pasta sua, de caminho curto, fora de pastas compartilhadas ou sincronizadas
+  com a nuvem: ela vai guardar dados reais;
+\item use uma pasta por sindicância: extraia o pacote de novo para cada caso;
+\item a primeira compilação demora um ou dois minutos a mais, porque o \TeX\ monta o catálogo de fontes;
+  as seguintes levam segundos;
+\item se a compilação falhar, o atalho mostra as últimas linhas da mensagem; os detalhes ficam em
+  \arquivo{main.log} e \arquivo{compilacao.log}.
+\end{itemize}
+
+\subsubsection{Windows}
+
+Para Windows~10 ou 11, de 64 bits.
+\begin{enumerate}
+\item Baixe o \arquivo{sindicanciaEB-windows.zip}.
+\item Clique com o botão direito no arquivo baixado e escolha \emph{Extrair tudo}. Escolha uma pasta de
+  caminho curto, como \arquivo{C:\textbackslash Sindicancias\textbackslash caso-01}: o \TeX\ tem
+  arquivos em pastas profundas, e caminhos longos podem passar do limite do Windows. Não abra os
+  arquivos de dentro do \arquivo{.zip} sem extrair.
+\item Preencha os dados pelo assistente (seção~\ref{sec:assistente}) ou à mão
+  (seção~\ref{sec:estado}).
+\item Dê dois cliques em \arquivo{compilar.bat}. Se o Windows mostrar \emph{O Windows protegeu o
+  computador}, clique em \emph{Mais informações} e depois em \emph{Executar assim mesmo}.
+\item Uma janela preta mostra o andamento. No fim, a pasta \arquivo{pecas} se abre sozinha; tecle
+  qualquer tecla para fechar a janela se ela pedir.
+\end{enumerate}
+Se o antivírus ou a política de TI da organização bloquear os programas da pasta \arquivo{texlive},
+peça ao suporte de TI a liberação da pasta.
+
+\subsubsection{macOS}
+
+Para Macs com processador Apple ou Intel.
+\begin{enumerate}
+\item Baixe o \arquivo{sindicanciaEB-macos.zip} e dê dois cliques nele: o Finder extrai a pasta
+  \arquivo{sindicanciaEB}. Mova-a para uma pasta sua, como \arquivo{Documentos}.
+\item Preencha os dados pelo assistente (seção~\ref{sec:assistente}) ou à mão
+  (seção~\ref{sec:estado}).
+\item Dê dois cliques em \arquivo{compilar.command}. Na primeira vez, o macOS bloqueia, porque o arquivo
+  não é assinado pela Apple:
+  \begin{itemize}
+  \item até o macOS~14: clique com o botão direito em \arquivo{compilar.command}, escolha \emph{Abrir}
+    e confirme em \emph{Abrir};
+  \item no macOS~15 ou mais novo: feche o aviso, abra \emph{Ajustes do Sistema} $>$
+    \emph{Privacidade e Segurança}, desça até a mensagem sobre o \arquivo{compilar.command}, clique em
+    \emph{Abrir Mesmo Assim} e confirme com a sua senha.
+  \end{itemize}
+  Depois da primeira vez, dois cliques bastam. O atalho tira a marca de quarentena que o macOS põe nos
+  arquivos baixados, para que os programas do \TeX\ da pasta \arquivo{texlive} não sejam bloqueados um
+  a um.
+\item O Terminal mostra o andamento e, no fim, abre a pasta \arquivo{pecas} no Finder. Tecle
+  \emph{Enter} para encerrar e feche a janela do Terminal.
+\end{enumerate}
+
+\subsubsection{Linux}
+
+Para distribuições de 64 bits (x86\_64) com glibc~2.28 ou mais nova, ou seja, praticamente qualquer
+distribuição lançada a partir de 2018 (Ubuntu, Debian, Fedora, Mint, openSUSE e derivadas). O pacote
+não depende de nenhum programa do sistema além da biblioteca C.
+\begin{enumerate}
+\item Baixe o \arquivo{sindicanciaEB-linux.zip} e extraia-o numa pasta sua. Pelo terminal:
+\begin{lstlisting}[language=bash]
+unzip sindicanciaEB-linux.zip -d ~/Sindicancias/caso-01
+\end{lstlisting}
+  O extrator gráfico do ambiente também serve, desde que mantenha os atalhos (links simbólicos) e as
+  permissões de execução da pasta \arquivo{texlive/}; se a compilação reclamar de permissão, extraia
+  pelo \texttt{unzip}.
+\item Preencha os dados pelo assistente (seção~\ref{sec:assistente}) ou à mão
+  (seção~\ref{sec:estado}).
+\item No terminal, rode o atalho:
+\begin{lstlisting}[language=bash]
+bash ~/Sindicancias/caso-01/sindicanciaEB/compilar.sh
+\end{lstlisting}
+\item No fim, a pasta \arquivo{pecas} se abre no gerenciador de arquivos; tecle \emph{Enter} para
+  encerrar.
+\end{enumerate}
 
 \subsection{Assistente passo a passo}\label{sec:assistente}
 

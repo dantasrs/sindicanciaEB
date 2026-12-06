@@ -71,18 +71,9 @@
 % ============================================================
 % 4. CONFIGURAÇÕES GLOBAIS DE FORMATAÇÃO
 % ============================================================
-% Compilar preferencialmente com LuaLaTeX ou XeLaTeX.
-% No Windows, Times New Roman deve ser encontrada. Se não for,
-% usa TeX Gyre Termes como substituta métrica aproximada.
-\IfFontExistsTF{Times New Roman}{%
-  \setmainfont{Times New Roman}%
-}{%
-  \IfFontExistsTF{Liberation Serif}{%
-    \setmainfont{Liberation Serif}%
-  }{%
-    \setmainfont{TeX Gyre Termes}%
-  }%
-}
+% Sempre TeX Gyre Termes (equivalente à Times), que vem no TeX Live: o PDF sai igual em
+% qualquer computador, sem depender das fontes instaladas nele.
+\setmainfont{TeX Gyre Termes}
 
 
 \setstretch{1.15}

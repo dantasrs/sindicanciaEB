@@ -8,12 +8,15 @@
 - os atalhos de compilação usam sempre o TeX da pasta `texlive/`, mesmo que o computador tenha outro instalado, e ignoram as variáveis `TEX*` do ambiente; compilam sem `latexmk` e sem Perl, repetindo o LuaLaTeX até as referências se estabilizarem;
 - atalho `compilar.command` para o macOS, que tira a quarentena dos arquivos baixados;
 - CI monta o TeX portátil e testa o pacote como o usuário o usa no Linux, no Windows e no macOS; no Linux, a suíte LaTeX inteira roda também com o TeX portátil;
-- `ferramentas/montar-texlive.sh` e `pacote/texlive-pacotes.txt`.
+- `ferramentas/montar-texlive.sh` e `pacote/texlive-pacotes.txt`;
+- fonte fixa: a classe usa sempre a TeX Gyre Termes, equivalente à Times, e o PDF sai igual em qualquer computador;
+- manual: seção "Compilar pelo pacote do usuário", com o passo a passo no Windows, no macOS e no Linux.
 
 ### Atenção ao atualizar
 
 - o `sindicanciaEB.zip` sem TeX deixa de existir;
-- o pacote do usuário não deve mais ser compilado pelo TeXstudio ou outro editor, que usariam outro TeX.
+- o pacote do usuário não deve mais ser compilado pelo TeXstudio ou outro editor, que usariam outro TeX;
+- quem tinha Times New Roman ou Liberation Serif instalada passa a ver a TeX Gyre Termes: o desenho das letras é quase igual, mas a quebra de linhas e de páginas pode mudar um pouco.
 
 ## 2.3.0 - 2026-12-03
 

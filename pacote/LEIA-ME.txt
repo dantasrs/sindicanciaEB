@@ -30,4 +30,5 @@ COMO USAR
 5. Resultado: main.pdf com os autos completos e, na pasta pecas/, um PDF para cada peça
    (01-capa.pdf, 02-termo-abertura.pdf...).
 
-O manual completo está em sindicanciaEB-manual.pdf.
+O passo a passo de cada sistema está na seção "Compilar pelo pacote do usuário" do
+manual, sindicanciaEB-manual.pdf, que também explica todos os modelos e campos.

@@ -54,7 +54,7 @@ Depois da instalação, abra o PowerShell, Terminal ou Prompt de Comando e confi
 lualatex --version
 ```
 
-A classe usa `fontspec` e, por isso, **não funciona com pdfLaTeX**. Times New Roman é usada quando está instalada; na ausência dela, o projeto tenta Liberation Serif e depois TeX Gyre Termes.
+A classe usa `fontspec` e, por isso, **não funciona com pdfLaTeX**. A fonte é sempre a TeX Gyre Termes, equivalente à Times, que vem no TeX Live: o PDF sai igual em qualquer computador.
 
 ### 2. Baixe o projeto
 
