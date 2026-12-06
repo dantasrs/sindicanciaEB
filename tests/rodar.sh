@@ -74,17 +74,16 @@ testes_latex() {
   testar_pacote
 }
 
-# Pacote do usuário: montado como no release, com capa e termo de abertura ativados, compila pelo compilar.sh.
+# Pacote do usuário: montado como no release (sem o TeX portátil, que o CI testa em tests/pacote-portatil.sh),
+# com capa e termo de abertura ativados, compila pelo compilar.sh com o TeX do PATH.
 testar_pacote() {
   bash ferramentas/empacotar.sh >/dev/null
   local teste=build/pacote-teste
   rm -rf "$teste" && cp -r dist/sindicanciaEB "$teste"
-  sed -i -e 's/^\\documentclass{sindicancia}/\\documentclass[permitir-placeholders]{sindicancia}/' \
-    -e 's/^% \(\\input{dados\/dados-anexo-[cd]-\(capa\|termo-abertura\)\.tex}\)/\1/' \
-    -e 's/^% \(\\GerarDocumento{\(capa\|termo-abertura\)}\)/\1/' "$teste/main.tex"
-  SEM_ABRIR=1 bash "$teste/compilar.sh" >"build/pacote-teste-console.txt" 2>&1 \
+  bash tests/ativar-capa-termo.sh "$teste/main.tex"
+  SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash "$teste/compilar.sh" >"build/pacote-teste-console.txt" 2>&1 \
     || { cat build/pacote-teste-console.txt; echo "::error ::O pacote do usuário não compilou."; return 1; }
-  for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf sindicanciaEB-manual.pdf LEIA-ME.txt compilar.bat; do
+  for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf sindicanciaEB-manual.pdf LEIA-ME.txt compilar.bat compilar.command; do
     [ -f "$teste/$f" ] || { echo "::error ::Falta $f no pacote do usuário."; return 1; }
   done
   [ ! -e "$teste/tests" ] || { echo "::error ::O pacote do usuário não deve levar tests/."; return 1; }

@@ -33,17 +33,6 @@ jobs:
             cp build/demo.pdf build/sindicanciaEB-demo.pdf
           args: -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
 
-      - name: Compactar o pacote do usuário
-        run: cd dist && zip -qr ../sindicanciaEB.zip sindicanciaEB
-
-      - name: Publicar o pacote do usuário
-        uses: actions/upload-artifact@v7
-        with:
-          name: sindicanciaEB-pacote
-          path: sindicanciaEB.zip
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Publicar PDFs da compilação
         uses: actions/upload-artifact@v7
         with:
@@ -52,30 +41,85 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Posicionar tag da versão no commit validado
-        if: >-
-          github.ref == 'refs/heads/codex/conformidade-portaria-2024' &&
-          (github.event.head_commit.message == 'Publica release v2.0.0' ||
-           github.event.head_commit.message == 'Corrige alvo do release v2.0.0')
-        run: |
-          git tag -f v2.0.0 "${GITHUB_SHA}"
-          git push origin refs/tags/v2.0.0 --force
+  # Pacote do usuário com o TeX Live portátil, montado e testado no próprio sistema de destino.
+  pacote:
+    name: Pacote do usuário (${{ matrix.nome }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, nome: linux }
+          - { os: windows-latest, nome: windows }
+          - { os: macos-latest, nome: macos }
+    defaults:
+      run:
+        shell: bash
 
-      - name: Criar release da versão
-        if: >-
-          startsWith(github.ref, 'refs/tags/v') ||
-          (github.ref == 'refs/heads/codex/conformidade-portaria-2024' &&
-           (github.event.head_commit.message == 'Publica release v2.0.0' ||
-            github.event.head_commit.message == 'Corrige alvo do release v2.0.0'))
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v6
+
+      - name: Baixar o manual compilado
+        uses: actions/download-artifact@v8
+        with:
+          name: PDFs-sindicanciaEB
+          path: build
+
+      - name: Montar o TeX Live portátil
+        run: bash ferramentas/montar-texlive.sh "$RUNNER_TEMP/texlive"
+
+      - name: Rodar a suíte LaTeX com o TeX portátil
+        if: matrix.nome == 'linux'
+        run: PATH="$RUNNER_TEMP/texlive/bin/x86_64-linux:$PATH" bash tests/rodar.sh latex
+
+      - name: Montar e compactar o pacote
+        run: |
+          bash ferramentas/empacotar.sh "$RUNNER_TEMP/texlive"
+          cd dist
+          if [ "${{ matrix.nome }}" = windows ]; then 7z a -bd ../sindicanciaEB-windows.zip sindicanciaEB >/dev/null
+          else zip -qry "../sindicanciaEB-${{ matrix.nome }}.zip" sindicanciaEB; fi
+
+      - name: Testar o pacote como o usuário
+        run: bash tests/pacote-portatil.sh "sindicanciaEB-${{ matrix.nome }}.zip"
+
+      - name: Publicar o pacote
+        uses: actions/upload-artifact@v7
+        with:
+          name: sindicanciaEB-${{ matrix.nome }}
+          path: sindicanciaEB-${{ matrix.nome }}.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Criar release da versão
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, pacote]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v6
+
+      - name: Baixar PDFs e pacotes
+        uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Publicar release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v2.0.0' }}
+          tag_name: ${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: Versão ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v2.0.0' }}
+          name: Versão ${{ github.ref_name }}
           body_path: CHANGELOG.md
           files: |
-            build/sindicanciaEB-demo.pdf
-            build/sindicanciaEB-manual.pdf
-            sindicanciaEB.zip
+            release/sindicanciaEB-demo.pdf
+            release/sindicanciaEB-manual.pdf
+            release/sindicanciaEB-linux.zip
+            release/sindicanciaEB-windows.zip
+            release/sindicanciaEB-macos.zip
           fail_on_unmatched_files: true
           make_latest: true
