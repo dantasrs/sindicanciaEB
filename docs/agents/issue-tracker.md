@@ -17,7 +17,7 @@ O `gh` descobre o repositório pelo `git remote -v` quando roda dentro do clone.
 ## Convenções do projeto
 
 - Uma issue por achado de conformidade, com rótulo de tema (`conformidade` ou `lgpd`) e de severidade (`crítico`, `médio` ou `menor`). O que fica para depois recebe `backlog`.
-- Os PRs citam a issue com `Closes #<n>`. O merge é sempre feito pelo mantenedor; a `main` é protegida e exige o CI verde.
+- Os PRs citam a issue com `Closes #<n>`. O agente pode mesclar, mas só com o CI verde e depois de perguntar ao mantenedor na conversa e ele aprovar aquele PR.
 - Nunca ponha dados reais (nomes, CPF, depoimentos) em issues: o repositório é público.
 
 ## PRs como fonte de pedidos
