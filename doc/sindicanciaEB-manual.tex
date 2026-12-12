@@ -7,6 +7,8 @@
 \shorthandoff{"}% o pacote doc usa " no índice
 \usepackage{fontspec}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{doc/}{./}}
 \usepackage{booktabs,longtable,array}
 \usepackage{listings}
 \usepackage[hyperindex=false,colorlinks,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
@@ -83,6 +85,200 @@ se der erro, além de uma explicação curta sobre os dados pessoais do caso.
 
 Quem precisa do detalhe técnico, ou quer entender o que o programa faz por baixo, encontra tudo
 na Parte~\ref{parte:tecnica}.
+
+% ====================================================================
+\section{Continuar amanhã}\label{sec:continuar}
+
+Você não precisa terminar tudo de uma vez. O assistente grava o que você responde, e a sindicância
+espera por você.
+
+\begin{enumerate}
+\item Abra de novo o assistente: dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, na pasta do
+  programa. Ele abre no seu navegador.
+\item Na primeira tela, clique em \emph{Continuar o último caso}. Você volta à pergunta em que parou.
+  No Chrome ou no Edge, também dá para clicar em \emph{Abrir pasta do caso} e escolher a pasta da
+  sindicância.
+\item Quer fazer outra peça? Na tela \emph{Qual peça você vai fazer agora?}, escolha a peça. Ao lado
+  de cada uma aparece \emph{Feita} ou \emph{Não feita}. Você não precisa ter feito as anteriores.
+\item Quer corrigir um dado geral (autoridade, sindicado, OM, portaria)? Nessa mesma tela, clique em
+  \emph{Dados do caso}. Você preenche esses dados uma só vez; as peças só perguntam o que ainda
+  estiver em branco.
+\end{enumerate}
+
+\begin{center}
+\includegraphics[width=\linewidth]{imagens/tela-pergunta-editor.png}\\[0.3em]
+{\small Uma pergunta com o editor de texto. A frase no alto da página diz que o caso é salvo sozinho,
+neste computador.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{imagens/tela-dados-do-caso.png}\\[0.3em]
+{\small A tela \emph{Dados do caso}: preencha uma vez e corrija quando quiser.}
+\end{center}
+
+\paragraph{Para guardar uma cópia ou mudar de computador.} Clique em \emph{Baixar arquivo do caso},
+no alto da página, e guarde o arquivo. No outro computador, abra o assistente e clique em
+\emph{Abrir caso}.
+
+\paragraph{Atenção com os PDFs das juntadas.} O assistente não guarda os PDFs que você anexa. Se
+fechar a página antes de gravar os arquivos, ou se abrir o caso em outro computador, anexe-os de novo,
+na etapa de cada juntada.
+
+\paragraph{Se a primeira tela não mostra o caso.} Você pode estar em outro navegador, em outro
+computador, ou ter clicado em \emph{Apagar dados salvos neste navegador}. Use \emph{Abrir pasta do
+caso} ou \emph{Abrir caso}.
+
+% ====================================================================
+\section{Imprimir e assinar}\label{sec:imprimir}
+
+Antes de gerar o PDF, o assistente confere o que falta. Depois, o programa monta os documentos
+numa pasta do seu computador.
+
+\begin{enumerate}
+\item No alto da página, clique em \emph{Conferir e gerar arquivos}. A lista mostra o que merece
+  atenção: campos sem resposta, datas fora da ordem, números repetidos e textos ainda por preencher.
+  Em cada item, \emph{Ir para este campo} leva você direto à pergunta. Você também pode seguir
+  mesmo assim.
+\item Clique em \emph{Criar a pasta do caso e gravar} (na próxima vez, \emph{Gravar na pasta do caso}).
+  Escolha a pasta onde está a pasta \arquivo{sindicanciaEB} (o programa) e dê um nome à pasta do
+  caso. O navegador pede permissão para gravar: permita.
+\item Se o seu navegador não grava direto na pasta, o botão é \emph{Gerar arquivos}. Ele baixa um
+  arquivo \arquivo{.zip}: extraia-o na mesma pasta onde está a \arquivo{sindicanciaEB}.
+\item Se houver juntadas sem o PDF anexado, ponha cada PDF na pasta \arquivo{documentos}, dentro da
+  pasta \arquivo{entrada} do caso, com os nomes \arquivo{docjuntada1.pdf}, \arquivo{docjuntada2.pdf} e
+  assim por diante.
+\item Abra a pasta do caso e dê \textbf{dois cliques no atalho que monta o PDF}:
+  \arquivo{compilar.bat} no Windows, \arquivo{compilar.command} no macOS e \arquivo{compilar.sh}
+  no Linux. Aparece uma janela com texto, só com o andamento; não digite nada nela. A primeira vez
+  demora um ou dois minutos a mais. Quando terminar, a pasta \arquivo{geradas} abre sozinha.
+\item Na pasta \arquivo{geradas} estão os autos completos (\arquivo{main.pdf}) e um PDF para cada
+  peça (\arquivo{01\_capa.pdf}, \arquivo{02\_termo\_abertura.pdf}\ldots). Abra o da peça, confira e
+  imprima.
+\item Assine no papel. Digitalize a peça assinada e guarde o PDF na pasta \arquivo{assinadas}, do
+  mesmo caso, com o mesmo nome do PDF da pasta \arquivo{geradas}. O programa nunca altera essa pasta.
+\end{enumerate}
+
+\begin{center}
+\includegraphics[width=\linewidth]{imagens/tela-conferencia.png}\\[0.3em]
+{\small A conferência antes de gerar os arquivos, com os pontos de atenção e o botão
+\emph{Ir para este campo}.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{imagens/tela-final.png}\\[0.3em]
+{\small Sem pendências: os passos da tela final são os mesmos descritos acima.}
+\end{center}
+
+\paragraph{Se você precisar refazer uma peça já assinada.} Ao reabri-la, o assistente avisa que ela
+já foi assinada e que a versão assinada continua intacta na pasta \arquivo{assinadas}. O que você
+fizer será outra versão: imprima e assine de novo.
+
+\begin{center}
+\includegraphics[width=\linewidth]{imagens/tela-peca-assinada.png}\\[0.3em]
+{\small O aviso de peça já assinada.}
+\end{center}
+
+\subsection*{Windows}
+
+Dê dois cliques em \arquivo{compilar.bat}. Se o Windows mostrar um aviso de proteção, leia o nome
+do arquivo e escolha continuar apenas se ele vier do pacote que você baixou do projeto.
+
+\subsection*{macOS}
+
+Na primeira vez, o macOS bloqueia o atalho, porque ele não é assinado pela Apple. Isso é esperado.
+\begin{enumerate}
+\item Em versões até o macOS~14: clique com o botão direito em \arquivo{compilar.command}, escolha
+  \emph{Abrir} e, no aviso, confirme em \emph{Abrir}.
+\item No macOS~15 ou mais novo: feche o aviso, abra \emph{Ajustes do Sistema}, depois
+  \emph{Privacidade e Segurança}, desça até a mensagem sobre o \arquivo{compilar.command}, clique em
+  \emph{Abrir Mesmo Assim} e confirme com a sua senha.
+\end{enumerate}
+Depois da primeira vez, dois cliques bastam. Ao terminar, tecle \emph{Enter} e feche a janela.
+
+\subsection*{Linux}
+
+Dê dois cliques em \arquivo{compilar.sh}. Se o gerenciador de arquivos perguntar o que fazer,
+escolha \emph{Executar} (em alguns, \emph{Executar no terminal}). Se o arquivo abrir como
+texto, feche-o, clique com o botão direito no arquivo e escolha \emph{Executar}, ou \emph{Abrir
+com} e o item que executa programas. Se nada disso funcionar, peça ajuda a quem mantém o programa.
+
+\subsection*{Dados pessoais e onde ficam os arquivos}
+
+\begin{itemize}
+\item O caso tem nomes, CPF e outros dados de pessoas. Guarde a pasta do caso só no seu computador,
+  fora de pastas compartilhadas ou sincronizadas com a nuvem.
+\item O assistente trabalha neste computador e não envia nada pela internet. O caso salvo fica no
+  navegador; \emph{Apagar dados salvos neste navegador} limpa essa cópia. Faça isso se o computador
+  for de uso comum.
+\item O arquivo baixado em \emph{Baixar arquivo do caso} também tem esses dados. Guarde-o como guarda
+  a pasta do caso e apague as cópias que não usar mais.
+\item Na pasta do caso: \arquivo{entrada} tem o que você preencheu e os PDFs das juntadas;
+  \arquivo{geradas} tem os PDFs que o programa monta (pode ser refeita quando quiser); \arquivo{assinadas}
+  tem só as peças assinadas, que você mesmo guarda ali.
+\end{itemize}
+
+As regras de proteção de dados estão na seção~\ref{sec:lgpd}, na Parte~II.
+
+% ====================================================================
+\section{Atualizar o programa}\label{sec:atualizar}
+
+O programa (o \emph{motor}) fica numa pasta chamada \arquivo{sindicanciaEB}. Cada sindicância fica
+numa pasta própria, \emph{ao lado} dela. Assim, trocar o programa por uma versão nova não mexe nos
+seus casos.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\arquivo{Sindicancias/} & \emph{(uma pasta sua, com o nome que quiser)}\\
+\quad\arquivo{sindicanciaEB/} & o programa: é a pasta que se troca\\
+\quad\arquivo{caso-01/} & uma sindicância\\
+\quad\arquivo{caso-02/} & outra sindicância\\
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item Feche o assistente e as janelas do programa.
+\item Baixe o pacote novo do seu sistema (\arquivo{sindicanciaEB-windows.zip},
+  \arquivo{sindicanciaEB-macos.zip} ou \arquivo{sindicanciaEB-linux.zip}) e extraia.
+\item Na pasta que guarda os seus casos, mude o nome da pasta \arquivo{sindicanciaEB} antiga para
+  \arquivo{sindicanciaEB-antiga}. Não apague ainda.
+\item Ponha a pasta \arquivo{sindicanciaEB} nova no mesmo lugar, ao lado das pastas dos casos.
+\item Abra o \arquivo{ABRIR-ASSISTENTE.html} da pasta nova e continue o caso (seção~\ref{sec:continuar}).
+  Ao gravar, o assistente confere se o programa está ao lado.
+\item Dê dois cliques no atalho que monta o PDF, na pasta do caso. Ele acha o programa sozinho. Se o
+  caso foi feito com outra versão, o atalho avisa e continua.
+\item Quando tudo estiver certo, apague a \arquivo{sindicanciaEB-antiga}.
+\end{enumerate}
+
+As pastas dos casos, inclusive a \arquivo{assinadas}, não são trocadas nem apagadas por esse
+processo. Mesmo assim, antes de atualizar, copie a pasta de cada caso para um lugar seguro.
+
+% ====================================================================
+\section{O que fazer se der erro}\label{sec:erro-usuario}
+
+\begin{enumerate}
+\item Leia a mensagem inteira: quase sempre diz o que falta e o que fazer.
+\item Procure-a na lista abaixo.
+\item Se não achar, não apague nada: tire uma foto da tela e peça ajuda a quem mantém o programa.
+\end{enumerate}
+
+\begin{description}
+\item[Não encontrei a pasta sindicanciaEB.] O assistente não achou o programa na pasta que você
+  escolheu. Extraia o pacote do programa nela, ou escolha a pasta onde ele já está. Nada foi gravado.
+\item[Já existe uma pasta com esse nome.] Escolha outro nome para o caso, ou use \emph{Abrir pasta do
+  caso}. Nada foi gravado.
+\item[O navegador não deu permissão para gravar.] Escolha a pasta de novo e, quando o navegador
+  perguntar, permita. Ou baixe o \arquivo{.zip}.
+\item[Não foi possível gravar os arquivos.] O disco pode estar cheio, ou um arquivo está aberto em
+  outro programa. Feche os outros programas e tente de novo.
+\item[Este navegador não permite salvar sozinho.] Baixe o arquivo do caso antes de fechar a página.
+\item[Este arquivo não é um caso do assistente.] Você escolheu o arquivo errado em \emph{Abrir caso}.
+  Nada foi alterado.
+\item[O atalho do macOS foi bloqueado.] Veja \emph{macOS}, na seção~\ref{sec:imprimir}.
+\item[O atalho do Linux abriu como texto.] Veja \emph{Linux}, na seção~\ref{sec:imprimir}.
+\item[O PDF final não foi montado.] Veja se todas as juntadas têm o PDF na pasta \arquivo{documentos}.
+  Se a janela do atalho mostrou uma regra do rito (prazo, ordem ou data), corrija o dado indicado no
+  assistente, grave de novo e dê dois cliques no atalho outra vez.
+\end{description}
 
 % ====================================================================
 \clearpage
