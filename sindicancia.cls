@@ -912,7 +912,8 @@
 
 \newcommand{\juntadaNumero}[1]{%
   \gdef\@juntadaNumero{#1}%
-  \gdef\@juntadaArquivo{documentos/docjuntada#1.pdf}%
+  % "./": o TeX não procura o PDF da juntada na pasta do motor (nunca usa o de demonstração no lugar do do caso).
+  \gdef\@juntadaArquivo{./documentos/docjuntada#1.pdf}%
 }
 
 \newcommand{\juntadaArquivo}[1]{%
