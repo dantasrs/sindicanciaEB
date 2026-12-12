@@ -14,7 +14,7 @@ function dirFalso(arvore = {}) {
     async getFileHandle(n, o = {}) {
       if (!(n in arvore)) { if (!o.create) throw erro("NotFoundError"); arvore[n] = new Uint8Array(); }
       if (!(arvore[n] instanceof Uint8Array)) throw erro("TypeMismatchError");
-      return { async createWritable() { return { async write(d) { arvore[n] = d; }, async close() {} }; } };
+      return { async getFile() { const v = arvore[n]; return { async arrayBuffer() { return v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength); } }; }, async createWritable() { return { async write(d) { arvore[n] = d; }, async close() {} }; } };
     },
   };
 }
@@ -52,6 +52,48 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
     assert.ok(G.mensagemErro(Object.assign(new Error("x"), { name: "AbortError" })).includes("Nada foi gravado"));
     const ok = dirFalso(); await G.gravar(ok, arqs);
     assert.deepStrictEqual(Object.keys(ok.arvore), ["dados", "main.tex"], "main.tex por último");
+  }
+  // ---- caso em pasta: pasta mãe com o motor ao lado ----
+  {
+    const enc = (t) => new TextEncoder().encode(t);
+    const motor = () => ({ "sindicancia.cls": enc("c"), "VERSAO.txt": enc("3.1.0\n"), caso: { "compilar.sh": enc("sh"), "compilar.command": enc("cmd"), "compilar.bat": enc("bat") } });
+    const entrada = [{ nome: "main.tex", texto: "m" }, { nome: "dados/a.tex", texto: "a" }, { nome: "documentos/docjuntada1.pdf", bytes: new Uint8Array([37, 80]) }];
+    const json = '{"versaoMotor":"3.1.0"}';
+
+    // motor ausente ou incompleto: avisa e não cria nada
+    for (const mae of [dirFalso(), dirFalso({ sindicanciaEB: { "sindicancia.cls": enc("c") } })]) {
+      await assert.rejects(G.criarCaso(mae, "sd-x", entrada, json), (e) => e.name === "MotorAusente" && /sindicanciaEB/.test(G.mensagemErro(e)));
+      assert.strictEqual(mae.arvore["sd-x"], undefined, "sem motor, nenhum caso é criado");
+    }
+    // nome inválido
+    for (const n of ["", "  ", "..", "a/b", "a\\b"]) await assert.rejects(G.criarCaso(dirFalso({ sindicanciaEB: motor() }), n, entrada, json), (e) => e.name === "NomeInvalido");
+
+    const mae = dirFalso({ sindicanciaEB: motor() });
+    const pasta = await G.criarCaso(mae, "sd-um", entrada, json);
+    const c = mae.arvore["sd-um"];
+    assert.deepStrictEqual(Object.keys(c).sort(), ["assinadas", "caso.json", "compilar.bat", "compilar.command", "compilar.sh", "entrada", "geradas"]);
+    assert.deepStrictEqual(c.assinadas, { antigos: {} }, "assinadas/ nasce vazia, com antigos/");
+    assert.deepStrictEqual(c.geradas, {});
+    assert.strictEqual(new TextDecoder().decode(c["compilar.sh"]), "sh");
+    assert.strictEqual(new TextDecoder().decode(c.entrada["main.tex"]), "m");
+    assert.deepStrictEqual([...c.entrada.documentos["docjuntada1.pdf"]], [37, 80]);
+    assert.strictEqual(await G.lerCaso(pasta), json, "abrir a pasta devolve o caso gravado");
+    assert.strictEqual(await G.lerCaso(dirFalso()), null, "pasta sem caso");
+
+    // dois casos não se misturam: nome já usado é recusado e o caso existente fica intacto
+    await assert.rejects(G.criarCaso(mae, "sd-um", entrada, '{"outro":1}'), (e) => e.name === "CasoExistente");
+    assert.strictEqual(await G.lerCaso(pasta), json);
+
+    // nada é gravado nem apagado em assinadas/
+    c.assinadas["01_peca.pdf"] = new Uint8Array([9]); c.assinadas.antigos["old.pdf"] = new Uint8Array([8]);
+    await G.gravarCaso(pasta, [{ nome: "main.tex", texto: "novo" }], '{"versaoMotor":"3.1.0","x":1}');
+    assert.strictEqual(new TextDecoder().decode(c.entrada["main.tex"]), "novo");
+    assert.deepStrictEqual([...c.assinadas["01_peca.pdf"]], [9]);
+    assert.deepStrictEqual(Object.keys(c.assinadas), ["antigos", "01_peca.pdf"]);
+    assert.ok(c.entrada.dados["a.tex"], "regravar não apaga o que já estava na entrada");
+    await assert.rejects(G.gravarCaso(pasta, [{ nome: "../assinadas/x.pdf", texto: "x" }], json));
+    await assert.rejects(G.gravarCaso(pasta, [{ nome: "x.tex", texto: "x" }], json, [{ nome: "assinadas/x.pdf", texto: "x" }]));
+    assert.deepStrictEqual(Object.keys(c.assinadas), ["antigos", "01_peca.pdf"], "recusou gravar em assinadas/");
   }
   console.log("gravacao: ok");
 })();

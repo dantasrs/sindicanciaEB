@@ -111,6 +111,7 @@ let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual =
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 // Há PDFs anexados que ainda não foram entregues (.zip gerado ou pasta gravada). O salvamento automático não mexe nisto.
 let pdfsPendentes = false;
+let pastaCaso = null, versaoMotor = null;   // pasta do caso gravada ou aberta (Chrome e Edge) e versão do motor que a gravou
 const limparAnexos = () => { for (const k of Object.keys(anexos)) delete anexos[k]; pdfsPendentes = false; };
 
 function reconstruir(idAtual) {
@@ -466,7 +467,7 @@ function telaFim() {
   const direto = !!window.showDirectoryPicker;   // Chrome e Edge
   const semPdf = Array.from({ length: Math.max(0, +caso.juntadas || 0) }, (_, i) => i + 1).filter((k) => !anexos[k]);
   const mesmoAssim = itens.length ? " mesmo assim" : "";
-  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
+  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? (pastaCaso ? "Gravar na pasta do caso" : "Criar a pasta do caso e gravar") + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
   gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
   const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
   if (zip) zip.addEventListener("click", baixarZip);
@@ -494,8 +495,8 @@ function telaFim() {
     ...(semPdf.length ? [el("p", { className: "aviso", textContent: "Juntada" + (semPdf.length > 1 ? "s" : "") + " sem PDF anexado: " + semPdf.join(", ") + ". Sem o PDF no lugar certo (pasta documentos/, com o nome docjuntada1.pdf, docjuntada2.pdf...), o PDF final não é montado. Anexe agora, na etapa de cada juntada, ou coloque o arquivo na pasta depois." })] : []),
     el("ol", { className: "passos" },
       ...(direto ? [
-        el("li", { textContent: "Clique em \"Gravar na pasta do pacote\" e escolha a pasta principal do pacote (a mesma onde está o atalho de montar o PDF). O navegador vai pedir permissão para gravar nela." }),
-        el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los." : "Os arquivos do seu caso são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
+        el("li", { textContent: pastaCaso ? "Clique em \"Gravar na pasta do caso\": tudo é gravado de novo na pasta deste caso, que você já escolheu." : "Clique em \"Criar a pasta do caso e gravar\" e escolha a pasta onde estão o programa (a pasta sindicanciaEB) e onde ficarão os seus casos. Você dá um nome à pasta do caso, e o navegador pede permissão para gravar." }),
+        el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas." : "Os arquivos do seu caso são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
       : [
       el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
       el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
@@ -535,7 +536,7 @@ function salvarAuto() {
 document.getElementById("apagar").addEventListener("click", () => {
   if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado o arquivo do caso, elas serão perdidas.")) return;
   Arm.apagar(armazem);
-  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos();
+  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos(); pastaCaso = null;
   reconstruir(null); inicio = true; desenhar();
   document.getElementById("situacao").textContent = "Dados apagados."; avisoCopia("");
 });
@@ -550,7 +551,7 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
   const r = Arm.restaurar(await f.text());
   if (r) {
     const tinha = Object.keys(anexos).length > 0;
-    caso = r.caso; respostas = r.respostas; limparAnexos(); inicio = false; reconstruir(r.tela); desenhar();
+    caso = r.caso; respostas = r.respostas; limparAnexos(); pastaCaso = null; inicio = false; reconstruir(r.tela); desenhar();
     avisoCopia("Caso aberto. O arquivo não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
   } else avisoCopia("Este arquivo não é um caso do assistente. Nada foi alterado.");
   e.target.value = "";
@@ -560,19 +561,37 @@ function resultado(texto) {
   const r = document.getElementById("resultado-gravacao");
   if (r) { r.textContent = texto; r.focus(); } else alert(texto);
 }
-// Chrome e Edge: grava direto na pasta do pacote, depois de avisar o que será substituído.
+// Chrome e Edge: grava o caso na pasta dele (criada na primeira vez; depois, sempre a mesma).
+const textoDoCaso = () => JSON.stringify({ ...JSON.parse(Arm.serializar(estado(), 1, M.VERSAO)), versaoMotor }, null, 1);
 async function gravarNaPasta() {
   lerAtual();
   try {
-    const raiz = await window.showDirectoryPicker({ mode: "readwrite" });
-    if (!(await Gravacao.pareceRaiz(raiz)) && !confirm("A pasta \"" + raiz.name + "\" não parece ser a pasta principal do pacote (não tem o arquivo sindicancia.cls). Gravar nela mesmo assim?")) return resultado("Nada foi gravado.");
-    const arquivos = arquivosGerados(), repetidos = await Gravacao.existentes(raiz, arquivos);
-    if (repetidos.length && !confirm("Estes arquivos já existem na pasta e serão substituídos:\n\n" + repetidos.join("\n") + "\n\nSubstituir?")) return resultado("Nada foi gravado. Os arquivos existentes continuam como estavam.");
-    await Gravacao.gravar(raiz, arquivos);
-    pdfsPendentes = false;
-    resultado(arquivos.length + " arquivo(s) gravado(s) na pasta \"" + raiz.name + "\". Agora siga o próximo passo: dois cliques no atalho que monta o PDF.");
+    let n;
+    if (pastaCaso) {
+      n = arquivosGerados(); versaoMotor = versaoMotor || M.VERSAO;
+      await Gravacao.gravarCaso(pastaCaso, n, textoDoCaso());
+    } else {
+      const mae = await window.showDirectoryPicker({ mode: "readwrite" });
+      versaoMotor = (await Gravacao.motorAoLado(mae)).versao;
+      const nome = prompt("Nome da pasta deste caso (você pode mudar):", "sd-caso-" + new Date().toISOString().slice(0, 10));
+      if (nome === null) return resultado("Nada foi gravado.");
+      n = arquivosGerados();
+      pastaCaso = await Gravacao.criarCaso(mae, nome, n, textoDoCaso());
+    }
+    pdfsPendentes = false; alterado = false;
+    resultado("Caso gravado na pasta \"" + pastaCaso.name + "\" (" + n.length + " arquivos). Agora dê dois cliques no atalho que monta o PDF, dentro dessa pasta.");
   } catch (e) { resultado(Gravacao.mensagemErro(e)); }
 }
+// Abre um caso escolhendo a pasta dele; continua de onde parou.
+async function abrirPasta() {
+  try {
+    const pasta = await window.showDirectoryPicker({ mode: "readwrite" }), texto = await Gravacao.lerCaso(pasta), r = texto && Arm.restaurar(texto);
+    if (!r) return avisoCasoPasta("Esta pasta não tem um caso do assistente. Escolha a pasta do caso (a que tem o arquivo caso.json). Nada foi alterado.");
+    caso = r.caso; respostas = r.respostas; limparAnexos(); pastaCaso = pasta; versaoMotor = JSON.parse(texto).versaoMotor || null; inicio = false; reconstruir(r.tela); desenhar();
+    avisoCopia("Caso aberto da pasta \"" + pasta.name + "\". Os PDFs das juntadas continuam na pasta do caso; anexe-os de novo só se for gravar outra vez.");
+  } catch (e) { if (e.name !== "AbortError") avisoCasoPasta(Gravacao.mensagemErro(e)); }
+}
+const avisoCasoPasta = (t) => { const r = document.getElementById("resultado-inicio"); if (r) { r.textContent = t; r.focus(); } };
 document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
 function baixarZip() {
   const arquivos = arquivosGerados();
@@ -591,15 +610,18 @@ function desenharInicio() {
   continuar.addEventListener("click", () => { caso = salvo.caso; respostas = salvo.respostas; inicio = false; reconstruir(salvo.tela); desenhar(); });
   const abrir = el("button", { type: "button", className: "botao secundario", textContent: "Abrir caso" });
   abrir.addEventListener("click", () => document.getElementById("abrir").click());
+  const pastaBtn = el("button", { type: "button", className: "botao secundario", textContent: "Abrir pasta do caso" });
+  pastaBtn.addEventListener("click", abrirPasta);
   const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova sindicância" });
   nova.addEventListener("click", () => {
     if (salvo && !confirm("Uma nova sindicância substitui o caso salvo neste navegador. Se ainda não baixou o arquivo do caso, as respostas serão perdidas. Continuar?")) return;
-    caso = {}; respostas = {}; pos = 0; limparAnexos(); inicio = false; reconstruir(null); desenhar();
+    caso = {}; respostas = {}; pos = 0; limparAnexos(); pastaCaso = null; inicio = false; reconstruir(null); desenhar();
   });
   main.onkeydown = main.oninput = main.onchange = null;
   main.replaceChildren(el("h2", { textContent: "Por onde quer começar?" }),
     el("p", { className: "ajuda", textContent: salvo ? "Há um caso salvo neste navegador. Você pode continuar de onde parou, abrir um arquivo do caso baixado antes ou começar outro." : "Não há caso salvo neste navegador. Abra um arquivo do caso baixado antes ou comece uma nova sindicância." }),
-    el("div", { className: "acoes" }, continuar, abrir, nova));
+    el("div", { className: "acoes" }, continuar, ...(window.showDirectoryPicker ? [pastaBtn] : []), abrir, nova),
+    el("p", { id: "resultado-inicio", role: "status", tabIndex: -1 }));
   (salvo ? continuar : nova).focus();
 }
 reconstruir(null);
