@@ -13,7 +13,7 @@ cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/formu
   ferramentas/modelos-dados.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/separar-pecas.lua \
   "$destino/ferramentas/"
 cp LICENSE THIRD_PARTY_NOTICES.md "$destino/"
-cp pacote/compilar.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
+cp pacote/ABRIR-ASSISTENTE.html pacote/compilar.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
 chmod +x "$destino/compilar.sh" "$destino/compilar.command"
 if [ -n "${1:-}" ]; then
   cp -R "$1" "$destino/texlive"

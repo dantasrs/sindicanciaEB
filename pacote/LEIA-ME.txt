@@ -10,7 +10,7 @@ COMO USAR
 1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela vai guardar dados reais.
 
 2. Preencha os dados de um destes jeitos:
-   a) Assistente: abra ferramentas/assistente.html no navegador e responda às perguntas.
+   a) Assistente: dê um clique em ABRIR-ASSISTENTE.html (nesta pasta) e responda às perguntas.
       No fim, ele baixa um .zip: extraia-o aqui, substituindo os arquivos.
    b) À mão: edite dados/dados-sindicancia.tex e o arquivo de dados de cada peça,
       e retire o % das duas linhas de cada peça desejada no main.tex.
