@@ -325,7 +325,8 @@ async function lerAssinadas() {
 }
 function telaSeletor() {
   const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
-    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }), ...avisoDesatualizadas()];
+    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }),
+    el("p", { className: "ajuda", textContent: "Juntada, despacho e testemunha podem se repetir. Quando já existir uma, o botão \"Adicionar outra\" ao lado cria a seguinte e abre o formulário dela, sem mexer nas anteriores." }), ...avisoDesatualizadas()];
   const ficha = el("button", { type: "button", className: "botao secundario", textContent: "Dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto)" });
   ficha.addEventListener("click", () => {
     M.escolher(caso, "gerais"); alterado = true; reconstruir(null);
@@ -341,7 +342,15 @@ function telaSeletor() {
         M.escolher(caso, p.id); alterado = true; reconstruir(null);
         pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
       });
-      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: p.feita ? "Feita" : "Não feita" })));
+      const outra = p.repete && p.quantas > 0 && el("button", { type: "button", className: "botao discreto", textContent: "Adicionar outra" });
+      if (outra) outra.setAttribute("aria-label", "Adicionar " + (p.id === "despacho" || p.id === "comparecimentoTestemunha" ? "outro " : "outra ") + p.titulo.toLowerCase());
+      if (outra) outra.addEventListener("click", async () => {
+        await lerAssinadas();
+        M.escolher(caso, p.id); M.novaPeca(caso); alterado = true; reconstruir(null);
+        pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+      });
+      const situacao = (p.feita ? "Feita" : "Não feita") + (p.repete ? " · " + p.quantas + " no caso" : "");
+      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: situacao }), ...(outra ? [outra] : [])));
     }
     saida.push(el("h3", { textContent: g.titulo }), lista);
   }
