@@ -60,6 +60,11 @@
   .salvamento span { margin-right: auto; }
   .aviso { font-size: .85rem; color: var(--suave); }
   ol.passos li { margin: .3rem 0; }
+  .conferencia h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+  .conferencia ul { list-style: none; padding: 0; margin: 0; }
+  .conferencia li { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; padding: .35rem 0; border-bottom: 1px solid var(--borda); }
+  .conferencia li span { flex: 1 1 18rem; }
+  .sem-pendencias { border-left: 3px solid var(--ok); padding: .5rem .9rem; }
   code { background: var(--fundo); padding: 0 .25rem; border-radius: 3px; }
   @media (max-width: 800px) { .corpo { grid-template-columns: 1fr; } nav { position: static; max-height: none; } }
 </style>
@@ -70,7 +75,7 @@
   <button class="botao secundario" type="button" id="salvar">Baixar cópia de segurança</button>
   <label class="botao secundario" for="abrir" tabindex="0">Abrir cópia de segurança</label>
   <input type="file" id="abrir" accept=".json,application/json" hidden>
-  <button class="botao" type="button" id="gerar">Gerar arquivos</button>
+  <button class="botao" type="button" id="gerar">Conferir e gerar arquivos</button>
 </header>
 <div class="salvamento" role="region" aria-label="Salvamento automático">
   <span>Seu caso é salvo sozinho, só neste navegador e neste computador. Nada é enviado pela internet. <strong id="situacao"></strong></span>
@@ -85,6 +90,7 @@
 <script src="roteiro.js"></script>
 <script src="modelos-dados.js"></script>
 <script src="assistente-motor.js"></script>
+<script src="conferencia.js"></script>
 <script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
 <script src="anexos.js"></script>
@@ -92,6 +98,7 @@
 <script>
 "use strict";
 const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
+let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 
@@ -119,7 +126,7 @@ function desenharRoteiro() {
     if (t.tipo === "etapa" && grupo === null) { grupo = 1; itens.push(el("h2", { textContent: "Peças, na ordem do rito" })); }
     const campos = telas.filter((x) => x.tipo === "campo" && x.inst === t.inst);
     const feito = t.tipo === "decisao" ? respondida(t) : t.tipo === "etapa" ? campos.length > 0 && campos.every(respondida) : false;
-    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Gerar os arquivos";
+    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Conferência e geração dos arquivos";
     const atual = telas[pos] && (telas[pos] === t || (telas[pos].inst && telas[pos].inst === t.inst && t.tipo === "etapa"));
     const b = el("button", { type: "button", className: feito ? "feito" : "pendente", textContent: texto });
     if (atual) b.setAttribute("aria-current", "step");
@@ -226,7 +233,7 @@ function desenhar() {
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
   const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
-  avancar.addEventListener("click", () => { ler(); pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
+  avancar.addEventListener("click", () => { confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
   if (t.tipo === "campo") {
     const pular = el("button", { type: "button", className: "botao discreto", textContent: "Pular esta peça" });
@@ -310,6 +317,7 @@ function blocoAnexo(k) {
 
 function telaCampo(c) {
   const cfg = c.cfg, tipo = cfg.tipo || "texto";
+  const sugNum = M.numeracao(caso, respostas, modelos).sugestao;   // próximo número da série, só como valor inicial
   const rotulo = cfg.rotulo || c.nome.replace(/([A-Z])/g, " $1").toLowerCase();
   const titulo = el("label", {}, el("h2", { textContent: rotulo, id: "rotulo-campo" }));
   const partes = [el("p", { className: "etapa", textContent: c.inst.titulo + (c.inst.etapa.anexo ? " · Anexo " + c.inst.etapa.anexo : "") }), titulo];
@@ -325,13 +333,17 @@ function telaCampo(c) {
     partes[1] = el("h2", { textContent: rotulo });
     ler = telaCabecalho(partes, c);
   } else if (tipo === "escolha") {
-    const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const sug = M.reaproveitar(c, respostas, caso);
+    const atual = (sug && sug.valor) || M.valorInicial(c, respostas, sugNum) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
     for (const [valor, texto] of cfg.opcoes) {
       grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
     }
     partes.push(grupo);
-    ler = () => guardar(c.id, (grupo.querySelector("input:checked") || {}).value);
+    let tocou = false;
+    grupo.addEventListener("change", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, (grupo.querySelector("input:checked") || {}).value); };
   } else {
     if (cfg.editor) {
       const ed = criarEditor(M.valorInicial(c, respostas), cfg.editor, "rotulo-campo", cfg.contexto);
@@ -343,16 +355,25 @@ function telaCampo(c) {
     }
     const longo = ["longo", "lista", "perguntas"].includes(tipo);
     const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
-    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas) });
+    const sug = longo ? null : M.reaproveitar(c, respostas, caso);
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas, sugNum) }) : el("input", { type: tipoInput, value: sug ? sug.valor : M.valorInicial(c, respostas, sugNum) });
     titulo.htmlFor = inp.id = "campo";
     partes.push(inp);
     const ex = M.exemplo(c);
     if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
     if (longo) partes.push(el("p", { className: "aviso", textContent: tipo === "lista" ? "Um item por linha." : tipo === "perguntas" ? "Uma pergunta por linha, no formato: pergunta => resposta." : "Linha em branco separa parágrafos. Ctrl+Enter avança." }));
     if (tipo === "data-documento") partes.push(el("p", { className: "aviso", textContent: "A cidade é a dos dados gerais. A ordem cronológica das peças é conferida na compilação." }));
-    ler = () => guardar(c.id, inp.value);
+    let tocou = false;
+    inp.addEventListener("input", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, inp.value); };
   }
   return [partes, ler];
+}
+
+// Valor trazido de outra peça: só vira resposta se o usuário avançar com ele (ou o editar).
+function avisoSugestao(sug) {
+  return el("p", { className: "aviso", role: "status", textContent: "Já preenchido com a resposta de \"" + sug.origem + "\". Confira: se estiver certo, é só avançar; se não, corrija." });
 }
 
 // Duas listas de linhas do cabeçalho (acima e abaixo do nome da OM) com prévia.
@@ -396,14 +417,34 @@ function guardar(id, valor) {
 }
 
 function telaFim() {
-  const pendentes = telas.filter((t) => t.tipo === "campo" && !respondida(t)).length;
+  const itens = Conferencia.conferir(caso, respostas, modelos, { serieDoCampo: (c) => M.SERIES[M.serieDoCampo(c.nome)] || null });
   const direto = !!window.showDirectoryPicker;   // Chrome e Edge
-  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" : "Gerar arquivos (.zip)" });
+  const mesmoAssim = itens.length ? " mesmo assim" : "";
+  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
   gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
   const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
   if (zip) zip.addEventListener("click", baixarZip);
-  return [el("h2", { textContent: "Pronto para gerar os arquivos" }),
-    el("p", { textContent: pendentes ? pendentes + " pergunta(s) ficaram sem resposta. Você pode gerar assim mesmo: a compilação aponta os campos obrigatórios que faltarem." : "Todas as perguntas foram respondidas." }),
+  const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos" };
+  const lista = [];
+  for (const [tipo, titulo] of Object.entries(tipos)) {
+    const doTipo = itens.filter((i) => i.tipo === tipo);
+    if (!doTipo.length) continue;
+    lista.push(el("h3", { textContent: titulo }));
+    const ul = el("ul");
+    let peca = null;
+    for (const i of doTipo) {
+      if (i.peca !== peca) { peca = i.peca; ul.append(el("li", {}, el("strong", { textContent: peca }))); }
+      const ir = el("button", { type: "button", className: "botao secundario", textContent: "Ir para este campo" });
+      ir.setAttribute("aria-label", "Ir para o campo " + i.rotulo + " em " + i.peca);
+      ir.addEventListener("click", () => { pos = telas.findIndex((x) => x.id === i.campoId); desenhar(); });
+      ul.append(el("li", {}, el("span", { textContent: i.rotulo + ": " + i.texto }), ir));
+    }
+    lista.push(ul);
+  }
+  return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
+    itens.length
+      ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
+      : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito e não há números repetidos. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
     el("ol", { className: "passos" },
       ...(direto ? [
         el("li", { textContent: "Clique em \"Gravar na pasta do pacote\" e escolha a pasta principal do pacote (a que tem o atalho compilar). O navegador vai pedir permissão para gravar nela." }),
@@ -484,7 +525,7 @@ function baixarZip() {
   arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
 }
-document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); if (!window.showDirectoryPicker) baixarZip(); });
+document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); });
 window.addEventListener("beforeunload", (e) => { lerAtual(); salvarAuto(); if (alterado) e.preventDefault(); });
 
 const salvo = Arm.carregar(armazem);

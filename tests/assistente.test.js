@@ -137,6 +137,29 @@ assert.ok(telaFim.includes("pecas/"), "a tela final do assistente não cita a pa
 assert.ok(!/latexmk/.test(telaFim) && ["compilar.bat", "compilar.command", "compilar.sh", "main.pdf"].every((t) => telaFim.includes(t)), "a tela final deve citar os atalhos por sistema e o main.pdf, sem latexmk");
 assert.ok(fs.readFileSync("pacote/ABRIR-ASSISTENTE.html", "utf8").includes("ferramentas/assistente.html"), "o atalho do pacote não aponta para o assistente");
 assert.ok(fs.readFileSync("ferramentas/empacotar.sh", "utf8").includes("ABRIR-ASSISTENTE.html"), "o empacotar.sh não leva o atalho");
+// Reaproveitamento entre peças (#74)
+{
+  const cs = {}; for (const t of M.telas(caso, modelos)) if (t.tipo === "campo") cs[t.campo.id] = t.campo;
+  const r = { "diex|expedienteFinalidade|0": "Apurar fato", "diex|expedientePrioridade|0": "urgente",
+    "testemunha1|horaInicioInquiricao|0": "08:00", "denunciante|horaInicioInquiricao|0": "09:00",
+    "notificacaoPrevia|localInquiricao|0": "Sala 1", "testemunha1|testemunhaNome|0": "Fulano",
+    "juntada1|juntadaForma|0": "termo", "diex|dataDocumento|0": "2026-05-02", "despacho1|despachoTexto|0": "texto longo" };
+  const antes = JSON.stringify(r);
+  const s = (id) => M.reaproveitar(cs[id], r, caso);
+  assert.deepStrictEqual(s("oficio|expedienteFinalidade|0"), { valor: "Apurar fato", origem: cs["diex|expedienteFinalidade|0"].inst.titulo });
+  assert.strictEqual(s("oficio|expedientePrioridade|0").valor, "urgente");
+  assert.strictEqual(s("testemunha2|localInquiricao|0").valor, "Sala 1", "peça repetida recebe de peça única");
+  assert.strictEqual(s("testemunha2|horaInicioInquiricao|0").valor, "09:00", "testemunha 2 não herda da 1");
+  assert.strictEqual(s("juntada2|juntadaForma|0"), null, "juntada 2 não herda da 1");
+  assert.strictEqual(s("testemunha2|testemunhaNome|0"), null);
+  assert.strictEqual(s("oficio|dataDocumento|0"), null, "data nunca");
+  assert.strictEqual(s("despacho2|despachoTexto|0"), null, "texto longo nunca");
+  assert.strictEqual(s("comparecimentoTestemunha1|comparecimentoTestemunhaNumero|0"), null, "número nunca");
+  r["oficio|expedienteFinalidade|0"] = "Outra";
+  assert.strictEqual(s("oficio|expedienteFinalidade|0"), null, "já respondido não é sugerido");
+  delete r["oficio|expedienteFinalidade|0"]; s("oficio|expedienteFinalidade|0");
+  assert.strictEqual(JSON.stringify(r), antes, "reaproveitar não grava nada");
+}
 console.log("assistente: ok (" + Object.keys(respostas).length + " respostas, " + arquivos.length + " arquivos)");
 
 if (process.argv.includes("--compilar")) {

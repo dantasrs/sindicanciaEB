@@ -10,7 +10,7 @@ mkdir -p "$destino/ferramentas"
 cp -r main.tex .latexmkrc sindicancia.cls sindicancia-*.tex sindicancia-postos.lua \
   dados modelos figs documentos "$destino/"
 cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/assistente-armazenamento.js ferramentas/formulario-dados.js \
-  ferramentas/modelos-dados.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/anexos.js ferramentas/gravacao.js ferramentas/separar-pecas.lua \
+  ferramentas/modelos-dados.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/anexos.js ferramentas/gravacao.js ferramentas/conferencia.js ferramentas/separar-pecas.lua \
   "$destino/ferramentas/"
 cp LICENSE THIRD_PARTY_NOTICES.md "$destino/"
 cp pacote/ABRIR-ASSISTENTE.html pacote/compilar.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"

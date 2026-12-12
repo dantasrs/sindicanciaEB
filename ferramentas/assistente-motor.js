@@ -110,15 +110,87 @@
     }).replace(/\\,|\\ /g, " ");
   }
 
-  // Valor inicial mostrado na tela.
-  function valorInicial(c, respostas) {
+  // Numeração por série. O registro é derivado das respostas (que já vão no rascunho, na cópia de segurança
+  // e no salvamento automático): o último número respondido de cada série, na ordem das telas. A sugestão é
+  // só valor inicial; o campo continua texto livre. Na classe, número em branco usa \proximoDiex/\proximoOficio.
+  const SERIES = { diex: "DIEx", oficio: "Ofício", precatoria: "Carta precatória", portaria: "Portaria", documento: "Documento" };
+  // Campo do roteiro -> série. Substituição, comparecimento, remessa e prorrogação já saem como DIEx; a carta
+  // precatória e a portaria têm série própria. As notificações entram em DIEx por ora: o ticket #79 troca a
+  // série (DIEx ou Ofício) conforme a escolha do usuário, mudando só serieDoCampo. A certidão não tem número
+  // próprio (cita o do DIEx/ofício que abriu o prazo) e fica fora.
+  const SERIE_DO_CAMPO = {
+    diexNumero: "diex", comparecimentoSindicadoNumero: "diex", comparecimentoTestemunhaNumero: "diex", diexRemessaNumero: "diex",
+    substituicaoSindicanteNumero: "diex", prorrogacaoNumero: "diex",
+    notificacaoNumero: "diex", notificacaoNovoSindicadoNumero: "diex", notificacaoDiligenciasNumero: "diex",
+    vistaAlegacoesNumero: "diex", notificacaoSolucaoNumero: "diex",
+    oficioNumero: "oficio", cartaPrecatoriaNumero: "precatoria", portariaNumero: "portaria",
+    notificacaoDebitoNumero: "documento", parcelamentoInfoNumero: "documento" };
+  const serieDoCampo = (nome) => SERIE_DO_CAMPO[nome] || null;
+
+  // Soma 1 ao primeiro grupo de dígitos, mantendo zeros à esquerda, prefixo e sufixo: 001 -> 002; 012/2026 -> 013/2026.
+  // Sem dígitos, não há sugestão (""). Sem reinício na virada do ano.
+  function proximoNumero(n) {
+    const m = /^([^0-9]*)(\d+)([\s\S]*)$/.exec(String(n || ""));
+    if (!m) return "";
+    return m[1] + String(BigInt(m[2]) + 1n).padStart(m[2].length, "0") + m[3];
+  }
+
+  // { registro: { serie: último número }, sugestao: { idDoCampo: próximo } } para o caso.
+  function numeracao(caso, respostas, modelos) {
+    const registro = {}, sugestao = {};
+    for (const t of telas(caso, modelos)) {
+      if (t.tipo !== "campo") continue;
+      const serie = serieDoCampo(t.campo.nome);
+      if (!serie) continue;
+      const dado = respostas[t.id];
+      let v = dado;
+      if (dado === undefined) {
+        const prox = proximoNumero(registro[serie]);
+        if (prox) sugestao[t.id] = prox;
+        v = prox || valorInicial(t.campo, respostas);
+      }
+      if (typeof v === "string" && v.trim()) registro[serie] = v.trim();
+    }
+    return { registro, sugestao };
+  }
+
+  // Valor inicial mostrado na tela. sug: numeracao(...).sugestao, para os campos de número.
+  function valorInicial(c, respostas, sug) {
     if (respostas[c.id] !== undefined) return respostas[c.id];
+    if (sug && sug[c.id]) return sug[c.id];
     if (c.nome === "dataDocumento" || c.args.length > 1) return "";
     const v = c.args[0];
     if (temAutomatico(v)) return humanizar(v, respostas);
     if (ehMarcador(v) || /^%/.test(v.trim())) return "";
     if (c.cfg.tipo === "escolha" || c.cfg.tipo === "numero" || !c.cfg.tipo || c.cfg.tipo === "texto") return v;
     return "";
+  }
+  // Reaproveitamento (#74): sugere, para um campo curto ainda não respondido, a resposta mais recente do
+  // mesmo comando em outra peça. Devolve { valor, origem } (origem = título da peça) ou null.
+  // "Sugerido" não é "respondido": o motor nunca grava a sugestão em `respostas`; quem chama só a
+  // grava se o usuário avançar com ela. Assim gerar() e o rascunho (versão 1) não mudam.
+  // Fica de fora: datas, *Numero, textos longos/listas/perguntas, campos
+  // de vários argumentos, dados da pessoa ouvida (testemunha) e qualquer peça repetida como origem
+  // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a última respondida
+  // (ordem de gravação em `respostas`).
+  const PESSOAL = /^(testemunha|inquiricaoTestemunha|comparecimentoTestemunha|manifestacaoDefesaInquiricao)/;
+  function reaproveitar(c, respostas, caso) {
+    const tipo = c.cfg.tipo || "texto";
+    if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
+    if (c.args.length > 1 || /Numero$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
+    const porChave = {};
+    for (const i of instancias(caso)) porChave[i.chave] = i;
+    const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);
+    let achado = null;
+    for (const id of Object.keys(respostas)) {
+      const [chave, nome] = id.split("|");
+      const v = respostas[id];
+      if (nome !== c.nome || chave === c.inst.chave || typeof v !== "string" || !v.trim() || !ehEscolhaValida(v)) continue;
+      const origem = porChave[chave];
+      if (!origem || origem.etapa.repetir) continue;
+      achado = { valor: v, origem: origem.titulo };
+    }
+    return achado;
   }
   function exemplo(c) {
     if (c.cfg.exemplo) return c.cfg.exemplo;
@@ -332,7 +404,7 @@
     return saida;
   }
 
-  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
