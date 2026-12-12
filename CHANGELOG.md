@@ -2,6 +2,20 @@
 
 ## 3.1.0 - 2026-12-12
 
+### O que mudou para você
+
+- O assistente agora trabalha peça por peça: você escolhe a peça que quer fazer, ele pergunta só o que ela precisa e marca como feita.
+- Os dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto) são preenchidos uma vez e reaproveitados nas outras peças.
+- Datas importantes, como a da portaria e a do comparecimento, ficam guardadas e já aparecem nas peças seguintes.
+- A sindicância fica numa pasta própria, ao lado do programa, com três subpastas: entrada, geradas e assinadas. Os PDFs prontos saem em geradas, e a pasta assinadas nunca é alterada.
+- Quem usava a versão 3.0.0 não perde o trabalho: o assistente reconhece o caso que ficou só no navegador e oferece gravá-lo na pasta, sem digitar nada de novo.
+- Ao reabrir uma peça já assinada, o assistente avisa que a versão assinada continua intacta.
+- Cada peça pode ser refeita ou repetida (por exemplo, mais de uma inquirição), e o arquivo do caso guarda tudo o que você fez.
+- O cabeçalho do documento sai sempre em letras maiúsculas, e o pacote do Windows voltou a ser montado.
+- Atenção: o caso agora vive numa pasta própria. Quem preferir o jeito antigo (tudo na pasta do programa) pode continuar assim.
+
+### Detalhe técnico
+
 Versão do assistente por peça e do caso em pasta. **Incompatibilidade de pastas:** o caso agora vive numa pasta própria, ao lado do motor, com `entrada/`, `geradas/` e `assinadas/`; o `main.tex`, o `dados/` e o `documentos/` passam a ficar em `entrada/`, e os PDFs saem em `geradas/` (no fluxo novo, não mais em `pecas/` nem na raiz). O fluxo antigo (tudo na pasta do pacote, saída em `pecas/`) continua valendo sem mudança, e os arquivos de dados da 3.0.0 compilam sem alteração. Um caso salvo só no navegador pela 3.0.0 é detectado e oferecido para ser gravado numa pasta.
 
 ### Assistente: peça por peça
@@ -39,6 +53,20 @@ Versão do assistente por peça e do caso em pasta. **Incompatibilidade de pasta
 - o pacote do Windows voltou a montar: a extração do instalador do TeX Live usa o PowerShell, porque o `unzip` deixou de existir no runner.
 
 ## 3.0.0 - 2026-12-11
+
+### O que mudou para você
+
+- A licença mudou: o programa agora é software livre (AGPL), e os documentos que você produz com ele continuam livres de qualquer condição.
+- Todos os campos de texto longo do assistente ganharam um editor com negrito, itálico, sublinhado e listas, além de desfazer e refazer.
+- O assistente sugere o número do próximo documento (DIEx, ofício, carta precatória, portaria) a partir do anterior; o campo continua livre.
+- Cada notificação pergunta se vai para um militar (DIEx) ou para uma pessoa ou órgão de fora (ofício), e o documento já sai com o cabeçalho certo.
+- O cabeçalho da OM aceita quantas linhas forem necessárias.
+- A Conferência aponta os textos que ainda têm partes por preencher e as juntadas sem PDF anexado.
+- Foi feita uma revisão completa do assistente: telas sem termos técnicos, modo escuro legível, textos sem pontuação duplicada e vários pequenos erros corrigidos.
+- Atenção: nos campos com editor, o que for digitado aparece como texto comum.
+- No Chrome e no Edge, o assistente grava os arquivos direto na pasta do programa; nos outros navegadores, baixa um arquivo compactado.
+
+### Detalhe técnico
 
 ### Licença
 
