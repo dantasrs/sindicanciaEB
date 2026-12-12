@@ -9,7 +9,7 @@ rm -rf "$destino"
 mkdir -p "$destino/ferramentas"
 cp -r main.tex .latexmkrc sindicancia.cls sindicancia-*.tex sindicancia-postos.lua \
   dados modelos figs documentos "$destino/"
-cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/formulario-dados.js \
+cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/assistente-armazenamento.js ferramentas/formulario-dados.js \
   ferramentas/modelos-dados.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/anexos.js ferramentas/separar-pecas.lua \
   "$destino/ferramentas/"
 cp LICENSE THIRD_PARTY_NOTICES.md "$destino/"

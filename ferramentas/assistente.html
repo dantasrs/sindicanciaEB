@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Nada sai do computador: a página não acessa a rede nem guarda dados no navegador. -->
+<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; a cópia de segurança (.json) é baixada pelo próprio usuário. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:">
 <title>sindicanciaEB · assistente da sindicância</title>
 <style>
@@ -42,6 +42,8 @@
   .botao.secundario { background: none; color: var(--destaque); }
   .botao.discreto { border-color: transparent; background: none; color: var(--suave); }
   :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .salvamento { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .4rem 1.2rem; font-size: .85rem; color: var(--suave); background: var(--cartao); border-bottom: 1px solid var(--borda); }
+  .salvamento span { margin-right: auto; }
   .aviso { font-size: .85rem; color: var(--suave); }
   ol.passos li { margin: .3rem 0; }
   code { background: var(--fundo); padding: 0 .25rem; border-radius: 3px; }
@@ -51,11 +53,15 @@
 <body>
 <header>
   <h1>Assistente da sindicância</h1>
-  <button class="botao secundario" type="button" id="salvar">Salvar rascunho</button>
-  <label class="botao secundario" for="abrir">Abrir rascunho</label>
+  <button class="botao secundario" type="button" id="salvar">Baixar cópia de segurança</button>
+  <label class="botao secundario" for="abrir" tabindex="0">Abrir cópia de segurança</label>
   <input type="file" id="abrir" accept=".json,application/json" hidden>
   <button class="botao" type="button" id="gerar">Gerar arquivos (.zip)</button>
 </header>
+<div class="salvamento" role="region" aria-label="Salvamento automático">
+  <span>Seu caso é salvo sozinho, só neste navegador e neste computador. Nada é enviado pela internet. <strong id="situacao"></strong></span>
+  <button class="botao discreto" type="button" id="apagar">Apagar dados salvos neste navegador</button>
+</div>
 <div class="progresso" aria-hidden="true"><div id="barra" style="width:0"></div></div>
 <div class="corpo">
   <nav id="roteiro" aria-label="Roteiro da sindicância"></nav>
@@ -65,11 +71,12 @@
 <script src="roteiro.js"></script>
 <script src="modelos-dados.js"></script>
 <script src="assistente-motor.js"></script>
+<script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
 <script src="anexos.js"></script>
 <script>
 "use strict";
-const M = AssistenteMotor, modelos = window.MODELOS_DADOS;
+const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 
@@ -110,6 +117,7 @@ function desenharRoteiro() {
 
 // ---------------- Telas ----------------
 function desenhar() {
+  salvarAuto();
   desenharRoteiro();
   const t = telas[pos], main = document.getElementById("tela");
   let conteudo, ler = () => {};
@@ -132,6 +140,7 @@ function desenhar() {
   main.onkeydown = (e) => {
     if (e.key === "Enter" && (e.target.tagName === "INPUT" || (e.ctrlKey && e.target.tagName === "TEXTAREA"))) { e.preventDefault(); avancar.click(); }
   };
+  main.oninput = main.onchange = () => { ler(); salvarAuto(); };
   const foco = main.querySelector("input:not([type=hidden]), textarea");
   if (foco) foco.focus(); else avancar.focus();
 }
@@ -258,7 +267,7 @@ function telaFim() {
         el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
         el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
       el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
-      el("li", { textContent: "Salve também o rascunho, para continuar depois sem perder as respostas." })),
+      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também a cópia de segurança, para guardar um backup ou continuar em outro computador." })),
     el("div", { className: "acoes" }, gerar)];
 }
 
@@ -269,30 +278,48 @@ function baixar(nome, conteudo, tipo) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// ---------------- Salvamento automático ----------------
+// Só ler window.localStorage já pode lançar erro em arquivo local, em alguns navegadores.
+const armazem = (() => { try { return window.localStorage; } catch { return null; } })();
+// Caso ainda sem nenhuma resposta: não grava nada (e a tela "apagado" não deixa registro).
+const vazio = () => !Object.keys(caso).length && !Object.keys(respostas).length;
+function estado() { return { caso, respostas, tela: telas[pos] && telas[pos].id }; }
+function salvarAuto() {
+  const ok = (vazio() ? Arm.apagar(armazem) : Arm.guardar(armazem, estado()));
+  if (ok) alterado = false;
+  document.getElementById("situacao").textContent = ok
+    ? "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "."
+    : "Este navegador não permite salvar sozinho: baixe a cópia de segurança antes de fechar.";
+}
+document.getElementById("apagar").addEventListener("click", () => {
+  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado a cópia de segurança, elas serão perdidas.")) return;
+  Arm.apagar(armazem);
+  caso = {}; respostas = {}; pos = 0; alterado = false;
+  reconstruir(null); desenhar();
+  document.getElementById("situacao").textContent = "Dados apagados.";
+});
 document.getElementById("salvar").addEventListener("click", () => {
   lerAtual();
-  baixar("rascunho-sindicancia.json", JSON.stringify({ versao: 1, caso, respostas, tela: telas[pos].id }, null, 1), "application/json");
-  alterado = false;
+  baixar("copia-de-seguranca-sindicancia.json", Arm.serializar(estado(), 1), "application/json");
 });
 document.getElementById("abrir").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try {
-    const r = JSON.parse(await f.text());
-    if (r.versao !== 1 || typeof r.caso !== "object") throw new Error("formato");
-    caso = r.caso; respostas = r.respostas || {}; alterado = false;
-    reconstruir(r.tela); desenhar();
-  } catch { alert("Este arquivo não é um rascunho do assistente."); }
+  const r = Arm.restaurar(await f.text());
+  if (r) { caso = r.caso; respostas = r.respostas; reconstruir(r.tela); desenhar(); }
+  else alert("Este arquivo não é uma cópia de segurança do assistente.");
   e.target.value = "";
 });
+document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
 function baixarZip() {
   const arquivos = Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
   arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
 }
 document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); baixarZip(); });
-window.addEventListener("beforeunload", (e) => { if (alterado) e.preventDefault(); });
+window.addEventListener("beforeunload", (e) => { lerAtual(); salvarAuto(); if (alterado) e.preventDefault(); });
 
-reconstruir(null);
+const salvo = Arm.carregar(armazem);
+if (salvo) { caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela); } else reconstruir(null);
 desenhar();
 </script>
 </body>
