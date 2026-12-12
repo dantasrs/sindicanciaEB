@@ -81,6 +81,9 @@ const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
 const telaFim = fs.readFileSync("ferramentas/assistente.html", "utf8").match(/function telaFim\(\)[\s\S]*?\n\}/)[0];
 assert.ok(telaFim.includes("pecas/"), "a tela final do assistente não cita a pasta pecas/");
+assert.ok(!/latexmk/.test(telaFim) && ["compilar.bat", "compilar.command", "compilar.sh", "main.pdf"].every((t) => telaFim.includes(t)), "a tela final deve citar os atalhos por sistema e o main.pdf, sem latexmk");
+assert.ok(fs.readFileSync("pacote/ABRIR-ASSISTENTE.html", "utf8").includes("ferramentas/assistente.html"), "o atalho do pacote não aponta para o assistente");
+assert.ok(fs.readFileSync("ferramentas/empacotar.sh", "utf8").includes("ABRIR-ASSISTENTE.html"), "o empacotar.sh não leva o atalho");
 console.log("assistente: ok (" + Object.keys(respostas).length + " respostas, " + arquivos.length + " arquivos)");
 
 if (process.argv.includes("--compilar")) {
