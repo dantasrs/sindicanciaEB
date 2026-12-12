@@ -7,7 +7,7 @@
 % ============================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{sindicancia}[2026/12/12 v3.1.1 Sindicancias EB - conformidade processual]
+\ProvidesClass{sindicancia}[2026/12/12 v3.1.2 Sindicancias EB - conformidade processual]
 
 % ============================================================
 % 1. OPÇÕES DA CLASSE
@@ -687,10 +687,13 @@
 % ============================================================
 % 14. ASSINATURAS
 % ============================================================
+% Nome de quem assina sempre em caixa alta (posto e função ficam como digitados); mesmo espírito de \sind@cabLinha.
+\newcommand{\nomeAssinatura}[1]{\MakeUppercase{#1}}
+
 \newcommand{\assinaturaPessoa}[3]{%
   \vspace{3em}
   \begin{center}
-    \textbf{#1} -- #2\\
+    \textbf{\nomeAssinatura{#1}} -- #2\\
     #3
   \end{center}%
 }
@@ -722,14 +725,14 @@
 \newcommand{\assinaturaAdvogado}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\@advogadoNome}\\
+    \textbf{\nomeAssinatura{\@advogadoNome}}\\
     \@advogadoOAB
   \end{center}%
 }
 \newcommand{\assinaturaAdvogadoDenunciante}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\@advogadoDenuncianteNome}\\
+    \textbf{\nomeAssinatura{\@advogadoDenuncianteNome}}\\
     \@advogadoDenuncianteOAB
   \end{center}%
 }
@@ -912,7 +915,8 @@
 
 \newcommand{\juntadaNumero}[1]{%
   \gdef\@juntadaNumero{#1}%
-  \gdef\@juntadaArquivo{documentos/docjuntada#1.pdf}%
+  % "./": o TeX não procura o PDF da juntada na pasta do motor (nunca usa o de demonstração no lugar do do caso).
+  \gdef\@juntadaArquivo{./documentos/docjuntada#1.pdf}%
 }
 
 \newcommand{\juntadaArquivo}[1]{%
@@ -937,7 +941,7 @@
       Junte-se aos autos\\[0.3em]
       Em \getDia\ de \getMes\ de \getAno\\[1.6em]
       \rule{5.5cm}{0.4pt}\\
-      \getSindicantePosto\ \getSindicanteNome
+      \getSindicantePosto\ \nomeAssinatura{\getSindicanteNome}
     \end{minipage}}}}}%
 }
 
@@ -2154,7 +2158,7 @@
   \vspace{3em}
   \begin{center}
     \rule{\ifdim\linewidth<8cm \linewidth\else 8cm\fi}{0.4pt}\\
-    \getSindicadoPosto\ \getSindicadoNome
+    \getSindicadoPosto\ \nomeAssinatura{\getSindicadoNome}
   \end{center}%
 }
 

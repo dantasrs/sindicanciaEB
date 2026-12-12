@@ -1,5 +1,28 @@
 # Histórico de versões
 
+## 3.1.2 - 2026-12-12
+
+### O que mudou para você
+
+- Se, depois de extrair o pacote, o atalho que gera os PDFs falhava logo de cara com "A compilação falhou", agora ele se conserta sozinho e segue em frente. Isso acontecia quando o programa usado para extrair o arquivo estragava alguns arquivos internos do pacote.
+- Se o lugar onde a pasta está não permitir esse conserto (por exemplo, um pen drive de certos tipos), o atalho explica o que fazer: extrair o pacote de novo no disco do computador ou com outro programa de extração.
+- O PDF que você anexa a uma juntada agora é sempre gravado na pasta do caso, mesmo quando você escolheu a peça pela lista, e o aviso de juntada sem PDF mostra as juntadas certas.
+- O programa nunca mais usa o documento de exemplo no lugar do seu: se faltar o PDF de uma juntada, a montagem para e avisa qual arquivo falta.
+- O nome de quem assina agora sai sempre em letras maiúsculas, como no modelo, mesmo que você o digite em minúsculas. O posto, a graduação e a função continuam como você digitou.
+- O assistente e as peças funcionam como na versão 3.1.1. No Windows nada muda.
+
+### Detalhe técnico
+
+Correção do pacote de Linux e macOS: certos extratores gravam cada link simbólico de `texlive/bin/<plataforma>/` (29 no zip: `lualatex`, `pdflatex`, `texlua` e os scripts de `texmf-dist/scripts`) como arquivo de texto de poucos bytes com o destino dentro. O `lualatex` virava um script que executava `luahbtex` sem formato e parava com `End of file on the terminal`.
+
+- `pacote/reparar-atalhos.sh` (lido pelo `compilar.sh` do motor, que o atalho do caso e o `compilar.command` herdam) troca por link todo arquivo comum de até 200 bytes, de uma linha, sem espaços, cujo conteúdo é um caminho relativo existente a partir da pasta; qualquer outro arquivo fica como está. O link nasce com nome temporário e só então substitui o arquivo; se a criação falhar, a mensagem em português pede para extrair de novo em outro lugar e o atalho sai com código 1. Não roda com `USAR_TEX_DO_SISTEMA`;
+- `ferramentas/empacotar.sh` leva o novo arquivo ao pacote;
+- `tests/reparar-atalhos.sh` (em `tests/rodar.sh latex`) cobre atalho de texto, atalho relativo, arquivo pequeno que não é atalho, idempotência e falha do link; `tests/pacote-portatil.sh` troca os links do `bin` por texto e compila o caso fictício;
+- `Anexos.incluir` grava todo PDF anexado (antes só 1..`caso.juntadas`, indefinido com a peça escolhida pelo seletor) e `Anexos.semPdf` calcula o aviso pelas juntadas que entram nas peças geradas; `tests/anexos.test.js` cobre;
+- `\juntadaNumero` aponta para `./documentos/docjuntadaN.pdf`: caminho explícito, sem busca em `TEXINPUTS`, então o `docjuntada1.pdf` de demonstração do motor não substitui o do caso; sem o PDF, `modelos/juntada.tex` dá erro claro. `tests/caso-juntada-sem-pdf.sh` (em `tests/rodar.sh latex`) cobre com e sem PDF;
+- Assinaturas em caixa alta: a macro `\nomeAssinatura{...}` (`\MakeUppercase`, como `\sind@cabLinha`) cobre só o nome em `\assinaturaPessoa`, `\assinaturaAdvogado*`, `\assinaturaCentral` (aplicada ao nome nos modelos, sem tocar no posto), `\reciboCienciaSindicado`, `\CarimboJunteSe`, rogo, responsável do menor e acareação dinâmica, e às linhas de assinatura próprias de `certidao`, `notificacao-previa`, `solicitacao-prorrogacao` e `termo-consentimento-prontuario`; `tests/assinatura-caixa-alta.sh` (em `rodar.sh latex`) compila nomes fictícios em minúsculas e acentuados e confere o PDF (#116);
+- `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.1.2; imagens e `assistente.sha256` regerados.
+
 ## 3.1.1 - 2026-12-12
 
 ### O que mudou para você

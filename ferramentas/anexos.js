@@ -13,14 +13,19 @@
     return "";
   }
 
-  // anexos: {k: {name, bytes}}; só entram as juntadas que existem (1..n).
-  function incluir(arquivos, anexos, n) {
-    const extras = [];
-    for (let k = 1; k <= n; k++) if (anexos[k]) extras.push({ nome: nomeNoZip(k), bytes: anexos[k].bytes });
+  // anexos: {k: {name, bytes}}. Todo PDF anexado é gravado, venha a peça do percurso completo ou do seletor.
+  function incluir(arquivos, anexos) {
+    const extras = Object.keys(anexos).map(Number).sort((a, b) => a - b).map((k) => ({ nome: nomeNoZip(k), bytes: anexos[k].bytes }));
     return arquivos.concat(extras);
   }
 
-  const api = { nomeNoZip, problema, incluir };
+  // Números das juntadas que entram nas peças geradas e ainda não têm PDF anexado.
+  function semPdf(arquivos, anexos) {
+    return arquivos.map((a) => /^dados\/dados-anexo-e-l-juntada(\d+)\.tex$/.exec(a.nome)).filter(Boolean)
+      .map((m) => +m[1]).filter((k) => !anexos[k]).sort((a, b) => a - b);
+  }
+
+  const api = { nomeNoZip, problema, incluir, semPdf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Anexos = api;
 })(this);

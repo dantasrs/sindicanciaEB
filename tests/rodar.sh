@@ -81,6 +81,8 @@ testes_latex() {
   rejeitado tests/falha-canal-ar-sem-dano.tex "so vale para dano"
   rejeitado tests/falha-parcelamento-60.tex "a sessenta parcelas"
   texlua tests/pecas.test.lua
+  bash tests/assinatura-caixa-alta.sh
+  bash tests/reparar-atalhos.sh
   testar_pacote
 }
 
@@ -94,6 +96,7 @@ testar_pacote() {
   # Motor e caso lado a lado: o motor ainda sem compilar, numa pasta-mãe com o nome que o atalho do caso espera.
   mkdir build/lado && cp -r "$teste" build/lado/sindicanciaEB
   SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash tests/caso-lado-a-lado.sh build/lado/sindicanciaEB || return 1
+  SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash tests/caso-juntada-sem-pdf.sh build/lado/sindicanciaEB || return 1
   SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash tests/acumulado.sh build/lado/sindicanciaEB || return 1
   SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash "$teste/compilar.sh" >"build/pacote-teste-console.txt" 2>&1 \
     || { cat build/pacote-teste-console.txt; echo "::error ::O pacote do usuário não compilou."; return 1; }

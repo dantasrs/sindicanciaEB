@@ -30,11 +30,11 @@
 \par
 \endgroup
 
-\assinaturaCentral{\getSindicanteNome\ -- \getSindicantePosto}{Sindicante}
-\assinaturaCentral{\getSindicadoNome\ -- \getSindicadoPosto}{Sindicado}
-\SeCampoPreenchido{advogadoNome}{\assinaturaCentral{\getAdvogadoNome}{\getAdvogadoOAB}}
-\SeCampoPreenchido{testemunhaInquiricaoNome}{\assinaturaCentral{\getTestemunhaInquiricaoNome\SeCampoPreenchido{testemunhaInquiricaoPosto}{ -- \getTestemunhaInquiricaoPosto}}{Testemunha da inquirição}}
-\SeCampoPreenchido{testemunhaInquiricaoBNome}{\assinaturaCentral{\getTestemunhaInquiricaoBNome\SeCampoPreenchido{testemunhaInquiricaoBPosto}{ -- \getTestemunhaInquiricaoBPosto}}{Testemunha da inquirição}}
+\assinaturaCentral{\nomeAssinatura{\getSindicanteNome}\ -- \getSindicantePosto}{Sindicante}
+\assinaturaCentral{\nomeAssinatura{\getSindicadoNome}\ -- \getSindicadoPosto}{Sindicado}
+\SeCampoPreenchido{advogadoNome}{\assinaturaCentral{\nomeAssinatura{\getAdvogadoNome}}{\getAdvogadoOAB}}
+\SeCampoPreenchido{testemunhaInquiricaoNome}{\assinaturaCentral{\nomeAssinatura{\getTestemunhaInquiricaoNome}\SeCampoPreenchido{testemunhaInquiricaoPosto}{ -- \getTestemunhaInquiricaoPosto}}{Testemunha da inquirição}}
+\SeCampoPreenchido{testemunhaInquiricaoBNome}{\assinaturaCentral{\nomeAssinatura{\getTestemunhaInquiricaoBNome}\SeCampoPreenchido{testemunhaInquiricaoBPosto}{ -- \getTestemunhaInquiricaoBPosto}}{Testemunha da inquirição}}
 \ResponsavelMenorSeHouver
 \AssinaturasRogoSeHouver
 
