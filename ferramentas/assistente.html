@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; a cópia de segurança (.json) é baixada pelo próprio usuário. -->
+<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; o arquivo do caso é baixado pelo próprio usuário. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:">
 <title>sindicanciaEB · assistente da sindicância</title>
 <style>
@@ -78,9 +78,9 @@
 <body>
 <header>
   <h1>Assistente da sindicância</h1>
-  <button class="botao secundario" type="button" id="salvar">Baixar cópia de segurança</button>
-  <label class="botao secundario" for="abrir" tabindex="0" role="button">Abrir cópia de segurança</label>
-  <input type="file" id="abrir" accept=".json,application/json" hidden>
+  <button class="botao secundario" type="button" id="salvar">Baixar arquivo do caso</button>
+  <label class="botao secundario" for="abrir" tabindex="0" role="button">Abrir caso</label>
+  <input type="file" id="abrir" accept=".caso,.json,application/json" hidden>
   <button class="botao" type="button" id="gerar">Conferir e gerar arquivos</button>
 </header>
 <div class="salvamento" role="region" aria-label="Salvamento automático">
@@ -105,6 +105,7 @@
 <script>
 "use strict";
 const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
+let inicio = true;   // primeira tela (continuar, abrir ou nova); enquanto durar, nada é salvo sozinho
 let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
@@ -232,6 +233,7 @@ function criarEditor(valor, modo, idRotulo, contexto) {
 
 // ---------------- Telas ----------------
 function desenhar() {
+  if (inicio) return desenharInicio();
   salvarAuto();
   desenharRoteiro();
   const t = telas[pos], main = document.getElementById("tela");
@@ -355,7 +357,7 @@ function blocoAnexo(k) {
   remover.addEventListener("click", () => { delete anexos[k]; alterado = true; pdfsPendentes = Object.keys(anexos).length > 0; atualizar(); escolher.focus(); });
   atualizar();
   return el("div", { className: "argumento" }, el("span", { textContent: "PDF do documento juntado" }), el("div", { className: "acoes", style: "margin-top:.3rem" }, escolher, remover), estado,
-    el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem na cópia de segurança. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
+    el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem no arquivo do caso. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
 }
 
 function telaCampo(c) {
@@ -504,7 +506,7 @@ function telaFim() {
         el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
         el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
       el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
-      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também a cópia de segurança, para guardar um backup ou continuar em outro computador." })),
+      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também o arquivo do caso, para guardar uma cópia ou continuar em outro computador." })),
     el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : [])),
     el("p", { id: "resultado-gravacao", role: "status", tabIndex: -1 })];
 }
@@ -523,23 +525,24 @@ const armazem = (() => { try { return window.localStorage; } catch { return null
 const vazio = () => !Object.keys(caso).length && !Object.keys(respostas).length;
 function estado() { return { caso, respostas, tela: telas[pos] && telas[pos].id }; }
 function salvarAuto() {
+  if (inicio) return;   // o caso salvo ainda não foi aberto: não pode ser apagado por um caso vazio
   const ok = (vazio() ? Arm.apagar(armazem) : Arm.guardar(armazem, estado()));
   if (ok) alterado = false;
   document.getElementById("situacao").textContent = ok
     ? "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "."
-    : "Este navegador não permite salvar sozinho: baixe a cópia de segurança antes de fechar.";
+    : "Este navegador não permite salvar sozinho: baixe o arquivo do caso antes de fechar.";
 }
 document.getElementById("apagar").addEventListener("click", () => {
-  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado a cópia de segurança, elas serão perdidas.")) return;
+  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado o arquivo do caso, elas serão perdidas.")) return;
   Arm.apagar(armazem);
   caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos();
-  reconstruir(null); desenhar();
+  reconstruir(null); inicio = true; desenhar();
   document.getElementById("situacao").textContent = "Dados apagados."; avisoCopia("");
 });
 document.getElementById("salvar").addEventListener("click", () => {
   lerAtual();
-  baixar("copia-de-seguranca-sindicancia.json", Arm.serializar(estado(), 1), "application/json");
-  avisoCopia("Cópia de segurança baixada. Ela guarda as suas respostas, mas não os PDFs que você anexou às juntadas: ao continuar de uma cópia, anexe esses PDFs de novo.");
+  baixar("caso-sindicancia.caso", Arm.serializar(estado(), 1, M.VERSAO), "application/json");
+  avisoCopia("Arquivo do caso baixado. Ele guarda as suas respostas, mas não os PDFs que você anexou às juntadas: ao abrir o caso depois, anexe esses PDFs de novo.");
 });
 function avisoCopia(texto) { document.getElementById("aviso-copia").textContent = texto; }
 document.getElementById("abrir").addEventListener("change", async (e) => {
@@ -547,9 +550,9 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
   const r = Arm.restaurar(await f.text());
   if (r) {
     const tinha = Object.keys(anexos).length > 0;
-    caso = r.caso; respostas = r.respostas; limparAnexos(); reconstruir(r.tela); desenhar();
-    avisoCopia("Cópia de segurança aberta. Ela não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
-  } else avisoCopia("Este arquivo não é uma cópia de segurança do assistente. Nada foi alterado.");
+    caso = r.caso; respostas = r.respostas; limparAnexos(); inicio = false; reconstruir(r.tela); desenhar();
+    avisoCopia("Caso aberto. O arquivo não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
+  } else avisoCopia("Este arquivo não é um caso do assistente. Nada foi alterado.");
   e.target.value = "";
 });
 const arquivosGerados = () => Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
@@ -577,11 +580,29 @@ function baixarZip() {
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
   pdfsPendentes = false;
 }
-document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); });
+document.getElementById("gerar").addEventListener("click", () => { if (inicio) return; lerAtual(); pos = telas.length - 1; desenhar(); });
 window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado || pdfsPendentes) e.preventDefault(); });
 
-const salvo = Arm.carregar(armazem);
-if (salvo) { caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela); } else reconstruir(null);
+// ---------------- Primeira tela ----------------
+function desenharInicio() {
+  const salvo = Arm.carregar(armazem), main = document.getElementById("tela");
+  lerAtual = () => {}; document.getElementById("roteiro").replaceChildren();
+  const continuar = el("button", { type: "button", className: "botao", textContent: "Continuar o último caso", disabled: !salvo });
+  continuar.addEventListener("click", () => { caso = salvo.caso; respostas = salvo.respostas; inicio = false; reconstruir(salvo.tela); desenhar(); });
+  const abrir = el("button", { type: "button", className: "botao secundario", textContent: "Abrir caso" });
+  abrir.addEventListener("click", () => document.getElementById("abrir").click());
+  const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova sindicância" });
+  nova.addEventListener("click", () => {
+    if (salvo && !confirm("Uma nova sindicância substitui o caso salvo neste navegador. Se ainda não baixou o arquivo do caso, as respostas serão perdidas. Continuar?")) return;
+    caso = {}; respostas = {}; pos = 0; limparAnexos(); inicio = false; reconstruir(null); desenhar();
+  });
+  main.onkeydown = main.oninput = main.onchange = null;
+  main.replaceChildren(el("h2", { textContent: "Por onde quer começar?" }),
+    el("p", { className: "ajuda", textContent: salvo ? "Há um caso salvo neste navegador. Você pode continuar de onde parou, abrir um arquivo do caso baixado antes ou começar outro." : "Não há caso salvo neste navegador. Abra um arquivo do caso baixado antes ou comece uma nova sindicância." }),
+    el("div", { className: "acoes" }, continuar, abrir, nova));
+  (salvo ? continuar : nova).focus();
+}
+reconstruir(null);
 desenhar();
 </script>
 </body>

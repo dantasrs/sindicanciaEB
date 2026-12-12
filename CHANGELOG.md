@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Novidades
+
+- assistente: primeira tela com "Continuar o último caso", "Abrir caso" e "Nova sindicância"; o arquivo do caso baixado leva o estado inteiro (respostas, peças feitas, peça escolhida, numeração por série) e a versão do assistente (#94; ADR 0011).
+
 ### Motor e caso lado a lado
 
 - a sindicância pode ficar numa pasta ao lado do motor, com `entrada/`, `geradas/` e `assinadas/`; os atalhos de compilação do caso (modelos em `caso/` do pacote) acham o motor sozinhos, compilam `entrada/` e gravam só em `geradas/`, com PDFs `NN_tipo_numero.pdf` sem nome de pessoas; `assinadas/` nunca é tocada; o atalho avisa, sem parar, se o motor for de outra versão que a registrada no caso; o fluxo antigo continua valendo (ADR 0010, #93).

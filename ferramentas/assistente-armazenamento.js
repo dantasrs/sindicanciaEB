@@ -1,11 +1,12 @@
-// Salvamento do caso no navegador (localStorage) e na cópia de segurança (.json). Sem DOM: testável em Node.
+// Salvamento do caso no navegador (localStorage) e no arquivo do caso (que o usuário baixa e abre). Sem DOM: testável em Node.
 // O formato é o mesmo nos dois: { versao: 1, caso, respostas, tela }. Nada sai do computador.
 (function (global) {
   "use strict";
   const CHAVE = "sindicanciaEB.assistente.rascunho";
 
-  const serializar = (estado, indentar) =>
-    JSON.stringify({ versao: 1, caso: estado.caso, respostas: estado.respostas, tela: estado.tela }, null, indentar);
+  // "motor" (opcional): versão do assistente que gravou o arquivo do caso; o salvamento do navegador não precisa dela.
+  const serializar = (estado, indentar, motor) =>
+    JSON.stringify({ versao: 1, motor, caso: estado.caso, respostas: estado.respostas, tela: estado.tela }, null, indentar);
 
   // Devolve { caso, respostas, tela } ou null se o texto não for um rascunho do assistente.
   function restaurar(texto) {
@@ -13,7 +14,7 @@
       const r = JSON.parse(texto);
       if (!r || r.versao !== 1 || typeof r.caso !== "object" || r.caso === null) return null;
       const respostas = r.respostas && typeof r.respostas === "object" ? r.respostas : {};
-      return { caso: r.caso, respostas, tela: r.tela };
+      return Object.assign({ caso: r.caso, respostas, tela: r.tela }, typeof r.motor === "string" ? { motor: r.motor } : {});
     } catch { return null; }
   }
 
