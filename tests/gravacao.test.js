@@ -6,6 +6,7 @@ function dirFalso(arvore = {}) {
   const erro = (nome) => Object.assign(new Error(nome), { name: nome });
   return {
     arvore,
+    async *entries() { for (const [n, v] of Object.entries(arvore)) yield [n, { kind: v instanceof Uint8Array ? "file" : "directory" }]; },
     async getDirectoryHandle(n, o = {}) {
       if (!arvore[n]) { if (!o.create) throw erro("NotFoundError"); arvore[n] = {}; }
       if (!(arvore[n] instanceof Object) || arvore[n] instanceof Uint8Array) throw erro("TypeMismatchError");
@@ -94,6 +95,12 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
     await assert.rejects(G.gravarCaso(pasta, [{ nome: "../assinadas/x.pdf", texto: "x" }], json));
     await assert.rejects(G.gravarCaso(pasta, [{ nome: "x.tex", texto: "x" }], json, [{ nome: "assinadas/x.pdf", texto: "x" }]));
     assert.deepStrictEqual(Object.keys(c.assinadas), ["antigos", "01_peca.pdf"], "recusou gravar em assinadas/");
+
+    // listar assinadas/ só lê: ignora antigos/ e não altera nada
+    const antes = JSON.stringify(c.assinadas);
+    assert.deepStrictEqual(await G.listarAssinadas(pasta), ["01_peca.pdf"]);
+    assert.strictEqual(JSON.stringify(c.assinadas), antes);
+    assert.deepStrictEqual(await G.listarAssinadas(dirFalso()), [], "sem assinadas/ a lista é vazia");
   }
   // ---- migração (ticket #97): caso salvo só no navegador na v3.0.0 (dados fictícios), gravado numa pasta ----
   {

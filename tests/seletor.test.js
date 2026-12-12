@@ -133,3 +133,7 @@ console.log("seletor #89: ok");
   assert.strictEqual(JSON.parse(JSON.stringify(c)).feitas.includes("notificacaoPrevia"), true);
 }
 console.log("seletor #91: ok");
+
+// Peças assinadas: reconhecidas pelo nome NN_tipo[_numero].pdf; o que não casa é ignorado.
+assert.deepStrictEqual(M.pecasAssinadas(["01_capa.pdf", "07_termo_encerramento_instrucao.pdf", "08_termo_encerramento.pdf", "09_juntada_12-2026.pdf", "10_oficio_3-2026.pdf", "x.txt", "02_inexistente.pdf", "03_capa.docx"]).sort(),
+  ["capa", "juntada", "oficio", "encerramento", "encerramentoInstrucao"].sort());

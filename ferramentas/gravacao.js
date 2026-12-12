@@ -65,6 +65,13 @@
     return b && new TextDecoder().decode(b);
   }
 
+  // Nomes dos arquivos em assinadas/ (só leitura; sem a pasta, lista vazia).
+  async function listarAssinadas(pastaCaso) {
+    const d = await pasta(pastaCaso, ["assinadas"], false), nomes = [];
+    if (d) for await (const [n, h] of d.entries()) if (h.kind !== "directory") nomes.push(n);
+    return nomes;
+  }
+
   // Grava a entrada, os atalhos (extras) e, por último, o caso.json. Só cria e substitui; nunca apaga,
   // e recusa qualquer nome que caia em assinadas/ (o motor nunca grava ali).
   async function gravarCaso(pastaCaso, entrada, textoCaso, extras = []) {
@@ -98,7 +105,7 @@
     return "Não foi possível gravar os arquivos nesta pasta (o disco pode estar cheio, ou algum arquivo estar aberto em outro programa). Feche os outros programas e tente de novo, ou baixe o .zip.";
   }
 
-  const api = { pareceRaiz, existentes, gravar, motorAoLado, lerCaso, gravarCaso, criarCaso, mensagemErro };
+  const api = { pareceRaiz, existentes, gravar, motorAoLado, lerCaso, listarAssinadas, gravarCaso, criarCaso, mensagemErro };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Gravacao = api;
 })(this);
