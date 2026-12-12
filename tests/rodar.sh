@@ -18,6 +18,7 @@ testes_node() {
   node tests/conferencia.test.js
   node tests/gravacao.test.js
   node tests/acumulado.test.js
+  node tests/changelog.test.js
 }
 
 # Modelos não podem usar \@campo: lá o @ não é letra e o comando vira outro texto, sem erro.
