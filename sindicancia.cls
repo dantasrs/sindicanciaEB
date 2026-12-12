@@ -337,21 +337,18 @@
 % ============================================================
 % Autoridade instauradora / nomeante
 \newcommand{\autoridadeNome}[1]{\gdef\@autoridadeNome{#1}}
-\newcommand{\autoridadeNomeGuerra}[1]{\gdef\@autoridadeNomeGuerra{#1}}\gdef\@autoridadeNomeGuerra{}
 \newcommand{\autoridadePosto}[1]{\gdef\@autoridadePosto{#1}}
 \newcommand{\autoridadeFuncao}[1]{\gdef\@autoridadeFuncao{#1}}
 \gdef\@autoridadeNome{}\gdef\@autoridadePosto{}\gdef\@autoridadeFuncao{}
 
 % Sindicante
 \newcommand{\sindicanteNome}[1]{\gdef\@sindicanteNome{#1}}
-\newcommand{\sindicanteNomeGuerra}[1]{\gdef\@sindicanteNomeGuerra{#1}}\gdef\@sindicanteNomeGuerra{}
 \newcommand{\sindicantePosto}[1]{\gdef\@sindicantePosto{#1}}
 \newcommand{\sindicanteOM}[1]{\gdef\@sindicanteOM{#1}}
 \gdef\@sindicanteNome{}\gdef\@sindicantePosto{}\gdef\@sindicanteOM{}
 
 % Sindicado
 \newcommand{\sindicadoNome}[1]{\gdef\@sindicadoNome{#1}}
-\newcommand{\sindicadoNomeGuerra}[1]{\gdef\@sindicadoNomeGuerra{#1}}\gdef\@sindicadoNomeGuerra{}
 \newcommand{\sindicadoPosto}[1]{\gdef\@sindicadoPosto{#1}}
 \newcommand{\sindicadoSU}[1]{\gdef\@sindicadoSU{#1}}
 \newcommand{\sindicadoOM}[1]{\gdef\@sindicadoOM{#1}}
@@ -370,14 +367,12 @@
 
 % Denunciante / ofendido
 \newcommand{\denuncianteNome}[1]{\gdef\@denuncianteNome{#1}}
-\newcommand{\denuncianteNomeGuerra}[1]{\gdef\@denuncianteNomeGuerra{#1}}\gdef\@denuncianteNomeGuerra{}
 \newcommand{\denunciantePosto}[1]{\gdef\@denunciantePosto{#1}}
 \newcommand{\denuncianteOM}[1]{\gdef\@denuncianteOM{#1}}
 \gdef\@denuncianteNome{}\gdef\@denunciantePosto{}\gdef\@denuncianteOM{}
 
 % Testemunha principal
 \newcommand{\testemunhaNome}[1]{\gdef\@testemunhaNome{#1}}
-\newcommand{\testemunhaNomeGuerra}[1]{\gdef\@testemunhaNomeGuerra{#1}}\gdef\@testemunhaNomeGuerra{}
 \newcommand{\testemunhaPosto}[1]{\gdef\@testemunhaPosto{#1}}
 \newcommand{\testemunhaOM}[1]{\gdef\@testemunhaOM{#1}}
 \newcommand{\testemunhaProfissao}[1]{\gdef\@testemunhaProfissao{#1}}
@@ -396,20 +391,16 @@
 
 % Testemunhas A e B, para acareação
 \newcommand{\testemunhaANome}[1]{\gdef\@testemunhaANome{#1}}
-\newcommand{\testemunhaANomeGuerra}[1]{\gdef\@testemunhaANomeGuerra{#1}}\gdef\@testemunhaANomeGuerra{}
 \newcommand{\testemunhaAPosto}[1]{\gdef\@testemunhaAPosto{#1}}
 \newcommand{\testemunhaBNome}[1]{\gdef\@testemunhaBNome{#1}}
-\newcommand{\testemunhaBNomeGuerra}[1]{\gdef\@testemunhaBNomeGuerra{#1}}\gdef\@testemunhaBNomeGuerra{}
 \newcommand{\testemunhaBPosto}[1]{\gdef\@testemunhaBPosto{#1}}
 \gdef\@testemunhaANome{}\gdef\@testemunhaAPosto{}
 \gdef\@testemunhaBNome{}\gdef\@testemunhaBPosto{}
 
 % Testemunhas da inquirição
 \newcommand{\testemunhaInquiricaoNome}[1]{\gdef\@testemunhaInquiricaoNome{#1}}
-\newcommand{\testemunhaInquiricaoNomeGuerra}[1]{\gdef\@testemunhaInquiricaoNomeGuerra{#1}}\gdef\@testemunhaInquiricaoNomeGuerra{}
 \newcommand{\testemunhaInquiricaoPosto}[1]{\gdef\@testemunhaInquiricaoPosto{#1}}
 \newcommand{\testemunhaInquiricaoBNome}[1]{\gdef\@testemunhaInquiricaoBNome{#1}}
-\newcommand{\testemunhaInquiricaoBNomeGuerra}[1]{\gdef\@testemunhaInquiricaoBNomeGuerra{#1}}\gdef\@testemunhaInquiricaoBNomeGuerra{}
 \newcommand{\testemunhaInquiricaoBPosto}[1]{\gdef\@testemunhaInquiricaoBPosto{#1}}
 \gdef\@testemunhaInquiricaoNome{}\gdef\@testemunhaInquiricaoPosto{}
 \gdef\@testemunhaInquiricaoBNome{}\gdef\@testemunhaInquiricaoBPosto{}
@@ -424,28 +415,22 @@
 
 % Peritos
 \newcommand{\peritoNome}[1]{\gdef\@peritoNome{#1}}
-\newcommand{\peritoNomeGuerra}[1]{\gdef\@peritoNomeGuerra{#1}}\gdef\@peritoNomeGuerra{}
 \newcommand{\peritoPosto}[1]{\gdef\@peritoPosto{#1}}
 \newcommand{\peritoFuncao}[1]{\gdef\@peritoFuncao{#1}}
 \newcommand{\peritoEspecialidade}[1]{\gdef\@peritoEspecialidade{#1}}
 \newcommand{\peritoBNome}[1]{\gdef\@peritoBNome{#1}}
-\newcommand{\peritoBNomeGuerra}[1]{\gdef\@peritoBNomeGuerra{#1}}\gdef\@peritoBNomeGuerra{}
 \newcommand{\peritoBPosto}[1]{\gdef\@peritoBPosto{#1}}
 \gdef\@peritoNome{}\gdef\@peritoPosto{}\gdef\@peritoFuncao{}\gdef\@peritoEspecialidade{}
 \gdef\@peritoBNome{}\gdef\@peritoBPosto{}
 
 % Escrivão, substituto, interessado e comandante imediato
 \newcommand{\escrivaoNome}[1]{\gdef\@escrivaoNome{#1}}
-\newcommand{\escrivaoNomeGuerra}[1]{\gdef\@escrivaoNomeGuerra{#1}}\gdef\@escrivaoNomeGuerra{}
 \newcommand{\escrivaoPosto}[1]{\gdef\@escrivaoPosto{#1}}
 \newcommand{\substitutoNome}[1]{\gdef\@substitutoNome{#1}}
-\newcommand{\substitutoNomeGuerra}[1]{\gdef\@substitutoNomeGuerra{#1}}\gdef\@substitutoNomeGuerra{}
 \newcommand{\substitutoPosto}[1]{\gdef\@substitutoPosto{#1}}
 \newcommand{\interessadoNome}[1]{\gdef\@interessadoNome{#1}}
-\newcommand{\interessadoNomeGuerra}[1]{\gdef\@interessadoNomeGuerra{#1}}\gdef\@interessadoNomeGuerra{}
 \newcommand{\interessadoPosto}[1]{\gdef\@interessadoPosto{#1}}
 \newcommand{\comandanteNome}[1]{\gdef\@comandanteNome{#1}}
-\newcommand{\comandanteNomeGuerra}[1]{\gdef\@comandanteNomeGuerra{#1}}\gdef\@comandanteNomeGuerra{}
 \newcommand{\comandantePosto}[1]{\gdef\@comandantePosto{#1}}
 \newcommand{\comandanteOM}[1]{\gdef\@comandanteOM{#1}}
 \gdef\@escrivaoNome{}\gdef\@escrivaoPosto{}
@@ -497,9 +482,19 @@ function sind_g(full, g)
 end
 }
 \newcommand{\nomeGuerra}[2]{%
-  \ifnum\directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{#1}}","\luaescapestring{\detokenize\expandafter{#2}}") == "" and 0 or 1)}=1 %
-    \directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{#1}}","\luaescapestring{\detokenize\expandafter{#2}}"))}%
+  \ifnum\directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{\expanded{#1}}}","\luaescapestring{\detokenize\expandafter{\expanded{#2}}}") == "" and 0 or 1)}=1 %
+    \directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{\expanded{#1}}}","\luaescapestring{\detokenize\expandafter{\expanded{#2}}}"))}%
   \else\nomePessoa{#1}\fi}
+
+% Define de uma vez, por papel: o setter \<papel>NomeGuerra (padrão vazio) e os getters \get<Papel>Nome (com destaque) e \get<Papel>NomeSimples.
+% Os getters são macros comuns (\let da \edef), expansíveis como \nomeGuerra exige.
+\newcommand{\sind@papelNome}[2]{%
+  \expandafter\newcommand\csname #1NomeGuerra\endcsname[1]{\expandafter\gdef\csname @#1NomeGuerra\endcsname{##1}}%
+  \expandafter\gdef\csname @#1NomeGuerra\endcsname{}%
+  \edef\sind@tmp{\noexpand\nomeGuerra{\expandafter\noexpand\csname @#1Nome\endcsname}{\expandafter\noexpand\csname @#1NomeGuerra\endcsname}}%
+  \expandafter\let\csname get#2Nome\endcsname\sind@tmp
+  \edef\sind@tmp{\noexpand\nomePessoa{\expandafter\noexpand\csname @#1Nome\endcsname}}%
+  \expandafter\let\csname get#2NomeSimples\endcsname\sind@tmp}
 
 \newcommand{\getDia}{\getDiaDocumento}
 \newcommand{\getMes}{\getMesDocumento}
@@ -514,18 +509,15 @@ end
 \newcommand{\getObjeto}{\@objeto}
 \newcommand{\getPrazo}{\@prazo}
 
-\newcommand{\getAutoridadeNome}{\nomeGuerra{\@autoridadeNome}{\@autoridadeNomeGuerra}}
-\newcommand{\getAutoridadeNomeSimples}{\nomePessoa{\@autoridadeNome}}
+\sind@papelNome{autoridade}{Autoridade}
 \newcommand{\getAutoridadePosto}{\@autoridadePosto}
 \newcommand{\getAutoridadeFuncao}{\@autoridadeFuncao}
 
-\newcommand{\getSindicanteNome}{\nomeGuerra{\@sindicanteNome}{\@sindicanteNomeGuerra}}
-\newcommand{\getSindicanteNomeSimples}{\nomePessoa{\@sindicanteNome}}
+\sind@papelNome{sindicante}{Sindicante}
 \newcommand{\getSindicantePosto}{\@sindicantePosto}
 \newcommand{\getSindicanteOM}{\@sindicanteOM}
 
-\newcommand{\getSindicadoNome}{\nomeGuerra{\@sindicadoNome}{\@sindicadoNomeGuerra}}
-\newcommand{\getSindicadoNomeSimples}{\nomePessoa{\@sindicadoNome}}
+\sind@papelNome{sindicado}{Sindicado}
 \newcommand{\getSindicadoNomeGuerraBruto}{\@sindicadoNomeGuerra}
 \newcommand{\getSindicadoNomeBruto}{\@sindicadoNome}
 \newcommand{\getSindicadoPosto}{\@sindicadoPosto}
@@ -540,13 +532,11 @@ end
 \newcommand{\getSindicadoCelular}{\@sindicadoCelular}
 \newcommand{\getSindicadoCPF}{\@sindicadoCPF}
 
-\newcommand{\getDenuncianteNome}{\nomeGuerra{\@denuncianteNome}{\@denuncianteNomeGuerra}}
-\newcommand{\getDenuncianteNomeSimples}{\nomePessoa{\@denuncianteNome}}
+\sind@papelNome{denunciante}{Denunciante}
 \newcommand{\getDenunciantePosto}{\@denunciantePosto}
 \newcommand{\getDenuncianteOM}{\@denuncianteOM}
 
-\newcommand{\getTestemunhaNome}{\nomeGuerra{\@testemunhaNome}{\@testemunhaNomeGuerra}}
-\newcommand{\getTestemunhaNomeSimples}{\nomePessoa{\@testemunhaNome}}
+\sind@papelNome{testemunha}{Testemunha}
 \newcommand{\getTestemunhaPosto}{\@testemunhaPosto}
 \newcommand{\getTestemunhaOM}{\@testemunhaOM}
 \newcommand{\getTestemunhaProfissao}{\@testemunhaProfissao}
@@ -559,18 +549,14 @@ end
 \newcommand{\getTestemunhaCelular}{\@testemunhaCelular}
 \newcommand{\getTestemunhaCPF}{\@testemunhaCPF}
 
-\newcommand{\getTestemunhaANome}{\nomeGuerra{\@testemunhaANome}{\@testemunhaANomeGuerra}}
-\newcommand{\getTestemunhaANomeSimples}{\nomePessoa{\@testemunhaANome}}
+\sind@papelNome{testemunhaA}{TestemunhaA}
 \newcommand{\getTestemunhaAPosto}{\@testemunhaAPosto}
-\newcommand{\getTestemunhaBNome}{\nomeGuerra{\@testemunhaBNome}{\@testemunhaBNomeGuerra}}
-\newcommand{\getTestemunhaBNomeSimples}{\nomePessoa{\@testemunhaBNome}}
+\sind@papelNome{testemunhaB}{TestemunhaB}
 \newcommand{\getTestemunhaBPosto}{\@testemunhaBPosto}
 
-\newcommand{\getTestemunhaInquiricaoNome}{\nomeGuerra{\@testemunhaInquiricaoNome}{\@testemunhaInquiricaoNomeGuerra}}
-\newcommand{\getTestemunhaInquiricaoNomeSimples}{\nomePessoa{\@testemunhaInquiricaoNome}}
+\sind@papelNome{testemunhaInquiricao}{TestemunhaInquiricao}
 \newcommand{\getTestemunhaInquiricaoPosto}{\@testemunhaInquiricaoPosto}
-\newcommand{\getTestemunhaInquiricaoBNome}{\nomeGuerra{\@testemunhaInquiricaoBNome}{\@testemunhaInquiricaoBNomeGuerra}}
-\newcommand{\getTestemunhaInquiricaoBNomeSimples}{\nomePessoa{\@testemunhaInquiricaoBNome}}
+\sind@papelNome{testemunhaInquiricaoB}{TestemunhaInquiricaoB}
 \newcommand{\getTestemunhaInquiricaoBPosto}{\@testemunhaInquiricaoBPosto}
 
 \newcommand{\getAdvogadoNome}{\nomePessoa{\@advogadoNome}}
@@ -580,26 +566,20 @@ end
 \newcommand{\getAdvogadoDenuncianteNomeSimples}{\getAdvogadoDenuncianteNome}
 \newcommand{\getAdvogadoDenuncianteOAB}{\@advogadoDenuncianteOAB}
 
-\newcommand{\getPeritoNome}{\nomeGuerra{\@peritoNome}{\@peritoNomeGuerra}}
-\newcommand{\getPeritoNomeSimples}{\nomePessoa{\@peritoNome}}
+\sind@papelNome{perito}{Perito}
 \newcommand{\getPeritoPosto}{\@peritoPosto}
 \newcommand{\getPeritoFuncao}{\@peritoFuncao}
 \newcommand{\getPeritoEspecialidade}{\@peritoEspecialidade}
-\newcommand{\getPeritoBNome}{\nomeGuerra{\@peritoBNome}{\@peritoBNomeGuerra}}
-\newcommand{\getPeritoBNomeSimples}{\nomePessoa{\@peritoBNome}}
+\sind@papelNome{peritoB}{PeritoB}
 \newcommand{\getPeritoBPosto}{\@peritoBPosto}
 
-\newcommand{\getEscrivaoNome}{\nomeGuerra{\@escrivaoNome}{\@escrivaoNomeGuerra}}
-\newcommand{\getEscrivaoNomeSimples}{\nomePessoa{\@escrivaoNome}}
+\sind@papelNome{escrivao}{Escrivao}
 \newcommand{\getEscrivaoPosto}{\@escrivaoPosto}
-\newcommand{\getSubstitutoNome}{\nomeGuerra{\@substitutoNome}{\@substitutoNomeGuerra}}
-\newcommand{\getSubstitutoNomeSimples}{\nomePessoa{\@substitutoNome}}
+\sind@papelNome{substituto}{Substituto}
 \newcommand{\getSubstitutoPosto}{\@substitutoPosto}
-\newcommand{\getInteressadoNome}{\nomeGuerra{\@interessadoNome}{\@interessadoNomeGuerra}}
-\newcommand{\getInteressadoNomeSimples}{\nomePessoa{\@interessadoNome}}
+\sind@papelNome{interessado}{Interessado}
 \newcommand{\getInteressadoPosto}{\@interessadoPosto}
-\newcommand{\getComandanteNome}{\nomeGuerra{\@comandanteNome}{\@comandanteNomeGuerra}}
-\newcommand{\getComandanteNomeSimples}{\nomePessoa{\@comandanteNome}}
+\sind@papelNome{comandante}{Comandante}
 \newcommand{\getComandantePosto}{\@comandantePosto}
 \newcommand{\getComandanteOM}{\@comandanteOM}
 \newcommand{\getLocalInquiricao}{\@localInquiricao}
