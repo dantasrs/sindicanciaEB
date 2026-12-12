@@ -4,6 +4,8 @@
 # e cada peça sai separada em geradas/, sem tocar em assinadas/.
 # Uso (da raiz do repositório): bash tests/acumulado.sh <pasta-do-motor>   (a pasta precisa se chamar sindicanciaEB)
 set -euo pipefail
+# shortcut: o contêiner do job de compilação não tem node; o job do pacote (runner com node) é quem roda este teste.
+command -v node >/dev/null || { echo "Aviso: sem node, acumulado.sh pulado."; exit 0; }
 raiz=$PWD
 motor=$(cd "$1" && pwd)
 caso=$(dirname "$motor")/sd-acumulado
