@@ -102,12 +102,14 @@ quer, clique em cancelar e use \textbf{Continuar o último caso}.
 \includegraphics[width=\linewidth]{imagens/tela-inicio.png}\\[2pt]
 {\small A primeira tela do assistente.}
 \end{minipage}\par\medskip
-\item Responda às perguntas do começo do caso, uma por tela: o rito (ordinário ou sumário), a
-natureza da sindicância e se ela é ostensiva ou sigilosa. Cada pergunta traz uma explicação logo
-abaixo do título. Clique em \textbf{Avançar} para ir adiante e em \textbf{Voltar} para corrigir.
+\item Responda às três perguntas do começo do caso, uma por tela: o rito (ordinário ou sumário), a
+natureza da sindicância e se ela é ostensiva ou sigilosa. As demais perguntas (quem preenche,
+escrivão, denunciante, quantas juntadas e despachos, dano ao erário, peças extras) aparecem depois, na
+peça que precisar delas.
+Cada pergunta traz uma explicação logo abaixo do título. Clique em \textbf{Avançar} para ir adiante e em \textbf{Voltar} para corrigir.
 \par\medskip\noindent\begin{minipage}{\linewidth}\centering
 \includegraphics[width=\linewidth]{imagens/tela-abertura.png}\\[2pt]
-{\small Uma pergunta do começo do caso. À esquerda, o roteiro mostra onde você está.}
+{\small A primeira pergunta do começo do caso. À esquerda, o roteiro mostra onde você está.}
 \end{minipage}\par\medskip
 \item Você chega à tela \textbf{Qual peça você vai fazer agora?}. Não precisa preencher tudo de
 uma vez: o próximo passo é escolher a primeira peça, na seção seguinte.
@@ -117,7 +119,7 @@ O assistente salva o que você responde sozinho, só neste navegador e neste com
 assim, de vez em quando clique em \textbf{Baixar arquivo do caso}, no alto da página, e guarde o
 arquivo num lugar seu: é a sua cópia de segurança.
 
-\section{Fazer a próxima peça}
+\section{Fazer a próxima peça}\label{sec:proxima}
 
 Repita estes passos a cada peça da sindicância (a capa, o termo de abertura, uma notificação, uma
 oitiva...). Você escolhe a peça da vez e não precisa ter feito as anteriores.
@@ -142,11 +144,13 @@ assim mesmo e voltar depois.
 \item Clique no botão grande da tela. No Chrome ou no Edge ele se chama \textbf{Criar a pasta do
 caso e gravar}: escolha a pasta onde está a pasta do programa, dê um nome à pasta do caso e permita
 a gravação. Nos outros navegadores o botão é \textbf{Gerar arquivos (.zip)}: dê um nome, baixe o
-arquivo e extraia-o ao lado da pasta do programa. Nas peças seguintes, o botão passa a ser
+arquivo e extraia-o ao lado da pasta do programa. (No Chrome ou no Edge, o botão \textbf{Baixar em
+um arquivo .zip} faz o mesmo.) Nas peças seguintes, o botão passa a ser
 \textbf{Gravar na pasta do caso}.
 \item Abra a pasta do caso e dê dois cliques no atalho que monta o PDF do seu sistema: o arquivo
 que termina em \texttt{.bat} no Windows, \texttt{.command} no macOS e \texttt{.sh} no Linux. Na
-primeira vez, aguarde um ou dois minutos a mais.
+primeira vez, aguarde um ou dois minutos a mais. Se o sistema bloquear o atalho, veja a
+seção~\ref{sec:imprimir}.
 \item Pronto: os PDFs ficam na pasta \texttt{geradas} do caso. \texttt{main.pdf} reúne os autos
 completos e há um PDF para cada peça, como \texttt{01\_capa.pdf}.
 \item Para a peça seguinte, volte ao assistente e clique em \textbf{Escolher a peça}, no roteiro
@@ -169,11 +173,8 @@ espera por você.
 \item Na primeira tela, clique em \emph{Continuar o último caso}. Você volta à pergunta em que parou.
   No Chrome ou no Edge, também dá para clicar em \emph{Abrir pasta do caso} e escolher a pasta da
   sindicância.
-\item Quer fazer outra peça? Na tela \emph{Qual peça você vai fazer agora?}, escolha a peça. Ao lado
-  de cada uma aparece \emph{Feita} ou \emph{Não feita}. Você não precisa ter feito as anteriores.
-\item Quer corrigir um dado geral (autoridade, sindicado, OM, portaria)? Nessa mesma tela, clique em
-  \emph{Dados do caso}. Você preenche esses dados uma só vez; as peças só perguntam o que ainda
-  estiver em branco.
+\item Para fazer outra peça, siga a seção~\ref{sec:proxima}. Para corrigir um dado geral
+  (autoridade, sindicado, OM, portaria), clique em \emph{Dados do caso} na mesma tela.
 \end{enumerate}
 
 \begin{center}
@@ -203,18 +204,15 @@ caso} ou \emph{Abrir caso}.
 \section{Imprimir e assinar}\label{sec:imprimir}
 
 Antes de gerar o PDF, o assistente confere o que falta. Depois, o programa monta os documentos
-numa pasta do seu computador.
+numa pasta do seu computador. Esta seção detalha o fim do caminho da seção~\ref{sec:proxima}.
 
 \begin{enumerate}
 \item No alto da página, clique em \emph{Conferir e gerar arquivos}. A lista mostra o que merece
   atenção: campos sem resposta, datas fora da ordem, números repetidos e textos ainda por preencher.
   Em cada item, \emph{Ir para este campo} leva você direto à pergunta. Você também pode seguir
   mesmo assim.
-\item Clique em \emph{Criar a pasta do caso e gravar} (na próxima vez, \emph{Gravar na pasta do caso}).
-  Escolha a pasta onde está a pasta \arquivo{sindicanciaEB} (o programa) e dê um nome à pasta do
-  caso. O navegador pede permissão para gravar: permita.
-\item Se o seu navegador não grava direto na pasta, o botão é \emph{Gerar arquivos}. Ele baixa um
-  arquivo \arquivo{.zip}: extraia-o na mesma pasta onde está a \arquivo{sindicanciaEB}.
+\item Grave os arquivos como na seção~\ref{sec:proxima} (botão \emph{Criar a pasta do caso e gravar}
+  ou \emph{Gerar arquivos (.zip)}, conforme o navegador).
 \item Se houver juntadas sem o PDF anexado, ponha cada PDF na pasta \arquivo{documentos}, dentro da
   pasta \arquivo{entrada} do caso, com os nomes \arquivo{docjuntada1.pdf}, \arquivo{docjuntada2.pdf} e
   assim por diante.
@@ -273,7 +271,8 @@ escolha \emph{Executar} (em alguns, \emph{Executar no terminal}). Se o arquivo a
 texto, feche-o, clique com o botão direito no arquivo e escolha \emph{Executar}, ou \emph{Abrir
 com} e o item que executa programas. Se nada disso funcionar, peça ajuda a quem mantém o programa.
 
-\subsection*{Dados pessoais e onde ficam os arquivos}
+% ====================================================================
+\section{Dados pessoais e onde ficam os arquivos}\label{sec:dados-pessoais}
 
 \begin{itemize}
 \item O caso tem nomes, CPF e outros dados de pessoas. Guarde a pasta do caso só no seu computador,

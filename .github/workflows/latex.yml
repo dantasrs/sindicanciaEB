@@ -116,7 +116,9 @@ jobs:
           merge-multiple: true
 
       - name: Extrair o texto da versão do CHANGELOG
-        run: bash ferramentas/notas-da-versao.sh "${{ github.ref_name }}" > notas-da-versao.md
+        env:
+          VERSAO: ${{ github.ref_name }}
+        run: bash ferramentas/notas-da-versao.sh "$VERSAO" > notas-da-versao.md
 
       - name: Publicar release
         uses: softprops/action-gh-release@v2

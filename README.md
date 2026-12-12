@@ -19,8 +19,8 @@ Na página de [versões](https://github.com/dantasrs/sindicanciaEB/releases/late
 ### Três passos para começar
 
 1. Extraia o arquivo numa pasta sua, fora de pastas compartilhadas: ela vai guardar os dados do caso.
-2. Dê dois cliques em `ABRIR-ASSISTENTE.html` e responda às perguntas. No fim, ele grava os arquivos na própria pasta.
-3. Dê dois cliques no atalho do seu sistema (`compilar.bat`, `compilar.command` ou `compilar.sh`). O PDF dos autos aparece na pasta, com um PDF para cada peça.
+2. Dê dois cliques em `ABRIR-ASSISTENTE.html` e responda às perguntas. No fim, no Chrome ou no Edge, ele cria a pasta do caso ao lado da pasta do programa e grava os arquivos nela; em outros navegadores, baixa um arquivo .zip para você extrair ao lado da pasta do programa.
+3. Dê dois cliques no atalho do seu sistema (`compilar.bat`, `compilar.command` ou `compilar.sh`), dentro da pasta do caso. O PDF dos autos aparece na pasta `geradas` do caso, com um PDF para cada peça.
 
 Os detalhes, tarefa por tarefa, estão no manual (`sindicanciaEB-manual.pdf`). O `LEIA-ME.txt`, dentro do pacote, resume o começo.
 
