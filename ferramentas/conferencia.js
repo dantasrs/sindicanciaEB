@@ -37,7 +37,7 @@
         if (maior && valor < maior.valor) itens.push({ ...base, tipo: "data", texto: "Data " + dataBr(valor) + " é anterior à de \"" + maior.peca + "\" (" + dataBr(maior.valor) + "). As peças seguem a ordem do rito." });
         else maior = { valor, peca };
       }
-      const s = respostas[c.id] !== undefined && serie(c);   // só o que a pessoa digitou: o valor de exemplo do modelo se repete
+      const s = respostas[c.id] !== undefined && serie(c, respostas);   // só o que a pessoa digitou: o valor de exemplo do modelo se repete
       if (s) {
         const k = s + "|" + valor.toLowerCase();
         if (!series.has(k)) series.set(k, []);

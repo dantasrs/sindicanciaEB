@@ -249,6 +249,10 @@
     despachoTexto: { tipo: "longo", editor: "bloco", rotulo: "O que o sindicante determina neste despacho?", ajuda: "Escreva em tom de ordem: \"Oficie-se...\", \"Notifique-se...\", \"Junte-se...\". O texto do anexo é só um exemplo (art. 43)." },
 
     // Notificações
+    notificacaoTipo: { tipo: "escolha", rotulo: "Para quem vai esta notificação?", opcoes: [["diex", "Para um militar (sai como DIEx)"], ["oficio", "Para pessoa ou órgão externo (sai como Ofício)"]],
+      ajuda: "Define o cabeçalho do documento e a numeração: o número sugerido segue a sequência dos DIEx ou a dos Ofícios. A resposta vem sugerida pela forma de entrega; troque se precisar." },
+    notificacaoDebitoTipo: { tipo: "escolha", rotulo: "Para quem vai esta notificação?", opcoes: [["diex", "Para um militar (sai como DIEx)"], ["oficio", "Para pessoa ou órgão externo (sai como Ofício)"]],
+      ajuda: "Define o cabeçalho do documento e a numeração: o número sugerido segue a sequência dos DIEx ou a dos Ofícios. A resposta vem sugerida pela forma de entrega; troque se precisar." },
     notificacaoNumero: { rotulo: "Número da notificação" },
     notificacaoAnexos: { tipo: "longo", editor: "linha", contexto: ["Anexo:",""], rotulo: "O que acompanha a notificação?", ajuda: "Normalmente, cópia da portaria e dos documentos que deram origem à sindicância." },
     notificacaoLocalVista: { rotulo: "Onde o sindicado pode ver os autos?" },

@@ -508,6 +508,25 @@ ampla defesa%
 \newcommand{\getNotificacaoAntecedenciaDiasUteis}{\@notificacaoAntecedenciaDiasUteis}
 \newcommand{\getNotificacaoFatosEspecificos}{\@notificacaoFatosEspecificos}
 \newcommand{\getNotificacaoFormaCiencia}{\@notificacaoFormaCiencia}
+% Para quem vai a notificação: "diex" (militar, padrão) ou "oficio" (pessoa ou órgão externo). Define o
+% cabeçalho e o número em branco (\proximoDiex ou \proximoOficio). Volta a "diex" após cada peça.
+\gdef\@notificacaoTipo{diex}
+\newcommand{\notificacaoTipo}[1]{\gdef\@notificacaoTipo{#1}}
+\newcommand{\notificacaoTipoDoCampo}[1]{\edef\sind@tipoNot{\ValorCampo{#1}}\expandafter\notificacaoTipo\expandafter{\sind@tipoNot}}
+\newcommand{\getNotificacaoTipo}{\@notificacaoTipo}
+\newcommand{\sind@notificacaoEhOficio}[2]{\ifdefstring{\@notificacaoTipo}{oficio}{#1}{#2}}
+\newcommand{\sind@validarTipoNotificacao}[1]{%
+  \ifdefstring{#1}{diex}{}{\ifdefstring{#1}{oficio}{}{%
+    \ClassError{sindicancia}{Tipo de notificacao invalido: #1}{Use diex ou oficio.}}}%
+}
+\newcommand{\RotuloDocNotificacao}{\sind@validarTipoNotificacao{\@notificacaoTipo}\sind@notificacaoEhOficio{Ofício}{DIEx}}
+\newcommand{\sind@getNumeroNotificacao}[1]{\sind@notificacaoEhOficio{\sind@getNumeroOuProximoOficio{#1}}{\sind@getNumeroOuProximoDiex{#1}}}
+\newcommand{\sind@NumeroNotificacaoObrigatorio}[2]{\sind@notificacaoEhOficio{\CampoObrigatorioRawOuProximoOficio{#1}{#2}}{\CampoObrigatorioRawOuProximoDiex{#1}{#2}}}
+% Cabeçalho da notificação prévia: igual ao \diex, ou ao \oficio quando a notificação vai a pessoa ou órgão externo.
+\NewDocumentCommand{\NotificacaoCabecalho}{m o}{%
+  \sind@validarTipoNotificacao{\@notificacaoTipo}%
+  \sind@notificacaoEhOficio{\IfValueTF{#2}{\oficio{#1}[#2]}{\oficio{#1}}}{\IfValueTF{#2}{\diex{#1}[#2]}{\diex{#1}}}%
+}
 % art. 32: "direta" ou "comandante" (por intermédio do Cmt, Ch ou Dir da OM do sindicado).
 \newcommand{\TextoCanalNotificacao}{%
   \ifdefstring{\@notificacaoCanal}{comandante}{, por intermédio do comandante, chefe ou diretor de sua organização militar,}{}%

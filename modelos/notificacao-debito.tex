@@ -9,10 +9,12 @@
 \thispagestyle{empty}
 \cabecalhoInstitucional
 \vspace{1.5em}
+\SeCampoVazio{notificacaoDebitoTipo}{%
 \begin{center}
   \textbf{NOTIFICAÇÃO Nº \ValorCampo{notificacaoDebitoNumero}}\\
   NUP: \getNup
-\end{center}
+\end{center}}%
+\SeCampoPreenchido{notificacaoDebitoTipo}{\notificacaoTipoDoCampo{notificacaoDebitoTipo}\NotificacaoCabecalho{\ValorCampo{notificacaoDebitoNumero}}\par}%
 \begin{flushright}\localData\end{flushright}
 \noindent Sr(a) \ValorCampo{responsavelNome}\\
 CPF: \ValorCampo{responsavelCPF}\\
