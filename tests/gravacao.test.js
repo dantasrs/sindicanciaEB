@@ -37,5 +37,21 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
   assert.ok(/gravar/i.test(msg("QuotaExceededError")) && /gravar/i.test(msg("Qualquer")));
   const falha = dirFalso(); falha.getFileHandle = async () => { throw Object.assign(new Error("x"), { name: "NotAllowedError" }); };
   await assert.rejects(G.gravar(falha, arquivos), (e) => /permiss/i.test(G.mensagemErro(e)));
+  // Falha no meio: main.tex fica por último e a mensagem diz o que já foi gravado.
+  {
+    const raiz2 = dirFalso();
+    const arqs = [{ nome: "main.tex", texto: "m" }, { nome: "dados/a.tex", texto: "a" }, { nome: "dados/b.tex", texto: "b" }];
+    const orig = raiz2.getDirectoryHandle.bind(raiz2);
+    raiz2.getDirectoryHandle = async (n, o) => { const d = await orig(n, o); const g = d.getFileHandle.bind(d); d.getFileHandle = async (f, oo) => { if (f === "b.tex") throw Object.assign(new Error("x"), { name: "QuotaExceededError" }); return g(f, oo); }; return d; };
+    let erro;
+    try { await G.gravar(raiz2, arqs); } catch (e) { erro = e; }
+    assert.ok(erro, "deveria falhar");
+    assert.strictEqual(raiz2.arvore["main.tex"], undefined, "main.tex não é gravado antes dos demais");
+    const m = G.mensagemErro(erro);
+    assert.ok(/dados\/a\.tex/.test(m) && /refeita|refaça|de novo/i.test(m) && /versões diferentes/.test(m), m);
+    assert.ok(G.mensagemErro(Object.assign(new Error("x"), { name: "AbortError" })).includes("Nada foi gravado"));
+    const ok = dirFalso(); await G.gravar(ok, arqs);
+    assert.deepStrictEqual(Object.keys(ok.arvore), ["dados", "main.tex"], "main.tex por último");
+  }
   console.log("gravacao: ok");
 })();

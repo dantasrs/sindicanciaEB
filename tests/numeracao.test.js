@@ -82,6 +82,15 @@ let rr = { [pv.id]: "20/2026", [pvT.id]: "oficio", [of1.id]: "30/2026", [slT.id]
 assert.strictEqual(M.numeracao(todos, rr, modelos).sugestao[sl.id], "31/2026");
 rr = { ...rr, [slT.id]: "diex" };
 assert.notStrictEqual(M.numeracao(todos, rr, modelos).sugestao[sl.id], "31/2026");
+// Tipo ainda só sugerido pelo canal (AR -> Ofício): o número já conta na série Ofício, no registro e na série do campo.
+{
+  const r0 = { "notificacaoPrevia|notificacaoCanal|0": "ar", [pv.id]: "20/2026" };
+  const n0 = M.numeracao(todos, r0, modelos);
+  assert.notStrictEqual(n0.registro.diex, "20/2026");
+  assert.deepStrictEqual(n0.registro, M.numeracao(todos, { ...r0, [pvT.id]: "oficio" }, modelos).registro, "igual a responder Ofício");
+  assert.strictEqual(M.serieDoCampo("notificacaoNumero", r0, "notificacaoPrevia"), "oficio");
+  assert.strictEqual(M.serieDoCampo("notificacaoNumero", { ...r0, [pvT.id]: "diex" }, "notificacaoPrevia"), "diex", "resposta vence a sugestão");
+}
 // O mesmo número em DIEx e em Ofício não é repetição; o campo da pergunta não é número.
 assert.strictEqual(M.serieDoCampo("notificacaoTipo", {}, "notificacaoPrevia"), null);
 // Rascunho antigo, sem a resposta nova, gera o que gerava: DIEx (e título antigo na Notificação do Débito), mesmo com canal por Ofício.

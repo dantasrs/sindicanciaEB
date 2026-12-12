@@ -103,6 +103,9 @@ const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODEL
 let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
+// Há PDFs anexados que ainda não foram entregues (.zip gerado ou pasta gravada). O salvamento automático não mexe nisto.
+let pdfsPendentes = false;
+const limparAnexos = () => { for (const k of Object.keys(anexos)) delete anexos[k]; pdfsPendentes = false; };
 
 function reconstruir(idAtual) {
   telas = M.telas(caso, modelos);
@@ -310,11 +313,11 @@ function blocoAnexo(k) {
       const novo = { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
       const erro = Anexos.problema(novo);
       if (erro) return atualizar(erro);
-      anexos[k] = novo; alterado = true; atualizar();
+      anexos[k] = novo; alterado = true; pdfsPendentes = true; atualizar();
     });
     inp.click();
   });
-  remover.addEventListener("click", () => { delete anexos[k]; alterado = true; atualizar(); escolher.focus(); });
+  remover.addEventListener("click", () => { delete anexos[k]; alterado = true; pdfsPendentes = Object.keys(anexos).length > 0; atualizar(); escolher.focus(); });
   atualizar();
   return el("div", { className: "argumento" }, el("span", { textContent: "PDF do documento juntado" }), el("div", { className: "acoes", style: "margin-top:.3rem" }, escolher, remover), estado,
     el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem na cópia de segurança. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
@@ -494,7 +497,7 @@ function salvarAuto() {
 document.getElementById("apagar").addEventListener("click", () => {
   if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado a cópia de segurança, elas serão perdidas.")) return;
   Arm.apagar(armazem);
-  caso = {}; respostas = {}; pos = 0; alterado = false;
+  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos();
   reconstruir(null); desenhar();
   document.getElementById("situacao").textContent = "Dados apagados."; avisoCopia("");
 });
@@ -508,8 +511,9 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
   const r = Arm.restaurar(await f.text());
   if (r) {
-    caso = r.caso; respostas = r.respostas; reconstruir(r.tela); desenhar();
-    avisoCopia("Cópia de segurança aberta. Ela não traz os PDFs das juntadas: se você já tinha anexado algum, anexe de novo na etapa de cada juntada.");
+    const tinha = Object.keys(anexos).length > 0;
+    caso = r.caso; respostas = r.respostas; limparAnexos(); reconstruir(r.tela); desenhar();
+    avisoCopia("Cópia de segurança aberta. Ela não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
   } else avisoCopia("Este arquivo não é uma cópia de segurança do assistente. Nada foi alterado.");
   e.target.value = "";
 });
@@ -527,6 +531,7 @@ async function gravarNaPasta() {
     const arquivos = arquivosGerados(), repetidos = await Gravacao.existentes(raiz, arquivos);
     if (repetidos.length && !confirm("Estes arquivos já existem na pasta e serão substituídos:\n\n" + repetidos.join("\n") + "\n\nSubstituir?")) return resultado("Nada foi gravado. Os arquivos existentes continuam como estavam.");
     await Gravacao.gravar(raiz, arquivos);
+    pdfsPendentes = false;
     resultado(arquivos.length + " arquivo(s) gravado(s) na pasta \"" + raiz.name + "\". Agora siga o próximo passo: dois cliques no atalho que monta o PDF.");
   } catch (e) { resultado(Gravacao.mensagemErro(e)); }
 }
@@ -535,9 +540,10 @@ function baixarZip() {
   const arquivos = arquivosGerados();
   arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+  pdfsPendentes = false;
 }
 document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); });
-window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado) e.preventDefault(); });
+window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado || pdfsPendentes) e.preventDefault(); });
 
 const salvo = Arm.carregar(armazem);
 if (salvo) { caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela); } else reconstruir(null);
