@@ -30,7 +30,7 @@
   // main.tex por último: se a gravação parar no meio, o main antigo não aponta para dados novos pela metade.
   // Em caso de erro, e.gravados lista o que já foi escrito (mensagemErro o menciona).
   async function gravar(raiz, arquivos) {
-    const ordem = [...arquivos.filter((a) => a.nome !== "main.tex"), ...arquivos.filter((a) => a.nome === "main.tex")], gravados = [];
+    const ehMain = (a) => /(^|\/)main\.tex$/.test(a.nome), ordem = [...arquivos.filter((a) => !ehMain(a)), ...arquivos.filter(ehMain)], gravados = [];
     for (const a of ordem) {
       try {
         const partes = a.nome.split("/"), nome = partes.pop(), d = await pasta(raiz, partes, true);
@@ -42,7 +42,51 @@
     }
   }
 
+  // ---- Caso em pasta: <mãe>/sindicanciaEB (motor) e <mãe>/<caso>/{entrada,geradas,assinadas/antigos,caso.json,compilar.*} ----
+  const falha = (name, message) => Object.assign(new Error(message), { name });
+  async function lerArquivo(dir, partes) {
+    const d = await pasta(dir, partes.slice(0, -1), false);
+    if (!d || !(await existe(d, "getFileHandle", partes[partes.length - 1]))) return null;
+    return new Uint8Array(await (await (await d.getFileHandle(partes[partes.length - 1])).getFile()).arrayBuffer());
+  }
+  const ATALHOS = ["compilar.sh", "compilar.command", "compilar.bat"];
+
+  // Confere o motor ao lado do caso. Devolve { versao, atalhos } ou lança MotorAusente.
+  async function motorAoLado(mae) {
+    const f = (...p) => lerArquivo(mae, ["sindicanciaEB", ...p]);
+    const [cls, versao, ...bytes] = await Promise.all([f("sindicancia.cls"), f("VERSAO.txt"), ...ATALHOS.map((n) => f("caso", n))]);
+    if (!cls || !versao || bytes.some((b) => !b)) throw falha("MotorAusente", "Não encontrei a pasta sindicanciaEB (o programa) dentro da pasta que você escolheu. Extraia o pacote do programa nessa mesma pasta, ou escolha a pasta onde ele está, e tente de novo. Nada foi gravado.");
+    return { versao: new TextDecoder().decode(versao).split(/\r?\n/)[0].trim(), atalhos: ATALHOS.map((nome, i) => ({ nome, bytes: bytes[i] })) };
+  }
+
+  // O caso aberto numa pasta: texto do caso.json, ou null se a pasta não for de um caso.
+  async function lerCaso(pastaCaso) {
+    const b = await lerArquivo(pastaCaso, ["caso.json"]);
+    return b && new TextDecoder().decode(b);
+  }
+
+  // Grava a entrada, os atalhos (extras) e, por último, o caso.json. Só cria e substitui; nunca apaga,
+  // e recusa qualquer nome que caia em assinadas/ (o motor nunca grava ali).
+  async function gravarCaso(pastaCaso, entrada, textoCaso, extras = []) {
+    const todos = [...entrada.map((a) => ({ ...a, nome: "entrada/" + a.nome })), ...extras];
+    for (const a of todos) if (/(^|\/)\.\.?(\/|$)/.test(a.nome) || /^(assinadas)(\/|$)/i.test(a.nome)) throw falha("NomeInvalido", "Nome de arquivo não permitido: " + a.nome);
+    for (const d of [["geradas"], ["assinadas", "antigos"]]) await pasta(pastaCaso, d, true);
+    await gravar(pastaCaso, [...todos, { nome: "caso.json", texto: textoCaso }]);
+  }
+
+  // Cria a pasta do caso dentro da pasta mãe (que precisa ter o motor). Nunca reaproveita uma pasta que já tem caso.
+  async function criarCaso(mae, nome, entrada, textoCaso) {
+    nome = String(nome || "").trim();
+    if (!nome || nome === "." || nome === ".." || /[\\/:*?"<>|]/.test(nome)) throw falha("NomeInvalido", "Escolha outro nome para a pasta do caso: não use barras nem os sinais : * ? \" < > |.");
+    const { atalhos } = await motorAoLado(mae);
+    if (await existe(mae, "getDirectoryHandle", nome)) throw falha("CasoExistente", "Já existe uma pasta chamada \"" + nome + "\" aí. Escolha outro nome para este caso, ou abra a pasta existente. Nada foi gravado.");
+    const pastaCaso = await mae.getDirectoryHandle(nome, { create: true });
+    await gravarCaso(pastaCaso, entrada, textoCaso, atalhos);
+    return pastaCaso;
+  }
+
   function mensagemErro(e) {
+    if (e && (e.name === "MotorAusente" || e.name === "NomeInvalido" || e.name === "CasoExistente")) return e.message;
     const m = mensagemBase(e), g = (e && e.gravados) || [];
     return g.length ? m + " Já foram gravados: " + g.join(", ") + ". A pasta pode estar com arquivos de versões diferentes: grave tudo de novo (ou refaça a pasta com o .zip) antes de montar o PDF." : m;
   }
@@ -54,7 +98,7 @@
     return "Não foi possível gravar os arquivos nesta pasta (o disco pode estar cheio, ou algum arquivo estar aberto em outro programa). Feche os outros programas e tente de novo, ou baixe o .zip.";
   }
 
-  const api = { pareceRaiz, existentes, gravar, mensagemErro };
+  const api = { pareceRaiz, existentes, gravar, motorAoLado, lerCaso, gravarCaso, criarCaso, mensagemErro };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Gravacao = api;
 })(this);
