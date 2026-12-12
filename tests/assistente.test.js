@@ -110,6 +110,26 @@ for (const t of ["**a** b *c* __d__", "- x\n- y\n\n1. z", "2 \\* 3 \\_ \\\\", "\
 }
 const despachoCfg = require("../ferramentas/roteiro.js").PERGUNTAS.despachoTexto;
 assert.strictEqual(despachoCfg.editor, "bloco");
+// Todos os campos longos têm editor (#77): bloco (parágrafos e listas) ou linha (meio de frase, com o trecho em volta).
+{
+  const P = require("../ferramentas/roteiro.js").PERGUNTAS;
+  const longos = Object.entries(P).filter(([, c]) => c.tipo === "longo");
+  assert.strictEqual(longos.length, 60);
+  for (const [k, c] of longos) {
+    assert.ok(c.editor === "bloco" || c.editor === "linha", "campo longo sem editor: " + k);
+    if (c.editor === "linha") assert.ok(Array.isArray(c.contexto) && c.contexto.length === 2 && c.contexto.every((t) => typeof t === "string") && (c.contexto[0] || c.contexto[1]), "campo linha sem trecho em volta: " + k);
+  }
+  for (const k of ["despachoTexto", "diexTexto", "oficioTexto", "relatorioIntroducao", "relatorioParteConclusiva", "manifestacaoDano"]) assert.strictEqual(P[k].editor, "bloco", k);
+  for (const k of ["objeto", "portariaSinteseFatos", "prorrogacaoJustificativa", "inquiricaoTestemunhaRelato", "matrizNexo"]) assert.strictEqual(P[k].editor, "linha", k);
+  // Rascunho antigo (texto sem formatação) gera os mesmos arquivos de antes.
+  const antes = Object.fromEntries(longos.map(([k, c]) => [k, c.editor]));
+  for (const [k] of longos) delete P[k].editor;
+  const semEditor = M.gerar(caso, respostas, modelos);
+  for (const [k, e] of Object.entries(antes)) P[k].editor = e;
+  const comEditor = M.gerar(caso, respostas, modelos);
+  assert.deepStrictEqual(comEditor, semEditor, "rascunho antigo mudou de saída com o editor");
+  assert.strictEqual(M.formatar({ cfg: P.inquiricaoTestemunhaRelato, args: [""] }, "disse que **viu**"), "disse que \\textbf{viu}. ");
+}
 const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
 const telaFim = fs.readFileSync("ferramentas/assistente.html", "utf8").match(/function telaFim\(\)[\s\S]*?\n\}/)[0];

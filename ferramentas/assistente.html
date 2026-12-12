@@ -36,7 +36,8 @@
   .barra-editor { display: flex; gap: .3rem; flex-wrap: wrap; margin: 0 0 .4rem; }
   .barra-editor button { padding: .3rem .6rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--cartao); color: var(--texto); font: inherit; font-size: .88rem; cursor: pointer; }
   .barra-editor button[aria-pressed="true"] { border-color: var(--destaque); background: var(--fundo); outline: 1px solid var(--destaque); }
-  .barra-editor button:disabled { opacity: .5; cursor: not-allowed; }
+  .contexto { margin: .5rem 0; padding: .5rem .65rem; border-left: 3px solid var(--borda); color: var(--suave); font-size: .92em; }
+.barra-editor button:disabled { opacity: .5; cursor: not-allowed; }
   .editor { min-height: 10rem; padding: .55rem .65rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--cartao); color: var(--texto); overflow: auto; }
   .editor p { margin: 0 0 .6rem; } .editor ul, .editor ol { margin: 0 0 .6rem; padding-left: 1.6rem; }
   .opcao { display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .8rem; border: 1px solid var(--borda); border-radius: 6px; margin: 0 0 .5rem; cursor: pointer; }
@@ -130,7 +131,7 @@ function desenharRoteiro() {
 }
 
 // ---------------- Editor de texto (campos de texto longo) ----------------
-function criarEditor(valor, modo, idRotulo) {
+function criarEditor(valor, modo, idRotulo, contexto) {
   const bloco = modo === "bloco";
   const ed = el("div", { className: "editor", contentEditable: "true", tabIndex: 0 });
   ed.setAttribute("role", "textbox"); ed.setAttribute("aria-multiline", "true"); ed.setAttribute("aria-labelledby", idRotulo);
@@ -182,7 +183,7 @@ function criarEditor(valor, modo, idRotulo) {
     return blocos;
   };
   const comandos = [["Negrito", "bold", "N", "Negrito (Ctrl+B)"], ["Itálico", "italic", "I", "Itálico (Ctrl+I)"], ["Sublinhado", "underline", "S", "Sublinhado (Ctrl+U)"]];
-  if (bloco) comandos.push(["Lista com marcadores", "insertUnorderedList", "•", "Lista com marcadores"], ["Lista numerada", "insertOrderedList", "1.", "Lista numerada"]);
+  comandos.push(["Novo parágrafo", "insertParagraph", "¶", "Novo parágrafo (Enter)"], ["Lista com marcadores", "insertUnorderedList", "•", "Lista com marcadores"], ["Lista numerada", "insertOrderedList", "1.", "Lista numerada"]);
   comandos.push(["Desfazer", "undo", "↶", "Desfazer (Ctrl+Z)"], ["Refazer", "redo", "↷", "Refazer (Ctrl+Y)"]);
   const barra = el("div", { className: "barra-editor", role: "toolbar" });
   barra.setAttribute("aria-label", "Formatação do texto");
@@ -190,6 +191,7 @@ function criarEditor(valor, modo, idRotulo) {
   for (const [nome, cmd, icone, dica] of comandos) {
     const b = el("button", { type: "button", textContent: icone + " " + nome, title: dica });
     b.setAttribute("aria-label", dica);
+    if (!bloco && /^insert/.test(cmd)) { b.disabled = true; b.title = nome + ": este texto entra no meio de uma frase"; b.setAttribute("aria-label", b.title); }
     b.addEventListener("mousedown", (e) => e.preventDefault());
     b.addEventListener("click", () => { ed.focus(); document.execCommand(cmd); atualizar(); });
     botoes.push([b, cmd]); barra.append(b);
@@ -201,12 +203,14 @@ function criarEditor(valor, modo, idRotulo) {
     try { inserir(await navigator.clipboard.readText()); } catch { alert("O navegador não deixou colar por este botão. Use Ctrl+V, que cola só o texto."); }
   });
   barra.append(colar);
+  const nota = bloco ? [] : [el("p", { className: "aviso", textContent: "Os botões de parágrafo e de lista estão desativados: este texto entra no meio de uma frase." })];
+  const trecho = contexto ? [el("p", { className: "contexto" }, el("span", { textContent: "No documento fica assim: " }), el("em", { textContent: contexto[0] + " " }), el("strong", { textContent: "[seu texto]" }), el("em", { textContent: " " + contexto[1] }))] : [];
   const inserir = (t) => document.execCommand("insertText", false, bloco ? t : t.replace(/\s*\n\s*/g, " "));
-  const atualizar = () => { for (const [b, cmd] of botoes) if (/^(bold|italic|underline|insert)/.test(cmd)) b.setAttribute("aria-pressed", String(document.queryCommandState(cmd))); };
+  const atualizar = () => { for (const [b, cmd] of botoes) if (/^(bold|italic|underline|insertUn|insertOr)/.test(cmd)) b.setAttribute("aria-pressed", String(document.queryCommandState(cmd))); };
   ed.addEventListener("paste", (e) => { e.preventDefault(); inserir(e.clipboardData.getData("text/plain")); });
   ed.addEventListener("keydown", (e) => { if (e.key === "Enter" && !bloco) e.preventDefault(); });
   ed.addEventListener("keyup", atualizar); ed.addEventListener("mouseup", atualizar);
-  return { elementos: [barra, ed], ler: () => M.arvoreParaMarkdown(lerArvore()) };
+  return { elementos: [barra, ...nota, ed, ...trecho], ler: () => M.arvoreParaMarkdown(lerArvore()) };
 }
 
 // ---------------- Telas ----------------
@@ -330,7 +334,7 @@ function telaCampo(c) {
     ler = () => guardar(c.id, (grupo.querySelector("input:checked") || {}).value);
   } else {
     if (cfg.editor) {
-      const ed = criarEditor(M.valorInicial(c, respostas), cfg.editor, "rotulo-campo");
+      const ed = criarEditor(M.valorInicial(c, respostas), cfg.editor, "rotulo-campo", cfg.contexto);
       partes.push(...ed.elementos);
       const ex = M.exemplo(c);
       if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
