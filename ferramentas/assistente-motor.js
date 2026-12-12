@@ -135,7 +135,9 @@
     vistaAlegacoesNumero: "notificacaoTipo", notificacaoSolucaoNumero: "notificacaoTipo", notificacaoDebitoNumero: "notificacaoDebitoTipo" };
   // chave: a peça do campo (inst.chave), para achar a resposta dela. Sem resposta, vale o padrão antigo.
   function serieDoCampo(nome, respostas, chave) {
-    const tipo = TIPO_DO_NUMERO[nome] && respostas && respostas[chave + "|" + TIPO_DO_NUMERO[nome] + "|0"];
+    let tipo = TIPO_DO_NUMERO[nome] && respostas && respostas[chave + "|" + TIPO_DO_NUMERO[nome] + "|0"];
+    // Pergunta ainda sem resposta: vale o tipo sugerido pelo canal (o mesmo que a tela mostra), exceto no débito.
+    if (tipo === undefined && respostas && TIPO_DO_NUMERO[nome] === "notificacaoTipo") tipo = tipoSugerido(chave, respostas);
     return tipo === "diex" || tipo === "oficio" ? tipo : SERIE_DO_CAMPO[nome] || null;
   }
   // Sugestão da pergunta DIEx ou Ofício, pela forma de entrega: postal, e-mail e edital -> Ofício. Peças sem a
@@ -195,23 +197,24 @@
   // grava se o usuário avançar com ela. Assim gerar() e o rascunho (versão 1) não mudam.
   // Fica de fora: datas, *Numero, textos longos/listas/perguntas, campos
   // de vários argumentos, dados da pessoa ouvida (testemunha) e qualquer peça repetida como origem
-  // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a última respondida
-  // (ordem de gravação em `respostas`).
+  // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a peça mais adiante
+  // no rito (ordem das telas do caso) que já tenha resposta.
   const PESSOAL = /^(testemunha|inquiricaoTestemunha|comparecimentoTestemunha|manifestacaoDefesaInquiricao)/;
   function reaproveitar(c, respostas, caso) {
     const tipo = c.cfg.tipo || "texto";
     if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
     if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
-    const porChave = {};
-    for (const i of instancias(caso)) porChave[i.chave] = i;
+    const ordem = {}, porChave = {};
+    instancias(caso).forEach((i, n) => { porChave[i.chave] = i; ordem[i.chave] = n; });
     const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);
-    let achado = null;
+    let achado = null, rank = -1;
     for (const id of Object.keys(respostas)) {
       const [chave, nome] = id.split("|");
       const v = respostas[id];
       if (nome !== c.nome || chave === c.inst.chave || typeof v !== "string" || !v.trim() || !ehEscolhaValida(v)) continue;
       const origem = porChave[chave];
-      if (!origem || origem.etapa.repetir) continue;
+      if (!origem || origem.etapa.repetir || ordem[chave] < rank) continue;
+      rank = ordem[chave];
       achado = { valor: v, origem: origem.titulo };
     }
     return achado;
@@ -294,8 +297,13 @@
   const runsLatex = (rs) => rs.map((r) => { let t = escaparTotal(r.s); if (r.u) t = "\\uline{" + t + "}"; if (r.i) t = "\\textit{" + t + "}"; if (r.b) t = "\\textbf{" + t + "}"; return t; }).join("");
 
   // modo "bloco": parágrafos e listas; "linha": uma frase só, sem lista.
-  function markdownParaLatex(md, modo) {
+  // pontoFinal: se o texto visível não terminar em . ; ! ?, o ponto entra dentro do último trecho (e da marca).
+  function markdownParaLatex(md, modo, pontoFinal) {
     const blocos = markdownParaArvore(md, modo);
+    if (pontoFinal && blocos.length) {
+      const u = blocos[blocos.length - 1], rs = u.t === "p" ? u.runs : u.itens[u.itens.length - 1], r = rs[rs.length - 1];
+      if (r && !/[.;!?]$/.test(r.s)) r.s += ".";
+    }
     const partes = blocos.map((b) => b.t === "p" ? runsLatex(b.runs)
       : "\\begin{" + (b.t === "ul" ? "itemize" : "enumerate") + "}\n" + b.itens.map((it) => "\\item{} " + runsLatex(it)).join("\n") + "\n\\end{" + (b.t === "ul" ? "itemize" : "enumerate") + "}");
     const s = partes.join("\n\n");
@@ -322,8 +330,7 @@
       }
       case "longo": {
         if (c.cfg.editor) {
-          let s = markdownParaLatex(valor, c.cfg.editor);
-          if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";
+          const s = markdownParaLatex(valor, c.cfg.editor, c.cfg.fraseSeguida);
           return c.cfg.fraseSeguida && s ? s + " " : s;
         }
         let s = escapar(String(valor).trim());

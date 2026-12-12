@@ -27,16 +27,26 @@
     return achados;
   }
 
+  // main.tex por último: se a gravação parar no meio, o main antigo não aponta para dados novos pela metade.
+  // Em caso de erro, e.gravados lista o que já foi escrito (mensagemErro o menciona).
   async function gravar(raiz, arquivos) {
-    for (const a of arquivos) {
-      const partes = a.nome.split("/"), nome = partes.pop(), d = await pasta(raiz, partes, true);
-      const w = await (await d.getFileHandle(nome, { create: true })).createWritable();
-      await w.write(a.bytes || new TextEncoder().encode(a.texto));
-      await w.close();
+    const ordem = [...arquivos.filter((a) => a.nome !== "main.tex"), ...arquivos.filter((a) => a.nome === "main.tex")], gravados = [];
+    for (const a of ordem) {
+      try {
+        const partes = a.nome.split("/"), nome = partes.pop(), d = await pasta(raiz, partes, true);
+        const w = await (await d.getFileHandle(nome, { create: true })).createWritable();
+        await w.write(a.bytes || new TextEncoder().encode(a.texto));
+        await w.close();
+        gravados.push(a.nome);
+      } catch (e) { if (e && typeof e === "object") e.gravados = gravados; throw e; }
     }
   }
 
   function mensagemErro(e) {
+    const m = mensagemBase(e), g = (e && e.gravados) || [];
+    return g.length ? m + " Já foram gravados: " + g.join(", ") + ". A pasta pode estar com arquivos de versões diferentes: grave tudo de novo (ou refaça a pasta com o .zip) antes de montar o PDF." : m;
+  }
+  function mensagemBase(e) {
     const n = e && e.name;
     if (n === "AbortError") return "Você não escolheu nenhuma pasta. Nada foi gravado.";
     if (n === "NotAllowedError" || n === "SecurityError")

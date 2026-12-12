@@ -39,6 +39,12 @@ Percurso completo no navegador, com dados fictícios, do atalho ao PDF. Corrigid
 - o cabeçalho de Ofício da notificação prévia saía "OFÍCIO Nº" e "NUP:"; passa a sair "Ofício nº" e "EB:", como `modelos/oficio.tex` e o DIEx;
 - ao baixar ou abrir a cópia de segurança, a tela avisa que os PDFs anexados às juntadas não entram nela (e a etapa de cada juntada e a Conferência repetem o aviso); "Abrir cópia" com arquivo inválido deixa de usar janela do navegador;
 - a Conferência lista as juntadas ainda sem PDF anexado;
+- "Apagar dados salvos" e "Abrir cópia de segurança" descartam os PDFs anexados ao caso anterior (antes eles iam para o .zip ou para a pasta do caso novo); ao abrir uma cópia, a tela diz que os PDFs precisam ser anexados de novo;
+- o aviso ao fechar a página também aparece quando só há PDFs anexados ainda não entregues (o salvamento automático não o apaga); some depois que o .zip é gerado ou a pasta é gravada;
+- texto que termina em negrito, itálico ou sublinhado não ganha mais ponto duplo: o ponto final entra dentro da marca;
+- enquanto a pergunta "Para quem vai esta notificação?" não é respondida, o número já segue a série do tipo sugerido (Ofício para AR, e-mail e edital), também no registro e na Conferência;
+- "Gravar na pasta do pacote" grava o `main.tex` por último e, se falhar no meio, diz quais arquivos já foram gravados e que a pasta deve ser refeita;
+- a sugestão de resposta vinda de outra peça passa a vir da peça mais adiante no rito que já tenha resposta, e não da última chave escrita (ADR 0008);
 - novos testes: nenhum texto de tela com jargão e o trecho fixo dos campos em linha precisa aparecer nos modelos.
 
 Incompatibilidades desta série de mudanças do assistente (#69 a #80):

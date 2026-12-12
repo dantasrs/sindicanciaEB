@@ -128,7 +128,7 @@ assert.strictEqual(despachoCfg.editor, "bloco");
   for (const [k, e] of Object.entries(antes)) P[k].editor = e;
   const comEditor = M.gerar(caso, respostas, modelos);
   assert.deepStrictEqual(comEditor, semEditor, "rascunho antigo mudou de saída com o editor");
-  assert.strictEqual(M.formatar({ cfg: P.inquiricaoTestemunhaRelato, args: [""] }, "disse que **viu**"), "disse que \\textbf{viu}. ");
+  assert.strictEqual(M.formatar({ cfg: P.inquiricaoTestemunhaRelato, args: [""] }, "disse que **viu**"), "disse que \\textbf{viu.} ");
 }
 const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
@@ -159,6 +159,29 @@ assert.ok(fs.readFileSync("ferramentas/empacotar.sh", "utf8").includes("ABRIR-AS
   assert.strictEqual(s("oficio|expedienteFinalidade|0"), null, "já respondido não é sugerido");
   delete r["oficio|expedienteFinalidade|0"]; s("oficio|expedienteFinalidade|0");
   assert.strictEqual(JSON.stringify(r), antes, "reaproveitar não grava nada");
+}
+
+// "Mais recente" = peça mais adiante no rito, não a ordem em que as chaves foram escritas (code-review do #81)
+{
+  const cs = {}; for (const t of M.telas(caso, modelos)) if (t.tipo === "campo") cs[t.campo.id] = t.campo;
+  const r = {};
+  r["inquiricaoSindicado|localInquiricao|0"] = "Sala 1";
+  r["denunciante|localInquiricao|0"] = "Sala 2";
+  r["inquiricaoSindicado|localInquiricao|0"] = "Sala 3";   // corrige: a chave não muda de posição
+  assert.strictEqual(M.reaproveitar(cs["notificacaoPrevia|localInquiricao|0"], r, caso).valor, "Sala 3");
+}
+// Texto que termina em negrito, itálico ou sublinhado ganha um só ponto, dentro da marca (code-review do #81)
+{
+  const c = { cfg: { tipo: "longo", editor: "linha", fraseSeguida: true }, args: [""] };
+  const f = (t) => M.formatar(c, t);
+  assert.strictEqual(f("os **fatos**"), "os \\textbf{fatos.} ");
+  assert.strictEqual(f("os *fatos*"), "os \\textit{fatos.} ");
+  assert.strictEqual(f("os __fatos__"), "os \\uline{fatos.} ");
+  assert.strictEqual(f("os **fatos.**"), "os \\textbf{fatos.} ");
+  assert.strictEqual(f("os *fatos!*"), "os \\textit{fatos!} ");
+  assert.strictEqual(f("os __fatos;__"), "os \\uline{fatos;} ");
+  assert.strictEqual(f("os fatos"), "os fatos. ");
+  assert.strictEqual(f("os fatos."), "os fatos. ");
 }
 
 // Nenhum texto de tela pode vazar LaTeX, nome de arquivo .tex ou pasta dados/ (ajuda, exemplo, rótulo, explicação).
