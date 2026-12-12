@@ -13,7 +13,7 @@ cp ferramentas/assistente.html ferramentas/assistente-motor.js ferramentas/assis
   ferramentas/modelos-dados.js ferramentas/atalhos-caso.js ferramentas/roteiro.js ferramentas/zip.js ferramentas/anexos.js ferramentas/gravacao.js ferramentas/conferencia.js ferramentas/separar-pecas.lua \
   "$destino/ferramentas/"
 cp LICENSE PERMISSAO-ADICIONAL.md THIRD_PARTY_NOTICES.md "$destino/"
-cp pacote/ABRIR-ASSISTENTE.html pacote/compilar.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
+cp pacote/ABRIR-ASSISTENTE.html pacote/compilar.sh pacote/reparar-atalhos.sh pacote/compilar.command pacote/compilar.bat pacote/LEIA-ME.txt "$destino/"
 mkdir -p "$destino/caso"
 cp pacote/caso/compilar.sh pacote/caso/compilar.command pacote/caso/compilar.bat "$destino/caso/"
 # Versão do motor: o caso registra a que usou e o atalho avisa se for outra (VERSAO_MOTOR vem da tag no CI).

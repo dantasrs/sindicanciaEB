@@ -20,6 +20,15 @@ for p in lualatex texlua latexmk; do
 done
 export PATH="$falso:$PATH" TEXINPUTS="$falso//" TEXMFHOME="$falso" TEXMFCNF="$falso" SEM_ABRIR=1
 
+# Simula a extração que perde os links: cada link de texlive/bin vira um arquivo de texto com o destino.
+# O atalho de compilação tem de refazê-los sozinho (o caso lado a lado abaixo já compila assim).
+n=0
+for l in "$pacote"/texlive/bin/*/*; do
+  [ -L "$l" ] || continue
+  alvo=$(readlink "$l"); rm "$l"; printf '%s' "$alvo" >"$l"; n=$((n + 1))
+done
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) ;; *) [ "$n" -gt 0 ]; esac || { echo "::error ::O pacote não tem links em texlive/bin para simular a extração."; exit 1; }
+
 # Motor e caso lado a lado, antes do fluxo antigo (o teste exige o motor ainda sem compilar).
 bash tests/caso-lado-a-lado.sh "$pacote"
 
@@ -32,6 +41,7 @@ esac
 for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf texlive/VERSAO.txt; do
   [ -f "$pacote/$f" ] || { echo "::error ::Falta $f depois de compilar o pacote portátil."; exit 1; }
 done
+[ -L "$pacote/texlive/bin/x86_64-linux/lualatex" ] || [ "$(uname -s)" != Linux ] || { echo "::error ::Os links do TeX não foram refeitos."; exit 1; }
 [ ! -e "$falso/usado" ] || { echo "::error ::O atalho chamou o TeX do sistema."; exit 1; }
 echo "Pacote portátil confirmado: $(basename "$zip") ($(du -sh "$zip" | cut -f1) compactado)"
 rm -rf "$teste"
