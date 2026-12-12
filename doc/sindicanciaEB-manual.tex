@@ -36,7 +36,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 3.1.2.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 3.2.0.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -80,7 +80,7 @@ Esta parte é para quem vai preparar uma sindicância. Ela não pede conheciment
 cada tarefa vem em passos curtos, em português, com imagens das telas do assistente.
 
 As tarefas já estão todas nesta parte, nesta ordem: começar uma sindicância, fazer a próxima
-peça, continuar amanhã, imprimir e assinar, atualizar o programa e o que fazer se der erro.
+peça, informar o posto e o nome de guerra, continuar amanhã, imprimir e assinar, atualizar o programa e o que fazer se der erro.
 Há também uma explicação curta sobre os dados pessoais do caso.
 
 Quem precisa do detalhe técnico, ou quer entender o que o programa faz por baixo, encontra tudo
@@ -150,7 +150,9 @@ um arquivo .zip} faz o mesmo.) Nas peças seguintes, o botão passa a ser
 \item Abra a pasta do caso e dê dois cliques no atalho que monta o PDF do seu sistema: o arquivo
 que termina em \texttt{.bat} no Windows, \texttt{.command} no macOS e \texttt{.sh} no Linux. Na
 primeira vez, aguarde um ou dois minutos a mais. Se o sistema bloquear o atalho, veja a
-seção~\ref{sec:imprimir}.
+seção~\ref{sec:imprimir}. Se tudo der certo, nenhuma janela fica aberta e a pasta \texttt{geradas} abre
+sozinha; se der errado, uma janela explica o erro em português e fica aberta (veja
+\emph{O que fazer se der erro}).
 \item Pronto: os PDFs ficam na pasta \texttt{geradas} do caso. \texttt{main.pdf} reúne os autos
 completos e há um PDF para cada peça, como \texttt{01\_capa.pdf}.
 \item Para a peça seguinte, volte ao assistente e clique em \textbf{Escolher a peça}, no roteiro
@@ -160,6 +162,49 @@ tipo}, na tela de conferência.
 
 Se a juntada pedir um documento, escolha o PDF dele na própria etapa da juntada. Ele não fica
 guardado no salvamento automático: se fechar a página antes de gravar, escolha o arquivo de novo.
+
+% ====================================================================
+\section{Posto, nome e nome de guerra}\label{sec:posto-nome}
+
+O assistente pergunta o posto e o nome de cada pessoa: autoridade, sindicante, sindicado, escrivão,
+testemunhas e as demais. Veja como responder.
+
+\begin{enumerate}
+\item Na pergunta \textbf{Posto ou graduação}, clique na lista e escolha uma opção. Você não digita
+nada: assim a grafia sai sempre igual.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-seletor-posto.png}\\[2pt]
+{\small A pergunta do posto, com a lista de opções à mostra.}
+\end{minipage}\par\medskip
+\item A lista vai de \textbf{Gen Ex} a \textbf{3º Sgt}, passando por \textbf{Cb EP} e \textbf{Cb EV}
+(cabo do efetivo profissional e do variável). Para o soldado há duas opções: \textbf{Soldado}, que
+sai impresso como \textbf{Sd EP}, e \textbf{Recruta}, que sai como \textbf{Sd EV}.
+\item Para quem não tem posto, como uma testemunha ou um advogado civil, escolha \textbf{Civil (sem
+posto)}: nenhum posto é impresso.
+Essa opção não aparece nas perguntas do \textbf{sindicado} e do \textbf{titular dos dados} do termo de
+consentimento: nelas o posto ou a graduação é obrigatório (se não estiver na lista, use \textbf{Outro (digitar)}).
+\item Se a graduação não está na lista, escolha \textbf{Outro (digitar)}. Aparece um campo: escreva ali
+o posto ou a graduação como deve sair.
+\item Logo depois do nome, o assistente pergunta o \textbf{Nome de guerra}. É opcional: escreva a parte
+do nome pela qual o militar é conhecido. Para um civil, ou quando não se aplica, deixe em branco.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-nome-de-guerra.png}\\[2pt]
+{\small O campo do nome de guerra (nomes fictícios).}
+\end{minipage}\par\medskip
+\end{enumerate}
+
+O que você vê nos documentos:
+\begin{itemize}
+\item Todo nome de pessoa sai em \textbf{letras maiúsculas}, mesmo que você o digite em minúsculas
+ou com acento. Só o que você escreve nos textos livres (o corpo de um despacho, por exemplo) fica
+exatamente como foi digitado.
+\item Com o nome de guerra preenchido, essa parte sai em \textbf{negrito} dentro do nome completo:
+com o nome \emph{Beltrano Cicrano Exemplo} e o nome de guerra \emph{Cicrano}, sai BELTRANO
+\textbf{CICRANO} EXEMPLO. Se o campo ficar em branco, o nome sai em maiúsculas, sem negrito.
+\item Nas assinaturas, o \textbf{nome inteiro} sai em negrito; o nome de guerra não é destacado à parte.
+\item Um caso que você já tinha feito continua abrindo: o posto que você digitou antes aparece como
+\textbf{Outro}, com o mesmo texto, e nenhum nome ganha negrito até você preencher o nome de guerra.
+\end{itemize}
 
 % ====================================================================
 \section{Continuar amanhã}\label{sec:continuar}
@@ -218,8 +263,9 @@ numa pasta do seu computador. Esta seção detalha o fim do caminho da seção~\
   assim por diante.
 \item Abra a pasta do caso e dê \textbf{dois cliques no atalho que monta o PDF}:
   \arquivo{compilar.bat} no Windows, \arquivo{compilar.command} no macOS e \arquivo{compilar.sh}
-  no Linux. Aparece uma janela com texto, só com o andamento; não digite nada nela. A primeira vez
-  demora um ou dois minutos a mais. Quando terminar, a pasta \arquivo{geradas} abre sozinha.
+  no Linux. Se tudo der certo, nenhuma janela fica aberta: a pasta \arquivo{geradas} abre sozinha
+  (a primeira vez demora um ou dois minutos a mais). Se algo der errado, abre uma janela com texto
+  que \emph{fica aberta} e explica o erro; leia-a e, depois, aperte Enter para fechá-la.
 \item Na pasta \arquivo{geradas} estão os autos completos (\arquivo{main.pdf}) e um PDF para cada
   peça (\arquivo{01\_capa.pdf}, \arquivo{02\_termo\_abertura.pdf}\ldots). Abra o da peça, confira e
   imprima.
@@ -350,6 +396,21 @@ processo. Mesmo assim, antes de atualizar, copie a pasta de cada caso para um lu
   outro programa de extração.
 \item[O atalho do macOS foi bloqueado.] Veja \emph{macOS}, na seção~\ref{sec:imprimir}.
 \item[O atalho do Linux abriu como texto.] Veja \emph{Linux}, na seção~\ref{sec:imprimir}.
+\item[Uma janela com texto abriu e ficou aberta ao dar dois cliques no atalho.] É assim que o programa
+  avisa que não conseguiu montar os documentos: a janela só fecha quando você aperta Enter. Ela diz
+  em português qual peça ou arquivo teve o problema, em que linha e o motivo; a última linha indica
+  onde está o registro completo, que você pode mandar a quem mantém o programa. Se o computador não
+  tiver como abrir essa janela, o programa mostra o aviso numa caixa de mensagem ou abre o arquivo
+  \arquivo{ERRO-na-compilacao.txt}, na pasta \arquivo{geradas}, com o mesmo texto. Os motivos mais comuns
+  estão nos itens abaixo.
+\item[Não achei a pasta entrada.] O atalho foi tirado de dentro da pasta do caso. Deixe-o na pasta
+  da sindicância, junto de \arquivo{entrada}, \arquivo{geradas} e \arquivo{assinadas}.
+\item[Falta um arquivo de dados.] A pasta \arquivo{entrada} está incompleta, por exemplo porque um
+  arquivo foi apagado. Grave o caso de novo pelo assistente e dê dois cliques no atalho outra vez.
+\item[O campo tal está vazio.] A peça precisa dessa informação. Preencha-a no assistente, grave o
+  caso de novo e tente outra vez.
+\item[Faltam arquivos do programa.] A pasta do programa foi extraída pela metade. Extraia o pacote
+  de novo, por inteiro.
 \item[Falta o PDF de uma juntada.] A montagem do PDF final para e a janela do atalho avisa
   \emph{Falta o PDF da juntada}, com o número dela. Isso é proposital: o programa nunca coloca um documento de exemplo no lugar do seu.
   Anexe o PDF na etapa da juntada, no assistente, ou coloque-o na pasta \arquivo{documentos} do caso,
@@ -709,6 +770,13 @@ navegadores, \emph{Gerar arquivos (.zip)} baixa a pasta do caso pronta, para ext
 guardado só no navegador pela versão 3.0.0 é detectado e oferecido para ser gravado numa pasta, sem redigitar.
 O uso antigo (tudo na pasta do pacote, saída em \arquivo{pecas/}) continua valendo.
 
+Quando a compilação falha, os atalhos passam o registro (\arquivo{compilacao.log} ou \arquivo{main.log}) a
+\arquivo{ferramentas/resumo-erro.lua}, que o resume em português (peça ou arquivo, linha e motivo) e indica onde
+está o registro completo. A janela do atalho fica aberta até o Enter; sem janela, o resumo vai para uma caixa de
+mensagem ou para \arquivo{geradas/ERRO-na-compilacao.txt}. Quando dá certo, nenhuma janela fica aberta e a pasta
+\arquivo{geradas} se abre sozinha. \arquivo{tests/atalho-erro.sh} cobre os dois caminhos com um \texttt{lualatex}
+falso.
+
 \paragraph{Gerar os arquivos (uso na pasta do pacote).} Se preferir não usar o caso em pasta, no Chrome e no Edge, \emph{Gravar na pasta do pacote} grava os arquivos
 (e os PDFs anexados) na pasta principal do pacote, avisando antes de substituir qualquer arquivo; o navegador
 pede permissão para gravar. Nos demais navegadores, \emph{Gerar arquivos (.zip)} baixa
@@ -945,7 +1013,20 @@ Apoio Jurídico, não recebem o quadro.
 O sindicante é oficial, aspirante a oficial, subtenente ou sargento aperfeiçoado, de maior
 precedência que o sindicado (art. 7º). A classe compara os postos de \cs{sindicantePosto} e
 \cs{sindicadoPosto} (tabela em \arquivo{sindicancia-postos.lua}) e recusa um sindicante de posto
-inferior.
+inferior. A tabela reconhece também \texttt{Sd EP}, \texttt{Sd EV}, \texttt{Cb EP} e \texttt{Cb EV},
+com a mesma força de \texttt{Sd} e \texttt{Cb}; o autoteste do arquivo cobre os quatro. No assistente
+o posto é uma lista (\texttt{OPCOES\_POSTO} em \arquivo{roteiro.js}) e o texto gravado é o impresso.
+
+\comando{\nomePessoa}{\marg{nome}}
+Ponto único da caixa alta dos nomes de pessoa: todo \texttt{get<Papel>Nome} e \texttt{\string\ValorCampo} de campo de
+nome passam por ele. Texto livre do editor rico não passa.
+
+\comando{\nomeGuerra}{\marg{nome}\marg{nome de guerra}}
+Nome completo em caixa alta com as palavras do nome de guerra em negrito (palavra inteira, sem
+diferenciar maiúsculas nem acentos). Se o nome de guerra for vazio, ausente do nome ou o texto tiver
+comandos \TeX, sai só a caixa alta. É expansível. Cada papel tem o dado opcional \texttt{<papel>NomeGuerra}
+e dois acessos: \texttt{get<Papel>Nome} (com destaque) e \texttt{get<Papel>NomeSimples} (só caixa alta, usado nas
+assinaturas, onde o nome inteiro sai em negrito).
 
 \comando{\sindicanteAntiguidade}{\marg{justificativa}}
 Obrigatório quando sindicante e sindicado têm o mesmo posto: registra por que o sindicante é mais

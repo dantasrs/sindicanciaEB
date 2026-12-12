@@ -1,0 +1,31 @@
+% Todos os modelos com nomes fictícios digitados em minúsculas e com acento: cada nome que chega ao PDF
+% passa por \nomePessoa (ponto único da classe) e fica registrado no log; \nomeAssinatura também (em negrito).
+% Entra por \input antes de \documentclass; conferência em tests/nomes-caixa-alta.sh.
+\ExplSyntaxOn
+\AddToHook{begindocument/before}{%
+  \let\nomePessoaOriginal\nomePessoa
+  \cs_set_protected:Npn \nomePessoa #1 {\group_begin:\cs_set_eq:NN \MakeUppercase \text_uppercase:n \cs_set_eq:NN \nomePessoa \nomePessoaOriginal \tl_set:Nx \l_tmpa_tl {\nomePessoaOriginal{#1}}\typeout{NOME[\l_tmpa_tl]}\group_end:\nomePessoaOriginal{#1}}
+  \let\nomeAssinaturaOriginal\nomeAssinatura
+  \cs_set_protected:Npn \nomeAssinatura #1 {\group_begin:\cs_set_eq:NN \MakeUppercase \text_uppercase:n \cs_set_eq:NN \nomePessoa \nomePessoaOriginal \cs_set_protected:Npn \textbf {} \tl_set:Nx \l_tmpa_tl {\nomeAssinaturaOriginal{#1}}\typeout{ASSINATURA[\l_tmpa_tl]}\group_end:\nomeAssinaturaOriginal{#1}}
+  \let\GerarDocumentoOriginal\GerarDocumento
+  \renewcommand{\GerarDocumento}[1]{\nomesMin\typeout{MODELO[#1]}\GerarDocumentoOriginal{#1}}
+}
+\ExplSyntaxOff
+\makeatletter
+\newcommand{\nomesMin}{%
+  \autoridadeNome{ana çelina d'ávila}%
+  \sindicanteNome{joão ântunes lopes}%
+  \sindicadoNome{érica müller souza}%
+  \escrivaoNome{zuleica ãlves pinto}%
+  \advogadoNome{álvaro çampos neto}%
+  \testemunhaNome{ísis ôrtega}%
+  \testemunhaInquiricaoNome{béatriz ôliveira}%
+  \testemunhaInquiricaoBNome{césar ínácio}%
+  \oficioDestinatario{pâmela ôliveira}%
+  \responsavelNome{úrsula çosta ramos}%
+  \assinaturaRogo{ágata róger}{motivo fictício}{ûrbano mendes}{zélia ôrtiz}%
+  \sindicadoMenor{sim}\responsavelMenor{ïsmael pires}{pai}%
+  \reconhecimentoTestemunhaA{ítalo ëlias}%
+  \reconhecimentoTestemunhaB{ôtávia ñunes}%
+}
+\makeatother

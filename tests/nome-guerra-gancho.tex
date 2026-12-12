@@ -1,0 +1,13 @@
+% Nome de guerra nos nomes fictícios de tests/nomes-gancho.tex (entra por \input antes de \documentclass; conferência em tests/nome-guerra.sh).
+\AddToHook{begindocument}{%
+  \let\nomesMinOriginal\nomesMin
+  \renewcommand{\nomesMin}{\nomesMinOriginal
+    \sindicanteNomeGuerra{Ântunes}%
+    \sindicadoNomeGuerra{MULLER}%                 % sem trema: acento não diferencia
+    \autoridadeNomeGuerra{d'ávila}%
+    \escrivaoNomeGuerra{ÃLVES}%
+    \testemunhaNomeGuerra{Zzz}%                   % ausente do nome: sem negrito
+    \testemunhaInquiricaoNomeGuerra{}%            % vazio: sem negrito
+    \responsavelNomeGuerra{çosta ramos}%
+  }%
+}

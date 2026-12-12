@@ -12,7 +12,11 @@
   \expandafter\gdef\csname @#1\endcsname{}%
   \expandafter\newcommand\csname #1\endcsname[1]{\expandafter\gdef\csname @#1\endcsname{##1}}%
 }
-\newcommand{\ValorCampo}[1]{\csname @#1\endcsname}
+% Campos de nome de pessoa (\sind@nomesCampos) saem em caixa alta pelo ponto único \nomePessoa.
+\newcommand{\sind@nomeCampo}[1]{\expandafter\gdef\csname sind@ehnome@#1\endcsname{}}
+% Com campo "<nome>Guerra" (ex.: responsavelNomeGuerra), a palavra do nome de guerra sai em negrito; \ValorCampoSimples é o nome sem destaque (assinaturas).
+\newcommand{\ValorCampoSimples}[1]{\ifcsdef{sind@ehnome@#1}{\expandafter\nomePessoa\expandafter{\csname @#1\endcsname}}{\csname @#1\endcsname}}
+\newcommand{\ValorCampo}[1]{\ifcsdef{sind@ehnome@#1}{\ifcsdef{@#1Guerra}{\expandafter\nomeGuerra\expandafter{\csname @#1\expandafter\endcsname\expandafter}\expandafter{\csname @#1Guerra\endcsname}}{\expandafter\nomePessoa\expandafter{\csname @#1\endcsname}}}{\csname @#1\endcsname}}
 \newcommand{\sind@novosCampos}[1]{\forcsvlist{\sind@novoCampo}{#1}}
 
 % ------------------------------------------------------------
@@ -47,7 +51,7 @@
 % ------------------------------------------------------------
 % shortcut: um responsável por sindicância; para responsabilidade
 % solidária com vários agentes, gerar os anexos uma vez por responsável.
-\sind@novosCampos{responsavelNome,responsavelPosto,responsavelCPF,responsavelIdentidade,%
+\sind@novosCampos{responsavelNome,responsavelNomeGuerra,responsavelPosto,responsavelCPF,responsavelIdentidade,%
   responsavelPrecCP,responsavelEnderecoResidencial,responsavelEnderecoProfissional,%
   responsavelTelefone,responsavelCelular,responsavelEmail,responsavelFuncao,%
   responsavelPeriodoInicio,responsavelPeriodoFim}
@@ -55,6 +59,7 @@
   debitoParcelasRecolhidas,debitoValorAtualizado,debitoDataAtualizacao,%
   debitoTermoInicialCorrecao,debitoTermoInicialJuros,debitoFormaNotificacao,%
   debitoEnquadramento,debitoResponsavelAtualizacao}
+\sind@nomeCampo{responsavelNome}\sind@nomeCampo{reconhecimentoTestemunhaA}\sind@nomeCampo{reconhecimentoTestemunhaB}
 \gdef\@debitoTipoResponsabilidade{individual}
 \newcommand{\debitoTipoResponsabilidade}[1]{\gdef\@debitoTipoResponsabilidade{#1}}
 \newcommand{\ValidarResponsavel}{%

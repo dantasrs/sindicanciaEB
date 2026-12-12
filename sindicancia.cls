@@ -7,7 +7,7 @@
 % ============================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{sindicancia}[2026/12/12 v3.1.2 Sindicancias EB - conformidade processual]
+\ProvidesClass{sindicancia}[2026/12/12 v3.2.0 Sindicancias EB - conformidade processual]
 
 % ============================================================
 % 1. OPÇÕES DA CLASSE
@@ -447,6 +447,55 @@
 % ============================================================
 % 11. GETTERS PÚBLICOS
 % ============================================================
+% Ponto único da caixa alta dos nomes de pessoa: todo \get...Nome e \ValorCampo de campo de nome passam por aqui.
+% Só o que vem de campo; texto livre do editor rico fica como digitado.
+\newcommand{\nomePessoa}[1]{\MakeUppercase{#1}}
+
+% Nome de guerra: o nome completo em caixa alta com a(s) palavra(s) do nome de guerra em negrito (#1 nome, #2 nome de guerra).
+% Palavra inteira, sem diferenciar maiúsculas nem acentos (alfabeto latino). Vazio, ausente do nome ou texto com comandos TeX: caixa alta simples.
+% Expansível de propósito (\get...Nome entra em \nomePessoa e em x-expansões). As assinaturas usam \get...NomeSimples, sem destaque.
+\directlua{
+sind_fold = {}
+for base, lista in pairs({A = "ÀÁÂÃÄÅàáâãäå", C = "Çç", E = "ÈÉÊËèéêë", I = "ÌÍÎÏìíîï", N = "Ññ", O = "ÒÓÔÕÖòóôõö", U = "ÙÚÛÜùúûü", Y = "ÝŸýÿ"}) do
+  for c in lista:gmatch(utf8.charpattern) do sind_fold[c] = base end
+end
+function sind_norm(w)
+  local o, n = {}, 0
+  for c in w:gmatch(utf8.charpattern) do n = n + 1; o[n] = sind_fold[c] or c:upper() end
+  return table.concat(o)
+end
+function sind_seguro(s)
+  for i = 1, string.len(s) do
+    local b = string.byte(s, i)
+    if b == 92 or b == 123 or b == 125 or b == 36 or b == 38 or b == 35 or b == 94 or b == 95 or b == 126 or b == 37 then return false end
+  end
+  return true
+end
+function sind_g(full, g)
+  if full == "" or g == "" or not sind_seguro(full) or not sind_seguro(g) then return "" end
+  local set = {}
+  for w in g:gmatch("[^ -]+") do set[sind_norm(w)] = true end
+  local r = full:gsub("[^ -]+", function(w)
+    return set[sind_norm(w)] and (string.char(92) .. "textbf{" .. w .. "}") or w
+  end)
+  return string.char(92) .. "nomePessoa{" .. r .. "}"
+end
+}
+\newcommand{\nomeGuerra}[2]{%
+  \ifnum\directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{\expanded{#1}}}","\luaescapestring{\detokenize\expandafter{\expanded{#2}}}") == "" and 0 or 1)}=1 %
+    \directlua{tex.sprint(sind_g("\luaescapestring{\detokenize\expandafter{\expanded{#1}}}","\luaescapestring{\detokenize\expandafter{\expanded{#2}}}"))}%
+  \else\nomePessoa{#1}\fi}
+
+% Define de uma vez, por papel: o setter \<papel>NomeGuerra (padrão vazio) e os getters \get<Papel>Nome (com destaque) e \get<Papel>NomeSimples.
+% Os getters são macros comuns (\let da \edef), expansíveis como \nomeGuerra exige.
+\newcommand{\sind@papelNome}[2]{%
+  \expandafter\newcommand\csname #1NomeGuerra\endcsname[1]{\expandafter\gdef\csname @#1NomeGuerra\endcsname{##1}}%
+  \expandafter\gdef\csname @#1NomeGuerra\endcsname{}%
+  \edef\sind@tmp{\noexpand\nomeGuerra{\expandafter\noexpand\csname @#1Nome\endcsname}{\expandafter\noexpand\csname @#1NomeGuerra\endcsname}}%
+  \expandafter\let\csname get#2Nome\endcsname\sind@tmp
+  \edef\sind@tmp{\noexpand\nomePessoa{\expandafter\noexpand\csname @#1Nome\endcsname}}%
+  \expandafter\let\csname get#2NomeSimples\endcsname\sind@tmp}
+
 \newcommand{\getDia}{\getDiaDocumento}
 \newcommand{\getMes}{\getMesDocumento}
 \newcommand{\getAno}{\getAnoDocumento}
@@ -460,15 +509,17 @@
 \newcommand{\getObjeto}{\@objeto}
 \newcommand{\getPrazo}{\@prazo}
 
-\newcommand{\getAutoridadeNome}{\@autoridadeNome}
+\sind@papelNome{autoridade}{Autoridade}
 \newcommand{\getAutoridadePosto}{\@autoridadePosto}
 \newcommand{\getAutoridadeFuncao}{\@autoridadeFuncao}
 
-\newcommand{\getSindicanteNome}{\@sindicanteNome}
+\sind@papelNome{sindicante}{Sindicante}
 \newcommand{\getSindicantePosto}{\@sindicantePosto}
 \newcommand{\getSindicanteOM}{\@sindicanteOM}
 
-\newcommand{\getSindicadoNome}{\@sindicadoNome}
+\sind@papelNome{sindicado}{Sindicado}
+\newcommand{\getSindicadoNomeGuerraBruto}{\@sindicadoNomeGuerra}
+\newcommand{\getSindicadoNomeBruto}{\@sindicadoNome}
 \newcommand{\getSindicadoPosto}{\@sindicadoPosto}
 \newcommand{\getSindicadoSU}{\@sindicadoSU}
 \newcommand{\getSindicadoOM}{\@sindicadoOM}
@@ -481,11 +532,11 @@
 \newcommand{\getSindicadoCelular}{\@sindicadoCelular}
 \newcommand{\getSindicadoCPF}{\@sindicadoCPF}
 
-\newcommand{\getDenuncianteNome}{\@denuncianteNome}
+\sind@papelNome{denunciante}{Denunciante}
 \newcommand{\getDenunciantePosto}{\@denunciantePosto}
 \newcommand{\getDenuncianteOM}{\@denuncianteOM}
 
-\newcommand{\getTestemunhaNome}{\@testemunhaNome}
+\sind@papelNome{testemunha}{Testemunha}
 \newcommand{\getTestemunhaPosto}{\@testemunhaPosto}
 \newcommand{\getTestemunhaOM}{\@testemunhaOM}
 \newcommand{\getTestemunhaProfissao}{\@testemunhaProfissao}
@@ -498,35 +549,37 @@
 \newcommand{\getTestemunhaCelular}{\@testemunhaCelular}
 \newcommand{\getTestemunhaCPF}{\@testemunhaCPF}
 
-\newcommand{\getTestemunhaANome}{\@testemunhaANome}
+\sind@papelNome{testemunhaA}{TestemunhaA}
 \newcommand{\getTestemunhaAPosto}{\@testemunhaAPosto}
-\newcommand{\getTestemunhaBNome}{\@testemunhaBNome}
+\sind@papelNome{testemunhaB}{TestemunhaB}
 \newcommand{\getTestemunhaBPosto}{\@testemunhaBPosto}
 
-\newcommand{\getTestemunhaInquiricaoNome}{\@testemunhaInquiricaoNome}
+\sind@papelNome{testemunhaInquiricao}{TestemunhaInquiricao}
 \newcommand{\getTestemunhaInquiricaoPosto}{\@testemunhaInquiricaoPosto}
-\newcommand{\getTestemunhaInquiricaoBNome}{\@testemunhaInquiricaoBNome}
+\sind@papelNome{testemunhaInquiricaoB}{TestemunhaInquiricaoB}
 \newcommand{\getTestemunhaInquiricaoBPosto}{\@testemunhaInquiricaoBPosto}
 
-\newcommand{\getAdvogadoNome}{\@advogadoNome}
+\newcommand{\getAdvogadoNome}{\nomePessoa{\@advogadoNome}}
+\newcommand{\getAdvogadoNomeSimples}{\getAdvogadoNome}
 \newcommand{\getAdvogadoOAB}{\@advogadoOAB}
-\newcommand{\getAdvogadoDenuncianteNome}{\@advogadoDenuncianteNome}
+\newcommand{\getAdvogadoDenuncianteNome}{\nomePessoa{\@advogadoDenuncianteNome}}
+\newcommand{\getAdvogadoDenuncianteNomeSimples}{\getAdvogadoDenuncianteNome}
 \newcommand{\getAdvogadoDenuncianteOAB}{\@advogadoDenuncianteOAB}
 
-\newcommand{\getPeritoNome}{\@peritoNome}
+\sind@papelNome{perito}{Perito}
 \newcommand{\getPeritoPosto}{\@peritoPosto}
 \newcommand{\getPeritoFuncao}{\@peritoFuncao}
 \newcommand{\getPeritoEspecialidade}{\@peritoEspecialidade}
-\newcommand{\getPeritoBNome}{\@peritoBNome}
+\sind@papelNome{peritoB}{PeritoB}
 \newcommand{\getPeritoBPosto}{\@peritoBPosto}
 
-\newcommand{\getEscrivaoNome}{\@escrivaoNome}
+\sind@papelNome{escrivao}{Escrivao}
 \newcommand{\getEscrivaoPosto}{\@escrivaoPosto}
-\newcommand{\getSubstitutoNome}{\@substitutoNome}
+\sind@papelNome{substituto}{Substituto}
 \newcommand{\getSubstitutoPosto}{\@substitutoPosto}
-\newcommand{\getInteressadoNome}{\@interessadoNome}
+\sind@papelNome{interessado}{Interessado}
 \newcommand{\getInteressadoPosto}{\@interessadoPosto}
-\newcommand{\getComandanteNome}{\@comandanteNome}
+\sind@papelNome{comandante}{Comandante}
 \newcommand{\getComandantePosto}{\@comandantePosto}
 \newcommand{\getComandanteOM}{\@comandanteOM}
 \newcommand{\getLocalInquiricao}{\@localInquiricao}
@@ -687,13 +740,13 @@
 % ============================================================
 % 14. ASSINATURAS
 % ============================================================
-% Nome de quem assina sempre em caixa alta (posto e função ficam como digitados); mesmo espírito de \sind@cabLinha.
-\newcommand{\nomeAssinatura}[1]{\MakeUppercase{#1}}
+% Nome de quem assina: caixa alta e negrito inteiro (posto e função ficam como digitados).
+\newcommand{\nomeAssinatura}[1]{\textbf{\nomePessoa{#1}}}
 
 \newcommand{\assinaturaPessoa}[3]{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{#1}} -- #2\\
+    \nomeAssinatura{#1}\edef\sind@postoAssin{#2}\ifdefempty{\sind@postoAssin}{}{ -- #2}\\
     #3
   \end{center}%
 }
@@ -725,14 +778,14 @@
 \newcommand{\assinaturaAdvogado}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{\@advogadoNome}}\\
+    \nomeAssinatura{\@advogadoNome}\\
     \@advogadoOAB
   \end{center}%
 }
 \newcommand{\assinaturaAdvogadoDenunciante}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{\@advogadoDenuncianteNome}}\\
+    \nomeAssinatura{\@advogadoDenuncianteNome}\\
     \@advogadoDenuncianteOAB
   \end{center}%
 }
@@ -941,7 +994,7 @@
       Junte-se aos autos\\[0.3em]
       Em \getDia\ de \getMes\ de \getAno\\[1.6em]
       \rule{5.5cm}{0.4pt}\\
-      \getSindicantePosto\ \nomeAssinatura{\getSindicanteNome}
+      \getSindicantePosto\ \nomeAssinatura{\getSindicanteNomeSimples}
     \end{minipage}}}}}%
 }
 
@@ -1208,7 +1261,7 @@
 \newcommand{\getOficioNumero}{\sind@getNumeroOuProximoOficio{@oficioNumero}}
 \newcommand{\getOficioOrigem}{\@oficioOrigem}
 \newcommand{\getOficioRemetente}{\@oficioRemetente}
-\newcommand{\getOficioDestinatario}{\@oficioDestinatario}
+\newcommand{\getOficioDestinatario}{\nomePessoa{\@oficioDestinatario}}
 \newcommand{\getOficioCargoDestinatario}{\@oficioCargoDestinatario}
 \newcommand{\getOficioEnderecoDestinatario}{\@oficioEnderecoDestinatario}
 \newcommand{\getOficioAssunto}{\@oficioAssunto}
@@ -2158,7 +2211,7 @@
   \vspace{3em}
   \begin{center}
     \rule{\ifdim\linewidth<8cm \linewidth\else 8cm\fi}{0.4pt}\\
-    \getSindicadoPosto\ \nomeAssinatura{\getSindicadoNome}
+    \getSindicadoPosto\ \nomeAssinatura{\getSindicadoNomeSimples}
   \end{center}%
 }
 

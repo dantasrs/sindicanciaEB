@@ -4,7 +4,7 @@
 % Registra no log a expansão final de cada nome de assinatura (o contêiner de CI não tem pdftotext).
 \let\nomeAssinaturaOriginal\nomeAssinatura
 \ExplSyntaxOn
-\renewcommand{\nomeAssinatura}[1]{\group_begin:\cs_set_eq:NN \MakeUppercase \text_uppercase:n \tl_set:Nx \l_tmpa_tl {\nomeAssinaturaOriginal{#1}}\typeout{ASSINATURA[\l_tmpa_tl]}\group_end:\nomeAssinaturaOriginal{#1}}
+\renewcommand{\nomeAssinatura}[1]{\group_begin:\cs_set_eq:NN \MakeUppercase \text_uppercase:n \cs_set_protected:Npn \textbf {} \tl_set:Nx \l_tmpa_tl {\nomeAssinaturaOriginal{#1}}\typeout{ASSINATURA[\l_tmpa_tl]}\group_end:\nomeAssinaturaOriginal{#1}}
 \ExplSyntaxOff
 \input{dados/dados-sindicancia.tex}
 \input{dados/dados-dano-erario.tex}

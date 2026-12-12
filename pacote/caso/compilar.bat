@@ -15,5 +15,6 @@ exit /b %errorlevel%
 :semmotor
 echo Nao achei o motor ^(a pasta sindicanciaEB^) ao lado desta pasta.
 echo Extraia o pacote do programa na mesma pasta onde esta esta sindicancia e tente de novo.
-if not defined SEM_ABRIR pause
+echo.
+if not defined SEM_ABRIR set /p "=Tecle Enter para fechar." 
 exit /b 1
