@@ -7,6 +7,8 @@
 \shorthandoff{"}% o pacote doc usa " no índice
 \usepackage{fontspec}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{doc/}{./}}% compila da raiz ou de doc/
 \usepackage{booktabs,longtable,array}
 \usepackage{listings}
 \usepackage[hyperindex=false,colorlinks,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
@@ -77,12 +79,83 @@ adapta o programa.
 Esta parte é para quem vai preparar uma sindicância. Ela não pede conhecimento de programação:
 cada tarefa vem em passos curtos, em português, com imagens das telas do assistente.
 
-Esta é a abertura. As tarefas virão nas próximas versões, nesta ordem: começar uma sindicância,
-fazer a próxima peça, continuar amanhã, imprimir e assinar, atualizar o programa e o que fazer
-se der erro, além de uma explicação curta sobre os dados pessoais do caso.
+As tarefas, nesta ordem: começar uma sindicância e fazer a próxima peça (adiante, nesta parte).
+Continuar amanhã, imprimir e assinar, atualizar o programa e o que fazer se der erro virão nas
+próximas versões, além de uma explicação curta sobre os dados pessoais do caso.
 
 Quem precisa do detalhe técnico, ou quer entender o que o programa faz por baixo, encontra tudo
 na Parte~\ref{parte:tecnica}.
+
+\section{Começar uma sindicância}
+
+Faça isto uma vez por sindicância. O que você precisa: a pasta do programa já extraída no seu
+computador (sem ela, peça a quem lhe entregou o programa) e um navegador, de preferência o Chrome
+ou o Edge.
+
+\begin{enumerate}
+\item Abra a pasta do programa e dê dois cliques no arquivo \texttt{ABRIR-ASSISTENTE.html}. O
+assistente abre no navegador. Ele funciona sem internet e não envia nada para fora do seu computador.
+\item Na primeira tela, \textbf{Por onde quer começar?}, clique em \textbf{Nova sindicância}.
+Se já houver um caso salvo no navegador, o assistente pergunta se você quer substituí-lo: se não
+quer, clique em cancelar e use \textbf{Continuar o último caso}.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-inicio.png}\\[2pt]
+{\small A primeira tela do assistente.}
+\end{minipage}\par\medskip
+\item Responda às perguntas do começo do caso, uma por tela: o rito (ordinário ou sumário), a
+natureza da sindicância e se ela é ostensiva ou sigilosa. Cada pergunta traz uma explicação logo
+abaixo do título. Clique em \textbf{Avançar} para ir adiante e em \textbf{Voltar} para corrigir.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-abertura.png}\\[2pt]
+{\small Uma pergunta do começo do caso. À esquerda, o roteiro mostra onde você está.}
+\end{minipage}\par\medskip
+\item Você chega à tela \textbf{Qual peça você vai fazer agora?}. Não precisa preencher tudo de
+uma vez: o próximo passo é escolher a primeira peça, na seção seguinte.
+\end{enumerate}
+
+O assistente salva o que você responde sozinho, só neste navegador e neste computador. Mesmo
+assim, de vez em quando clique em \textbf{Baixar arquivo do caso}, no alto da página, e guarde o
+arquivo num lugar seu: é a sua cópia de segurança.
+
+\section{Fazer a próxima peça}
+
+Repita estes passos a cada peça da sindicância (a capa, o termo de abertura, uma notificação, uma
+oitiva...). Você escolhe a peça da vez e não precisa ter feito as anteriores.
+
+\begin{enumerate}
+\item Na tela \textbf{Qual peça você vai fazer agora?}, as peças aparecem por fase do rito, cada
+uma marcada como \textbf{Feita} ou \textbf{Não feita}. Clique na que você vai fazer agora.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-seletor.png}\\[2pt]
+{\small A escolha da peça.}
+\end{minipage}\par\medskip
+\item Na primeira vez, clique antes em \textbf{Dados do caso} e preencha a autoridade, o
+sindicante, o sindicado, a OM, o NUP, a portaria e o objeto. Você preenche isso uma só vez: as
+outras peças só perguntam o que ainda estiver em branco.
+\item Leia a explicação da peça e clique em \textbf{Começar}.
+\item Responda às perguntas, uma por tela, e clique em \textbf{Avançar}. Se uma peça não faz
+sentido agora, clique em \textbf{Pular esta peça}. As datas que você informar (portaria, ciência,
+inquirição, encerramento da instrução) servem às peças seguintes.
+\item Quando as perguntas acabarem, aparece a \textbf{Conferência antes de gerar os arquivos}. Se
+houver pontos de atenção, clique em \textbf{Ir para este campo} para corrigir. Pode também gerar
+assim mesmo e voltar depois.
+\item Clique no botão grande da tela. No Chrome ou no Edge ele se chama \textbf{Criar a pasta do
+caso e gravar}: escolha a pasta onde está a pasta do programa, dê um nome à pasta do caso e permita
+a gravação. Nos outros navegadores o botão é \textbf{Gerar arquivos (.zip)}: dê um nome, baixe o
+arquivo e extraia-o ao lado da pasta do programa. Nas peças seguintes, o botão passa a ser
+\textbf{Gravar na pasta do caso}.
+\item Abra a pasta do caso e dê dois cliques no atalho que monta o PDF do seu sistema: o arquivo
+que termina em \texttt{.bat} no Windows, \texttt{.command} no macOS e \texttt{.sh} no Linux. Na
+primeira vez, aguarde um ou dois minutos a mais.
+\item Pronto: os PDFs ficam na pasta \texttt{geradas} do caso. \texttt{main.pdf} reúne os autos
+completos e há um PDF para cada peça, como \texttt{01\_capa.pdf}.
+\item Para a peça seguinte, volte ao assistente e clique em \textbf{Escolher a peça}, no roteiro
+à esquerda. Se a peça se repete (outra testemunha, outra juntada), use \textbf{Nova peça deste
+tipo}, na tela de conferência.
+\end{enumerate}
+
+Se a juntada pedir um documento, escolha o PDF dele na própria etapa da juntada. Ele não fica
+guardado no salvamento automático: se fechar a página antes de gravar, escolha o arquivo de novo.
 
 % ====================================================================
 \clearpage
