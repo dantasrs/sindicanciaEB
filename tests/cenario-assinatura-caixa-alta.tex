@@ -1,0 +1,47 @@
+% Nomes de quem assina digitados em minúsculas e com acento (fictícios): saem em caixa alta; posto e função, como digitados.
+% A conferência do PDF está em tests/assinatura-caixa-alta.sh.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\input{dados/dados-dano-erario.tex}
+\newcommand{\nomesMin}{%
+  \autoridadeNome{ana çelina d'ávila}\autoridadePosto{Coronel}
+  \sindicanteNome{joão ântunes lopes}\sindicantePosto{Cap Cav}
+  \sindicadoNome{érica müller souza}\sindicadoPosto{2º Sgt}
+  \escrivaoNome{zuleica ãlves pinto}\escrivaoPosto{Cb}
+  \advogadoNome{álvaro çampos neto}\advogadoOAB{OAB/XX 0000}
+  \testemunhaInquiricaoNome{béatriz ôliveira}\testemunhaInquiricaoPosto{Sd}
+  \testemunhaInquiricaoBNome{césar ínácio}\testemunhaInquiricaoBPosto{Sd}
+  \responsavelNome{úrsula çosta ramos}
+  \assinaturaRogo{ágata róger}{motivo fictício}{ûrbano mendes}{zélia ôrtiz}
+  \sindicadoMenor{sim}\responsavelMenor{ïsmael pires}{pai}
+  \reconhecimentoTestemunhaA{ítalo ëlias}
+  \reconhecimentoTestemunhaB{ôtávia ñunes}
+}
+\begin{document}
+\input{dados/dados-anexo-f-designacao-escrivao.tex}\nomesMin
+\GerarDocumento{designacao-escrivao}
+\input{dados/dados-anexo-g-compromisso-escrivao.tex}\nomesMin
+\GerarDocumento{compromisso-escrivao}
+\input{dados/dados-anexo-q-inquiricao-sindicado1.tex}\nomesMin
+\GerarDocumento{termo-inquiricao-sindicado}
+\input{dados/dados-anexo-v-certidao.tex}\nomesMin
+\GerarDocumento{certidao}
+\input{dados/dados-dano-erario.tex}\nomesMin
+\dataDocumento{20}{junho}{2026}{CIDADE/UF}
+\chaveCronologica{20260620}
+\GerarDocumento{ficha-qualificacao-responsavel}
+\dataDocumento{20}{junho}{2026}{CIDADE/UF}
+\chaveCronologica{20260620}
+\GerarDocumento{demonstrativo-debito}
+\dataDocumento{26}{junho}{2026}{CIDADE/UF}
+\chaveCronologica{20260626}
+\GerarDocumento{notificacao-debito}
+\dataDocumento{27}{junho}{2026}{CIDADE/UF}
+\chaveCronologica{20260627}
+\GerarDocumento{termo-reconhecimento-divida}
+\debitoValorAtualizado{1.050,00}
+\debitoValorAtualizadoExtenso{mil e cinquenta reais}
+\dataDocumento{28}{junho}{2026}{CIDADE/UF}
+\chaveCronologica{20260628}
+\GerarDocumento{requerimento-parcelamento}
+\end{document}
