@@ -12,6 +12,7 @@ testes_node() {
   node tests/assistente.test.js
   node tests/seletor.test.js
   node tests/posto.test.js
+  node tests/nome-guerra.test.js
   node tests/marcos.test.js
   node tests/armazenamento.test.js
   node tests/numeracao.test.js
@@ -87,6 +88,7 @@ testes_latex() {
   bash tests/atalho-erro.sh
   bash tests/assinatura-caixa-alta.sh
   bash tests/nomes-caixa-alta.sh
+  bash tests/nome-guerra.sh
   # Civil (sem posto): a assinatura não deixa " –" solto. Só confere onde há pdftotext (o contêiner de CI não tem).
   if command -v pdftotext >/dev/null; then
     pdftotext -layout build/cenario-postos-novos.pdf - | grep -Fq "ANA CIVIL" || { echo "::error ::Assinatura civil ausente"; return 1; }

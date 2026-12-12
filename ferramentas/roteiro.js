@@ -484,6 +484,11 @@
     parcelamentoDiasNaOM: { rotulo: "Quantos dias o requerimento ficou na OM" },
   };
 
+  // Nome de guerra, opcional, logo depois de cada nome de pessoa (o dado "<papel>NomeGuerra" está em dados/). Fora das assinaturas sai em negrito.
+  for (const papel of ["autoridade", "sindicante", "sindicado", "escrivao", "testemunha", "testemunhaInquiricao", "tcp", "responsavel"])
+    P[papel + "NomeGuerra"] = { rotulo: "Nome de guerra", quando: P[papel + "Nome"].quando,
+      ajuda: "A parte do nome pela qual o militar é conhecido; sai em negrito dentro do nome completo. Deixe em branco se não se aplica.", exemplo: "Silva" };
+
   // Seletor de posto: o valor de cada opção é o texto impresso. "civil" (imprime nada) e "outro" (campo de texto) são só da tela.
   const OPCOES_POSTO = [..."Gen Ex|Gen Div|Gen Bda|Cel|TC|Maj|Cap|1º Ten|2º Ten|Asp Of|ST|1º Sgt|2º Sgt|3º Sgt|Cb EP|Cb EV".split("|").map((p) => [p, p]),
     ["Sd EP", "Soldado"], ["Sd EV", "Recruta"], ["civil", "Civil (sem posto)"], ["outro", "Outro (digitar)"]];

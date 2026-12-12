@@ -1,0 +1,21 @@
+% Nome de guerra: casos de borda direto em \nomeGuerra{nome}{guerra}; cada resultado vai ao log como BORDA[caso][texto] (conferência em tests/nome-guerra.sh).
+\documentclass[permitir-placeholders]{sindicancia}
+\ExplSyntaxOn
+\NewDocumentCommand{\prova}{mmm}{%
+  \group_begin:\cs_set_eq:NN \MakeUppercase \text_uppercase:n
+  \tl_set:Nx \l_tmpa_tl {\nomeGuerra{#1}{#2}}\typeout{BORDA[#3][\l_tmpa_tl]}\group_end:}
+\ExplSyntaxOff
+\begin{document}
+\prova{ana çampos neto}{Çampos}{acento}
+\prova{ana çampos neto}{Campos}{acento-diferente}
+\prova{joão da silva}{SILVA}{caixa}
+\prova{joão da silva}{silva}{caixa-baixa}
+\prova{joão da silva}{Souza}{ausente}
+\prova{joão da silva}{}{vazio}
+\prova{joão da silva}{sil}{parte-de-palavra}
+\prova{joão da silva}{joão silva}{duas-palavras}
+\prova{joão da silva}{JOAO}{sem-acento}
+\prova{maria d'ávila}{d'ávila}{apostrofo}
+\prova{}{silva}{nome-vazio}
+\prova{joão \& silva}{silva}{comando-tex}
+\end{document}
