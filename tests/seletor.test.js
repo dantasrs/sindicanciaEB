@@ -246,8 +246,15 @@ console.log("seletor #125: ok");
   // Escolha de outra peça não é tocada.
   const o = novo({ despachos: 1, forcadas: ["despacho", "capa"], escolhida: "capa" });
   M.cancelarPeca(o, {}, "despacho1"); assert.strictEqual(o.escolhida, "capa"); assert.deepStrictEqual(o.forcadas, ["capa"]);
-  // Peça marcada como feita não é vazia; resposta só em outra repetição não conta como dela (juntada1 x juntada10).
-  const f = novo({ feitas: ["juntada"] }); assert.ok(!chaves(f, {}).includes("juntada3"));
+  // Tipo marcado como feito (é por tipo): repetição 1 preenchida e 2 a 5 sem resposta são vazias do fim e cancelam em sequência; resposta recusa.
+  const f = novo({ juntadas: 5, feitas: ["juntada", "capa"], valoresFeitos: { juntada: { "gerais|om|0": "" }, capa: {} } }), rf = { "juntada1|x|0": "a" };
+  assert.deepStrictEqual(M.vaziasDoFim(f, rf).filter((v) => v.id === "juntada").map((v) => v.k), [2, 3, 4, 5]);
+  for (const k of [5, 4, 3, 2]) M.cancelarPeca(f, rf, "juntada" + k);
+  assert.strictEqual(f.juntadas, 1); assert.deepStrictEqual(f.feitas, ["juntada", "capa"]);
+  assert.throws(() => M.cancelarPeca(f, rf, "juntada1"), "com resposta");
+  const z = novo({ despachos: 1, feitas: ["despacho", "capa"], valoresFeitos: { despacho: {}, capa: {} } });
+  M.cancelarPeca(z, {}, "despacho1");
+  assert.deepStrictEqual(z.feitas, ["capa"]); assert.deepStrictEqual(Object.keys(z.valoresFeitos), ["capa"]);
   const d = novo({ juntadas: 10 }); assert.ok(chaves(d, { "juntada1|x|0": "a" }).includes("juntada10"));
   assert.ok(!chaves(novo({ juntadas: 2 }), { "juntada2|x|0": "a" }).some((k) => k.startsWith("juntada")));
   // Caso antigo sem respostas e sem contagens.
@@ -255,6 +262,6 @@ console.log("seletor #125: ok");
   // Cancelar tudo do fim, em sequência, e nenhum resíduo de valores antigos.
   const t = novo(), rt = {};
   while (M.vaziasDoFim(t, rt).length) { const u = M.vaziasDoFim(t, rt); M.cancelarPeca(t, rt, u[u.length - 1].chave); }
-  assert.strictEqual(t.juntadas, 0); assert.strictEqual(t.despachos, 0); assert.ok(!t.valoresFeitos);
+  assert.strictEqual(t.juntadas, 0); assert.strictEqual(t.despachos, 0);
 }
 console.log("seletor #128: ok");

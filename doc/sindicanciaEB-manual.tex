@@ -648,7 +648,7 @@ faltarem, o assistente avisa e continua). Quem prefere o caminho completo usa o 
 segue o rito do começo ao fim. Nas peças que se repetem, \texttt{seletor()} devolve também
 \texttt{repete} e \texttt{quantas} (a mesma conta de \texttt{instancias}); o botão \emph{Adicionar outra}
 chama \texttt{escolher} e \texttt{novaPeca}, sem tocar nas repetições anteriores. Na conferência,
-\texttt{vaziasDoFim} lista as repetições sem resposta e fora de \texttt{feitas}, e \texttt{cancelarPeca}
+\texttt{vaziasDoFim} lista as repetições sem nenhuma resposta (mesmo com o tipo já em \texttt{feitas}), e \texttt{cancelarPeca}
 tira a última delas (diminui a contagem, apaga as respostas e solta \texttt{forcadas} e a escolha).
 
 \paragraph{Dados e marcos do caso.} Os dados que quase toda peça usa (autoridade, sindicante, sindicado, OM,

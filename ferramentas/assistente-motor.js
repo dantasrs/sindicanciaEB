@@ -210,12 +210,12 @@
     caso.escolhidaK = caso[rep];
   }
 
-  // Repetições vazias do fim, de cada peça que se repete: sem resposta em nenhum campo e fora de caso.feitas. Só vale do fim para trás.
+  // Repetições vazias do fim, de cada peça que se repete: sem resposta em nenhum campo (caso.feitas é por tipo, não conta). Só vale do fim para trás.
   function vaziasDoFim(caso, respostas) {
     const r = respostas || {}, out = [];
     for (const e of R.ETAPAS.filter((x) => x.repetir)) {
       const insts = instancias(caso).filter((i) => i.etapa.id === e.id), trecho = [];
-      const vazia = (i) => !(caso.feitas || []).includes(e.id) && !Object.keys(r).some((k) => k.startsWith(i.chave + "|") && r[k] !== undefined);
+      const vazia = (i) => !Object.keys(r).some((k) => k.startsWith(i.chave + "|") && r[k] !== undefined);
       for (let j = insts.length - 1; j >= 0 && vazia(insts[j]); j--) trecho.unshift({ chave: insts[j].chave, id: e.id, k: insts[j].k, titulo: insts[j].titulo });
       out.push(...trecho);
     }
@@ -230,6 +230,8 @@
     caso[e.repetir] = v.k - 1;
     if (v.k > 1) { if (caso.escolhida === v.id && caso.escolhidaK === v.k) caso.escolhidaK = v.k - 1; return v; }
     caso.forcadas = (caso.forcadas || []).filter((x) => x !== v.id);
+    if (caso.feitas) caso.feitas = caso.feitas.filter((x) => x !== v.id);   // sem nenhuma repetição, o tipo não tem mais o que "feita" marcar
+    if (caso.valoresFeitos) delete caso.valoresFeitos[v.id];
     if (caso.escolhida === v.id) { delete caso.escolhida; delete caso.escolhidaK; }
     return v;
   }
