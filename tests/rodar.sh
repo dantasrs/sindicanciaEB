@@ -81,6 +81,8 @@ testes_latex() {
   rejeitado tests/falha-canal-ar-sem-dano.tex "so vale para dano"
   rejeitado tests/falha-parcelamento-60.tex "a sessenta parcelas"
   texlua tests/pecas.test.lua
+  texlua tests/resumo-erro.test.lua
+  bash tests/atalho-erro.sh
   bash tests/assinatura-caixa-alta.sh
   bash tests/reparar-atalhos.sh
   testar_pacote
