@@ -1,5 +1,7 @@
 -- Separa o PDF dos autos em um PDF por peça, na pasta pecas/ ao lado dele.
 -- Uso, na raiz do projeto, depois de compilar: texlua ferramentas/separar-pecas.lua [main.pdf]
+-- Com --geradas (atalho da pasta do caso), as peças saem direto na pasta do main.pdf, com nome
+-- <ordem>_<tipo>[_<número>].pdf (sem nome de pessoas), e nunca em uma pasta chamada assinadas.
 -- O .latexmkrc chama este script sozinho após cada compilação bem-sucedida do main.tex.
 --
 -- Lê o mapa <nome>.pecas que a classe grava ao lado do PDF (uma linha
@@ -21,13 +23,16 @@
 
 local pdf = arg[1] or "main.pdf"
 local base = pdf:gsub("%.pdf$", "")
-local pasta = (pdf:match("^(.*)/[^/]*$") or ".") .. "/pecas"
+local geradas = arg[2] == "--geradas"
+local pasta = (pdf:match("^(.*)/[^/]*$") or ".") .. (geradas and "" or "/pecas")
 local trabalho = base .. ".recorte"
 
 local function falhar(msg)
   io.stderr:write("separar-pecas: " .. msg .. "\n")
   os.exit(1)
 end
+
+if pasta:match("assinadas/?$") then falhar("a pasta assinadas nunca recebe arquivos gerados") end
 
 local mapa = io.open(base .. ".pecas", "r")
 if not mapa then falhar("mapa " .. base .. ".pecas não encontrado; compile o documento antes") end
@@ -48,7 +53,7 @@ pdfe.close(doc)
 -- Só aceita nomes simples gerados por este script (nada de "/", "..", "\\", ":"),
 -- para que um registro adulterado não leve a apagar algo fora de pecas/.
 local function nome_seguro(nome)
-  return nome:match("^[%w][%w%-]*%.pdf$") ~= nil
+  return nome:match("^[%w][%w%-_]*%.pdf$") ~= nil
 end
 
 local registro = pasta .. "/.registro"
@@ -80,8 +85,9 @@ end
 local digitos = #pecas > 99 and 3 or 2
 for i, p in ipairs(pecas) do
   -- modelo e número viram só letras, dígitos e hífen, o mesmo que nome_seguro aceita
-  p.nome = string.format("%0" .. digitos .. "d-%s", i, p.modelo:gsub("[^%w-]+", "-"))
-    .. (p.numero ~= "" and "-" .. p.numero:gsub("[^%w-]+", "-") or "")
+  local sep = geradas and "_" or "-"
+  p.nome = string.format("%0" .. digitos .. "d" .. sep .. "%s", i, p.modelo:gsub("[^%w-]+", "-"):gsub("-", sep))
+    .. (p.numero ~= "" and sep .. p.numero:gsub("[^%w-]+", "-") or "")
   if not nome_seguro(p.nome .. ".pdf") then falhar("nome de peça inválido: " .. p.nome .. ".pdf") end
   p.fim = pecas[i + 1] and pecas[i + 1].inicio - 1 or total
   if p.fim < p.inicio or p.inicio < 1 then

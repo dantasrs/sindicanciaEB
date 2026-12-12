@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Testa o zip do pacote do usuário com TeX portátil como o usuário o usa: extrai numa pasta nova,
-# ativa a capa e o termo de abertura e compila pelo atalho do sistema (compilar.bat no Windows).
+# ativa a capa e o termo de abertura e compila pelo atalho do sistema (compilar.bat no Windows), primeiro pelo atalho de um caso ao lado do motor.
 # Um "TeX do sistema" falso no PATH e variáveis TEX* apontando para lugar nenhum provam que o
 # atalho só usa o TeX da pasta texlive/. Uso, na raiz: bash tests/pacote-portatil.sh <zip>
 set -euo pipefail
@@ -19,6 +19,9 @@ for p in lualatex texlua latexmk; do
   chmod +x "$falso/$p"
 done
 export PATH="$falso:$PATH" TEXINPUTS="$falso//" TEXMFHOME="$falso" TEXMFCNF="$falso" SEM_ABRIR=1
+
+# Motor e caso lado a lado, antes do fluxo antigo (o teste exige o motor ainda sem compilar).
+bash tests/caso-lado-a-lado.sh "$pacote"
 
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*) cmd //c "$(cygpath -w "$pacote/compilar.bat")" ;;

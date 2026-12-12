@@ -1,4 +1,4 @@
-# ADR 0010 — Arquivo do caso, e não planilha nem programa com interface gráfica
+# ADR 0011 — Arquivo do caso, e não planilha nem programa com interface gráfica
 
 - **Data:** 12/12/2026
 - **Status:** aceito
