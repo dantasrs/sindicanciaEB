@@ -55,6 +55,7 @@
 \RequirePackage{microtype}
 \RequirePackage{graphicx}
 \RequirePackage{enumitem}
+\RequirePackage[normalem]{ulem}
 \RequirePackage{titlesec}
 \RequirePackage{setspace}
 \RequirePackage{ragged2e}

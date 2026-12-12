@@ -66,6 +66,39 @@ for (const a of arquivos) assert.ok(ler(a.texto), a.nome);
 assert.strictEqual(M.formatar({ cfg: { tipo: "data" }, args: [""] }, "2026-06-05"), "05 de junho de 2026");
 assert.strictEqual(M.formatar({ cfg: { tipo: "hora" }, args: [""] }, "08:30"), "08h30");
 assert.ok(M.ehMarcador("POSTO/GRADUAÇÃO") && M.ehMarcador("00 de mês de 2026") && !M.ehMarcador("nada requereu"));
+// Editor rico: Markdown mínimo -> LaTeX, com escape total e sem DOM.
+const md = (t, modo) => M.markdownParaLatex(t, modo || "bloco");
+assert.strictEqual(md("um **negrito**, um *itálico* e __sublinhado__"),
+  "um \\textbf{negrito}, um \\textit{itálico} e \\uline{sublinhado}");
+assert.strictEqual(md("***ambos***"), "\\textbf{\\textit{ambos}}");
+assert.strictEqual(md("a\n\n\nb"), "%\na\n\nb\n");
+assert.strictEqual(md("- um\n- dois\n\n1. x\n2. y"),
+  "%\n\\begin{itemize}\n\\item{} um\n\\item{} dois\n\\end{itemize}\n\n\\begin{enumerate}\n\\item{} x\n\\item{} y\n\\end{enumerate}\n");
+assert.strictEqual(md("\\ { } ~ ^ % & # $ _ \" < > |"),
+  "\\textbackslash{} \\{ \\} \\textasciitilde{} \\textasciicircum{} \\% \\& \\# \\$ \\_ \\textquotedbl{} \\textless{} \\textgreater{} \\textbar{}");
+assert.strictEqual(md("a \\* b \\_\\_ c \\\\ d"), "a * b \\_\\_ c \\textbackslash{} d");
+assert.strictEqual(md("**sem fechar e 2 * 3"), "**sem fechar e 2 * 3");
+assert.strictEqual(md("\\- não lista\n1\\. nem esta"), "%\n- não lista\n1. nem esta\n");
+assert.strictEqual(md("[a]\n- [b]"), "%\n[a]\n\n\\begin{itemize}\n\\item{} [b]\n\\end{itemize}\n");
+assert.strictEqual(md("- não é lista\n\nok", "linha"), "- não é lista ok");
+// ida e volta da árvore (o que o editor guarda é o que sai no documento)
+for (const t of ["**a** b *c* __d__", "- x\n- y\n\n1. z", "2 \\* 3 \\_ \\\\", "\\- x", "1\\. x"]) {
+  assert.strictEqual(M.arvoreParaMarkdown(M.markdownParaArvore(t, "bloco")), t, t);
+}
+{
+  const b = [{ t: "p", runs: [{ s: "- x", b: true }] }];
+  assert.strictEqual(M.arvoreParaMarkdown(b), "**- x**");
+  assert.strictEqual(M.arvoreParaMarkdown([{ t: "p", runs: [{ s: "- x" }] }, { t: "p", runs: [] }]), "\\- x");
+}
+// campo com editor: despachoTexto formata; campo sem editor continua como antes
+{
+  const c = { cfg: { tipo: "longo", editor: "bloco" }, args: [""] };
+  assert.strictEqual(M.formatar(c, "Oficie-se; **urgente** 50%"), "Oficie-se; \\textbf{urgente} 50\\%");
+  assert.strictEqual(M.formatar({ cfg: { tipo: "longo" }, args: [""] }, "50% **x**"), "50\\% **x**");
+  assert.strictEqual(M.formatar({ cfg: { tipo: "longo" }, args: [""] }, "a\n\nb"), "%\na\n\nb\n");
+}
+const despachoCfg = require("../ferramentas/roteiro.js").PERGUNTAS.despachoTexto;
+assert.strictEqual(despachoCfg.editor, "bloco");
 const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
 const telaFim = fs.readFileSync("ferramentas/assistente.html", "utf8").match(/function telaFim\(\)[\s\S]*?\n\}/)[0];
