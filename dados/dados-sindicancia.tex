@@ -69,6 +69,7 @@
 % Autoridade instauradora / nomeante
 % ------------------------------------------------------------
 \autoridadeNome{AUTORIDADE INSTAURADORA}
+\autoridadeNomeGuerra{}
 \autoridadePosto{POSTO}
 \autoridadeFuncao{Comandante da ORGANIZAÇÃO MILITAR}
 
@@ -76,6 +77,7 @@
 % Sindicante
 % ------------------------------------------------------------
 \sindicanteNome{SINDICANTE}
+\sindicanteNomeGuerra{}
 \sindicantePosto{POSTO/GRADUAÇÃO}
 \sindicanteOM{\getOm}
 % Precedência sobre o sindicado (art. 7º):
@@ -90,6 +92,7 @@
 % desde que o modelo usado permita ausência.
 % ------------------------------------------------------------
 \sindicadoNome{SINDICADO}
+\sindicadoNomeGuerra{}
 \sindicadoPosto{POSTO/GRADUAÇÃO}
 \sindicadoSU{SUBUNIDADE/SEÇÃO}
 \sindicadoOM{\getOm}
@@ -106,14 +109,15 @@
 
 % Cadastro estruturado. Os comandos antigos acima continuam disponíveis para
 % compatibilidade, mas o cadastro será a fonte do futuro motor de formulários.
-\registrarParticipante{sindicante-principal}{sindicante}{\getSindicanteNome}{\getSindicantePosto}{\getSindicanteOM}{}
-\registrarParticipante{sindicado-principal}{sindicado}{\getSindicadoNome}{\getSindicadoPosto}{\getSindicadoOM}{}
+\registrarParticipante{sindicante-principal}{sindicante}{\getSindicanteNomeSimples}{\getSindicantePosto}{\getSindicanteOM}{}
+\registrarParticipante{sindicado-principal}{sindicado}{\getSindicadoNomeSimples}{\getSindicadoPosto}{\getSindicadoOM}{}
 
 % ------------------------------------------------------------
 % Escrivão
 % Usado pelos Anexos F e G, quando houver designação de escrivão.
 % ------------------------------------------------------------
 \escrivaoNome{ESCRIVÃO}
+\escrivaoNomeGuerra{}
 \escrivaoPosto{POSTO/GRADUAÇÃO}
 
 % ------------------------------------------------------------
