@@ -8,6 +8,9 @@
   const serializar = (estado, indentar, motor) =>
     JSON.stringify({ versao: 1, motor, caso: estado.caso, respostas: estado.respostas, tela: estado.tela }, null, indentar);
 
+  // Texto do caso.json: o mesmo formato do arquivo do caso, mais a versão do motor que gravou a pasta.
+  const textoCaso = (estado, motor, versaoMotor) => JSON.stringify({ ...JSON.parse(serializar(estado, 0, motor)), versaoMotor }, null, 1);
+
   // Devolve { caso, respostas, tela } ou null se o texto não for um rascunho do assistente.
   function restaurar(texto) {
     try {
@@ -29,7 +32,7 @@
     try { armazem.removeItem(CHAVE); return true; } catch { return false; }
   }
 
-  const api = { CHAVE, serializar, restaurar, guardar, carregar, apagar };
+  const api = { CHAVE, serializar, textoCaso, restaurar, guardar, carregar, apagar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteArmazenamento = api;
 })(this);
