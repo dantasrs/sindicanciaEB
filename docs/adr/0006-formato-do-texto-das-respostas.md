@@ -20,3 +20,5 @@ Os campos de texto longo do assistente ganham um editor com negrito, itálico, s
 
 - Marca sem par (um `**` sozinho) vira texto comum.
 - Cada campo "bloco" novo precisa ser conferido por compilação, pois nem todo ponto dos modelos aceita lista.
+- Todo campo `longo` tem a marca (ticket #77). A classificação sai de onde o campo entra nos modelos: parágrafo(s) próprio(s) é bloco; meio de frase, célula de quadro, argumento de macro ou dúvida é linha. O cenário `tests/cenario-editor-todos.tex` compila negrito e listas em cada campo bloco; campo que o modelo não aceitar em lista vira linha.
+- Cada campo linha leva `contexto: [antes, depois]` em `roteiro.js`, texto fixo escrito à mão (derivar do modelo seria frágil); mudou o modelo, confira o trecho.

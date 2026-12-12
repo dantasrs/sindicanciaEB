@@ -7,6 +7,10 @@
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Editor de texto em todos os campos longos
+
+- os 60 campos de texto longo do assistente ganham o editor: 27 em bloco (parágrafos e listas: despacho, DIEx, ofício, relatórios, manifestações do art. 8º e complemento do reconhecimento de dívida) e 33 em linha (entram no meio de uma frase: só negrito, itálico e sublinhado, com os botões de parágrafo e lista desativados e o trecho do documento em volta); rascunhos antigos geram os mesmos arquivos de antes (#77).
+
 ### Cabeçalho institucional
 
 - novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).

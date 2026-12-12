@@ -1,0 +1,103 @@
+% Negrito e listas (saída do editor) em todo campo "bloco" do assistente, uma peça de cada tipo de modelo (ticket #77).
+% Os campos "linha" (um trecho no meio da frase) só levam negrito, itálico e sublinhado.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\input{dados/dados-dano-erario.tex}
+\input{dados/controle-expedientes.tex}
+\newcommand{\TesteBloco}[1]{%
+Texto com \textbf{negrito}, \textit{itálico} e \uline{sublinhado} em #1.
+
+\begin{itemize}
+\item{} item com \textbf{negrito}
+\item{} outro item com 50\% e R\$ 10
+\end{itemize}
+
+\begin{enumerate}
+\item{} primeiro
+\item{} segundo
+\end{enumerate}
+
+Fim.}
+\begin{document}
+\dataDocumento{20}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260520}
+\GerarDocumento{matriz-responsabilizacao}
+\dataDocumento{20}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260520}
+\GerarDocumento{ficha-qualificacao-responsavel}
+\dataDocumento{20}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260520}
+\GerarDocumento{demonstrativo-debito}
+% Relatório (com as manifestações do art. 8º) e termo de reconhecimento de dívida
+\input{dados/dados-anexo-w-relatorio.tex}
+\relatorioIntroducao{%
+\TesteBloco{introdução}
+}
+\relatorioDiligencias{%
+\TesteBloco{diligências}
+}
+\relatorioParteExpositiva{%
+\TesteBloco{parte expositiva}
+}
+\relatorioParteConclusiva{%
+\TesteBloco{parte conclusiva}
+}
+\manifestacaoDano{%
+\TesteBloco{manifestação}
+}
+\manifestacaoOitivas{%
+\TesteBloco{manifestação}
+}
+\manifestacaoNexo{%
+\TesteBloco{manifestação}
+}
+\manifestacaoDireitos{%
+\TesteBloco{manifestação}
+}
+\manifestacaoFortuito{%
+\TesteBloco{manifestação}
+}
+\manifestacaoExcludentes{%
+\TesteBloco{manifestação}
+}
+\manifestacaoPrescricao{%
+\TesteBloco{manifestação}
+}
+\manifestacaoCulpa{%
+\TesteBloco{manifestação}
+}
+\dataDocumento{24}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260524}
+\GerarDocumento{relatorio}
+\dataDocumento{27}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260527}
+\reconhecimentoComplemento{%
+\TesteBloco{complemento do reconhecimento}
+}
+\GerarDocumento{termo-reconhecimento-divida}
+% DIEx, ofício e relatório complementar
+\input{dados/dados-diex1.tex}
+\diexTexto{%
+\TesteBloco{DIEx}
+}
+\dataDocumento{28}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260528}
+\GerarDocumento{diex}
+\input{dados/dados-oficio1.tex}
+\oficioTexto{%
+\TesteBloco{ofício}
+}
+\dataDocumento{29}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260529}
+\GerarDocumento{oficio}
+\input{dados/dados-relatorio-complementar.tex}
+\relatorioComplementarDiligencias{%
+\TesteBloco{diligências complementares}
+}
+\relatorioComplementarConclusoes{%
+\TesteBloco{conclusões complementares}
+}
+\dataDocumento{30}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260530}
+\GerarDocumento{relatorio-complementar}
+\end{document}
