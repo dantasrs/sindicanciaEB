@@ -258,7 +258,7 @@
   \listgadd{\@participantesIds}{#1}%
 }
 \newcommand{\getParticipantePapel}[1]{\csname sind@participante@#1@papel\endcsname}
-\newcommand{\getParticipanteNome}[1]{\csname sind@participante@#1@nome\endcsname}
+\newcommand{\getParticipanteNome}[1]{\expandafter\nomePessoa\expandafter{\csname sind@participante@#1@nome\endcsname}}
 \newcommand{\getParticipanteQualificacao}[1]{\csname sind@participante@#1@qualificacao\endcsname}
 \newcommand{\getParticipanteVinculo}[1]{\csname sind@participante@#1@vinculo\endcsname}
 \newcommand{\getParticipantesIds}{\@participantesIds}

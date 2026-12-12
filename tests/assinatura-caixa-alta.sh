@@ -6,17 +6,17 @@ latexmk -lualatex -halt-on-error -interaction=nonstopmode -outdir=build tests/ce
   || { echo "::error ::Falha ao compilar tests/cenario-assinatura-caixa-alta.tex"; exit 1; }
 log=build/cenario-assinatura-caixa-alta.log
 ok=0
-# Prova sem ferramenta externa: o cenário escreve no log a expansão final de cada \nomeAssinatura.
+# Prova sem ferramenta externa: o cenário escreve no log a expansão final de cada \nomeAssinatura (em negrito).
 # Sem intervalos de letras nem sort: no locale C (CI) [a-zà-ÿ] viraria intervalo de bytes e casaria maiúsculas acentuadas.
 esperados=("ANA ÇELINA D'ÁVILA" "JOÃO ÂNTUNES LOPES" "ÉRICA MÜLLER SOUZA" "ZULEICA ÃLVES PINTO"
            "ÁLVARO ÇAMPOS NETO" "BÉATRIZ ÔLIVEIRA" "CÉSAR ÍNÁCIO" "ÚRSULA ÇOSTA RAMOS" "ÍTALO ËLIAS" "ÔTÁVIA ÑUNES"
            "ÁGATA RÓGER" "ÛRBANO MENDES" "ZÉLIA ÔRTIZ" "ÏSMAEL PIRES")
 for n in "${esperados[@]}"; do
-  grep -Fq -- "ASSINATURA[$n]" "$log" || { echo "::error ::Assinatura sem caixa alta no log: falta '$n'"; ok=1; }
+  grep -Fq -- "ASSINATURA[\\textbf {$n}]" "$log" || { echo "::error ::Assinatura sem caixa alta no log: falta '$n'"; ok=1; }
 done
 # Toda assinatura não vazia do log tem de ser exatamente uma das esperadas (comparação exata, sem depender de locale).
 while IFS= read -r e; do
-  e=${e#ASSINATURA[}; e=${e%]}
+  e=${e#ASSINATURA[\\textbf \{}; e=${e%\}]}
   [ -z "$e" ] && continue
   achou=0; for n in "${esperados[@]}"; do [ "$e" = "$n" ] && achou=1; done
   [ $achou = 1 ] || { echo "::error ::Nome de assinante fora da caixa alta esperada no log: '$e'"; ok=1; }

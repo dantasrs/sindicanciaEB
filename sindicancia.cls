@@ -447,6 +447,10 @@
 % ============================================================
 % 11. GETTERS PÚBLICOS
 % ============================================================
+% Ponto único da caixa alta dos nomes de pessoa: todo \get...Nome e \ValorCampo de campo de nome passam por aqui.
+% Só o que vem de campo; texto livre do editor rico fica como digitado.
+\newcommand{\nomePessoa}[1]{\MakeUppercase{#1}}
+
 \newcommand{\getDia}{\getDiaDocumento}
 \newcommand{\getMes}{\getMesDocumento}
 \newcommand{\getAno}{\getAnoDocumento}
@@ -460,15 +464,15 @@
 \newcommand{\getObjeto}{\@objeto}
 \newcommand{\getPrazo}{\@prazo}
 
-\newcommand{\getAutoridadeNome}{\@autoridadeNome}
+\newcommand{\getAutoridadeNome}{\nomePessoa{\@autoridadeNome}}
 \newcommand{\getAutoridadePosto}{\@autoridadePosto}
 \newcommand{\getAutoridadeFuncao}{\@autoridadeFuncao}
 
-\newcommand{\getSindicanteNome}{\@sindicanteNome}
+\newcommand{\getSindicanteNome}{\nomePessoa{\@sindicanteNome}}
 \newcommand{\getSindicantePosto}{\@sindicantePosto}
 \newcommand{\getSindicanteOM}{\@sindicanteOM}
 
-\newcommand{\getSindicadoNome}{\@sindicadoNome}
+\newcommand{\getSindicadoNome}{\nomePessoa{\@sindicadoNome}}
 \newcommand{\getSindicadoPosto}{\@sindicadoPosto}
 \newcommand{\getSindicadoSU}{\@sindicadoSU}
 \newcommand{\getSindicadoOM}{\@sindicadoOM}
@@ -481,11 +485,11 @@
 \newcommand{\getSindicadoCelular}{\@sindicadoCelular}
 \newcommand{\getSindicadoCPF}{\@sindicadoCPF}
 
-\newcommand{\getDenuncianteNome}{\@denuncianteNome}
+\newcommand{\getDenuncianteNome}{\nomePessoa{\@denuncianteNome}}
 \newcommand{\getDenunciantePosto}{\@denunciantePosto}
 \newcommand{\getDenuncianteOM}{\@denuncianteOM}
 
-\newcommand{\getTestemunhaNome}{\@testemunhaNome}
+\newcommand{\getTestemunhaNome}{\nomePessoa{\@testemunhaNome}}
 \newcommand{\getTestemunhaPosto}{\@testemunhaPosto}
 \newcommand{\getTestemunhaOM}{\@testemunhaOM}
 \newcommand{\getTestemunhaProfissao}{\@testemunhaProfissao}
@@ -498,35 +502,35 @@
 \newcommand{\getTestemunhaCelular}{\@testemunhaCelular}
 \newcommand{\getTestemunhaCPF}{\@testemunhaCPF}
 
-\newcommand{\getTestemunhaANome}{\@testemunhaANome}
+\newcommand{\getTestemunhaANome}{\nomePessoa{\@testemunhaANome}}
 \newcommand{\getTestemunhaAPosto}{\@testemunhaAPosto}
-\newcommand{\getTestemunhaBNome}{\@testemunhaBNome}
+\newcommand{\getTestemunhaBNome}{\nomePessoa{\@testemunhaBNome}}
 \newcommand{\getTestemunhaBPosto}{\@testemunhaBPosto}
 
-\newcommand{\getTestemunhaInquiricaoNome}{\@testemunhaInquiricaoNome}
+\newcommand{\getTestemunhaInquiricaoNome}{\nomePessoa{\@testemunhaInquiricaoNome}}
 \newcommand{\getTestemunhaInquiricaoPosto}{\@testemunhaInquiricaoPosto}
-\newcommand{\getTestemunhaInquiricaoBNome}{\@testemunhaInquiricaoBNome}
+\newcommand{\getTestemunhaInquiricaoBNome}{\nomePessoa{\@testemunhaInquiricaoBNome}}
 \newcommand{\getTestemunhaInquiricaoBPosto}{\@testemunhaInquiricaoBPosto}
 
-\newcommand{\getAdvogadoNome}{\@advogadoNome}
+\newcommand{\getAdvogadoNome}{\nomePessoa{\@advogadoNome}}
 \newcommand{\getAdvogadoOAB}{\@advogadoOAB}
-\newcommand{\getAdvogadoDenuncianteNome}{\@advogadoDenuncianteNome}
+\newcommand{\getAdvogadoDenuncianteNome}{\nomePessoa{\@advogadoDenuncianteNome}}
 \newcommand{\getAdvogadoDenuncianteOAB}{\@advogadoDenuncianteOAB}
 
-\newcommand{\getPeritoNome}{\@peritoNome}
+\newcommand{\getPeritoNome}{\nomePessoa{\@peritoNome}}
 \newcommand{\getPeritoPosto}{\@peritoPosto}
 \newcommand{\getPeritoFuncao}{\@peritoFuncao}
 \newcommand{\getPeritoEspecialidade}{\@peritoEspecialidade}
-\newcommand{\getPeritoBNome}{\@peritoBNome}
+\newcommand{\getPeritoBNome}{\nomePessoa{\@peritoBNome}}
 \newcommand{\getPeritoBPosto}{\@peritoBPosto}
 
-\newcommand{\getEscrivaoNome}{\@escrivaoNome}
+\newcommand{\getEscrivaoNome}{\nomePessoa{\@escrivaoNome}}
 \newcommand{\getEscrivaoPosto}{\@escrivaoPosto}
-\newcommand{\getSubstitutoNome}{\@substitutoNome}
+\newcommand{\getSubstitutoNome}{\nomePessoa{\@substitutoNome}}
 \newcommand{\getSubstitutoPosto}{\@substitutoPosto}
-\newcommand{\getInteressadoNome}{\@interessadoNome}
+\newcommand{\getInteressadoNome}{\nomePessoa{\@interessadoNome}}
 \newcommand{\getInteressadoPosto}{\@interessadoPosto}
-\newcommand{\getComandanteNome}{\@comandanteNome}
+\newcommand{\getComandanteNome}{\nomePessoa{\@comandanteNome}}
 \newcommand{\getComandantePosto}{\@comandantePosto}
 \newcommand{\getComandanteOM}{\@comandanteOM}
 \newcommand{\getLocalInquiricao}{\@localInquiricao}
@@ -687,13 +691,13 @@
 % ============================================================
 % 14. ASSINATURAS
 % ============================================================
-% Nome de quem assina sempre em caixa alta (posto e função ficam como digitados); mesmo espírito de \sind@cabLinha.
-\newcommand{\nomeAssinatura}[1]{\MakeUppercase{#1}}
+% Nome de quem assina: caixa alta e negrito inteiro (posto e função ficam como digitados).
+\newcommand{\nomeAssinatura}[1]{\textbf{\nomePessoa{#1}}}
 
 \newcommand{\assinaturaPessoa}[3]{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{#1}}\edef\sind@postoAssin{#2}\ifdefempty{\sind@postoAssin}{}{ -- #2}\\
+    \nomeAssinatura{#1}\edef\sind@postoAssin{#2}\ifdefempty{\sind@postoAssin}{}{ -- #2}\\
     #3
   \end{center}%
 }
@@ -725,14 +729,14 @@
 \newcommand{\assinaturaAdvogado}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{\@advogadoNome}}\\
+    \nomeAssinatura{\@advogadoNome}\\
     \@advogadoOAB
   \end{center}%
 }
 \newcommand{\assinaturaAdvogadoDenunciante}{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{\@advogadoDenuncianteNome}}\\
+    \nomeAssinatura{\@advogadoDenuncianteNome}\\
     \@advogadoDenuncianteOAB
   \end{center}%
 }

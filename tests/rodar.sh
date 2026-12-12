@@ -86,6 +86,7 @@ testes_latex() {
   texlua tests/resumo-erro.test.lua
   bash tests/atalho-erro.sh
   bash tests/assinatura-caixa-alta.sh
+  bash tests/nomes-caixa-alta.sh
   # Civil (sem posto): a assinatura não deixa " –" solto. Só confere onde há pdftotext (o contêiner de CI não tem).
   if command -v pdftotext >/dev/null; then
     pdftotext -layout build/cenario-postos-novos.pdf - | grep -Fq "ANA CIVIL" || { echo "::error ::Assinatura civil ausente"; return 1; }
