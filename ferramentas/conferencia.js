@@ -32,7 +32,7 @@
     const itens = [], series = new Map();
     let maior = null;
     for (const t of M.telas(caso, modelos)) {
-      if (t.tipo !== "campo") continue;
+      if (t.tipo !== "campo" || (t.inst.etapa.modelo && !M.entra(caso, t.inst.etapa))) continue;   // só as peças que vão para o main.pdf
       const c = t.campo, peca = t.inst.titulo + (t.inst.etapa.anexo ? " (Anexo " + t.inst.etapa.anexo + ")" : "");
       const base = { pecaId: t.inst.chave, peca, campoId: c.id, rotulo: rotuloDe(c) };
       const valor = textoDe(respostas[c.id] !== undefined ? respostas[c.id] : M.valorInicial(c, respostas));

@@ -537,6 +537,9 @@
     return gravar(partes);
   }
 
+  // Peça que entra no main.pdf: com uma peça escolhida, as já feitas mais a escolhida (os dados vêm das respostas guardadas); sem escolha, todas.
+  const entra = (caso, e) => !caso.escolhida || e.id === caso.escolhida || (caso.feitas || []).includes(e.id);
+
   // Todos os arquivos do caso: dados/*.tex preenchidos e main.tex.
   function gerar(caso, respostas, modelos) {
     const insts = instancias(caso);
@@ -560,7 +563,7 @@
     m.push("", "\\begin{document}");
     for (const inst of insts) {
       const e = inst.etapa;
-      if (!e.modelo) continue;
+      if (!e.modelo || !entra(caso, e)) continue;
       m.push("", "% " + inst.titulo + (e.anexo ? " (Anexo " + e.anexo + ")" : ""));
       if (e.dataNoMain) {
         const d = partesData(respostas[inst.chave + "|dataDocumento|0"]);
@@ -576,7 +579,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
