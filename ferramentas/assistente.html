@@ -527,9 +527,9 @@ function telaFim() {
     M.novaPeca(caso); alterado = true; reconstruir(null);
     pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
   });
-  // Repetições vazias do fim (juntada, despacho, testemunha): a última de cada tipo pode ser cancelada daqui.
-  const vazias = M.vaziasDoFim(caso, respostas), ultimas = new Set();
-  for (const v of vazias) if (!vazias.some((o) => o.id === v.id && o.k > v.k)) ultimas.add(v.chave);
+  // Repetições vazias do fim (juntada, despacho, testemunha): a última de cada contador (testemunha: comparecimento e inquirição juntos) pode ser cancelada daqui.
+  const vazias = M.vaziasDoFim(caso, respostas), ultimas = new Map();
+  for (const v of vazias) if (!vazias.some((o) => o.repetir === v.repetir && o.k > v.k)) ultimas.set(v.chave, v);
   function cancelar(todas, chave) {
     do {
       const v = todas ? M.vaziasDoFim(caso, respostas).pop() : { chave };
@@ -562,7 +562,8 @@ function telaFim() {
         const cab = el("li", {}, el("strong", { textContent: peca }));
         if (ultimas.has(i.pecaId)) {
           const c = el("button", { type: "button", className: "botao secundario", textContent: "Cancelar esta peça" }), chave = i.pecaId;
-          c.setAttribute("aria-label", "Cancelar a peça " + peca + ", que não foi preenchida");
+          const u = ultimas.get(chave);
+          c.setAttribute("aria-label", u.irmas.length > 1 ? "Cancelar as peças que não foram preenchidas: " + u.irmas.join(" e ") : "Cancelar a peça " + peca + ", que não foi preenchida");
           c.addEventListener("click", () => cancelar(false, chave));
           cab.append(" ", c);
         }

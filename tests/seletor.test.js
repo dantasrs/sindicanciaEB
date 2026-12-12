@@ -264,4 +264,28 @@ console.log("seletor #125: ok");
   while (M.vaziasDoFim(t, rt).length) { const u = M.vaziasDoFim(t, rt); M.cancelarPeca(t, rt, u[u.length - 1].chave); }
   assert.strictEqual(t.juntadas, 0); assert.strictEqual(t.despachos, 0);
 }
+// #128: comparecimento e inquirição de testemunha dividem caso.testemunhas; cancelar vale para o par.
+{
+  const base = () => ({ rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", testemunhas: 2, forcadas: ["testemunha", "comparecimentoTestemunha"], feitas: ["testemunha", "comparecimentoTestemunha"], valoresFeitos: { testemunha: {}, comparecimentoTestemunha: {} } });
+  const ch = (c, r) => M.vaziasDoFim(c, r).map((v) => v.chave).sort();
+  // Um dos dois tipos com resposta: a repetição 2 não é vazia, e nada é cancelado nem perdido.
+  const c = base(), r = { "comparecimentoTestemunha2|dataDocumento|0": "10/12/2026" };
+  assert.ok(!ch(c, r).some((k) => /2$/.test(k)));
+  assert.throws(() => M.cancelarPeca(c, r, "testemunha2"));
+  assert.strictEqual(c.testemunhas, 2); assert.deepStrictEqual(Object.keys(r), ["comparecimentoTestemunha2|dataDocumento|0"]);
+  // As duas vazias: cancelam juntas, e a 1 também, até zerar (feitas, forcadas e valoresFeitos saem dos dois tipos).
+  const d = base(), rd = {};
+  assert.deepStrictEqual(ch(d, rd), ["comparecimentoTestemunha1", "comparecimentoTestemunha2", "testemunha1", "testemunha2"]);
+  M.cancelarPeca(d, rd, "testemunha2");
+  assert.strictEqual(d.testemunhas, 1); assert.deepStrictEqual(ch(d, rd), ["comparecimentoTestemunha1", "testemunha1"]);
+  M.cancelarPeca(d, rd, "comparecimentoTestemunha1");
+  assert.strictEqual(d.testemunhas, 0); assert.deepStrictEqual([d.forcadas, d.feitas, d.valoresFeitos], [[], [], {}]);
+  // Resposta na 1 impede cancelar a 1, mas a 2 vazia cancela e a 1 fica intacta.
+  const e = base(), re = { "testemunha1|x|0": "Dado" };
+  M.cancelarPeca(e, re, "comparecimentoTestemunha2"); assert.strictEqual(e.testemunhas, 1); assert.strictEqual(re["testemunha1|x|0"], "Dado");
+  assert.deepStrictEqual(ch(e, re), []);
+  // Juntada e despacho, com contadores próprios, não se afetam.
+  const j = { rito: "ordinario", sindicado: "sim", juntadas: 2, despachos: 2 }, rj = { "despacho2|x|0": "a" };
+  M.cancelarPeca(j, rj, "juntada2"); assert.deepStrictEqual([j.juntadas, j.despachos], [1, 2]);
+}
 console.log("seletor #128: ok");
