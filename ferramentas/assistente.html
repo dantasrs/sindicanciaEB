@@ -41,6 +41,13 @@
   .botao { padding: .5rem 1rem; border-radius: 6px; border: 1px solid var(--destaque); background: var(--destaque); color: #fff; font: inherit; cursor: pointer; }
   .botao.secundario { background: none; color: var(--destaque); }
   .botao.discreto { border-color: transparent; background: none; color: var(--suave); }
+  fieldset.linhas { border: 1px solid var(--borda); border-radius: 6px; margin: 0 0 1rem; padding: .6rem .8rem; }
+  fieldset.linhas legend { font-weight: 600; padding: 0 .3rem; }
+  .linha-cab { display: flex; gap: .4rem; align-items: center; margin: 0 0 .4rem; flex-wrap: wrap; }
+  .linha-cab input { flex: 1 1 14rem; width: auto; }
+  .botao.pequeno { padding: .3rem .6rem; font-size: .85rem; }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .previa-cabecalho { border: 1px dashed var(--borda); border-radius: 6px; padding: .8rem; text-align: center; font-weight: 700; background: var(--fundo); }
   :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
   .salvamento { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .4rem 1.2rem; font-size: .85rem; color: var(--suave); background: var(--cartao); border-bottom: 1px solid var(--borda); }
   .salvamento span { margin-right: auto; }
@@ -224,6 +231,9 @@ function telaCampo(c) {
     const inps = c.args.map((a, i) => el("input", { type: "text", value: atual[i] ?? "", placeholder: M.ehMarcador(a) ? a : "" }));
     inps.forEach((inp, i) => partes.push(el("label", { className: "argumento" }, el("span", { textContent: (cfg.argumentos || [])[i] || "Parte " + (i + 1) }), inp)));
     ler = () => guardar(c.id, Object.fromEntries(inps.map((x, i) => [i, x.value])));
+  } else if (tipo === "cabecalho") {
+    partes[1] = el("h2", { textContent: rotulo });
+    ler = telaCabecalho(partes, c);
   } else if (tipo === "escolha") {
     const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
@@ -245,6 +255,41 @@ function telaCampo(c) {
     ler = () => guardar(c.id, inp.value);
   }
   return [partes, ler];
+}
+
+// Duas listas de linhas do cabeçalho (acima e abaixo do nome da OM) com prévia.
+function telaCabecalho(partes, c) {
+  const dados = M.linhasCabecalho(respostas);
+  const listas = [["acima", "Linhas acima do nome da OM"], ["abaixo", "Linhas abaixo do nome da OM"]];
+  const previa = el("div", { className: "previa-cabecalho" });
+  const atualizarPrevia = () => previa.replaceChildren(...M.previaCabecalho(respostas["gerais|om|0"], dados).map((l) => el("div", { textContent: l })));
+  const caixas = {};
+  function desenharLista(ch, titulo, focoEm) {
+    if (!dados[ch].length) dados[ch].push("");
+    const linhas = dados[ch];
+    const ir = (i, j) => { linhas.splice(j, 0, ...linhas.splice(i, 1)); desenharLista(ch, titulo, j); };
+    const itens = linhas.map((texto, i) => {
+      const n = " " + (i + 1) + " de " + titulo.toLowerCase();
+      const inp = el("input", { type: "text", value: texto });
+      inp.setAttribute("aria-label", "Linha" + n);
+      inp.addEventListener("input", () => { linhas[i] = inp.value; atualizarPrevia(); });
+      // Enter cria a linha seguinte (e não avança a tela)
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); linhas.splice(i + 1, 0, ""); desenharLista(ch, titulo, i + 1); } });
+      const botao = (rot, fn, off) => { const b = el("button", { type: "button", className: "botao secundario pequeno", textContent: rot, disabled: !!off }); b.setAttribute("aria-label", rot + " a linha" + n); b.addEventListener("click", fn); return b; };
+      return el("div", { className: "linha-cab" }, inp,
+        botao("Subir", () => ir(i, i - 1), i === 0), botao("Descer", () => ir(i, i + 1), i === linhas.length - 1),
+        botao("Remover", () => { linhas.splice(i, 1); desenharLista(ch, titulo, Math.max(0, i - 1)); }));
+    });
+    const novo = el("button", { type: "button", className: "botao secundario pequeno", textContent: "Adicionar linha" });
+    novo.addEventListener("click", () => { linhas.push(""); desenharLista(ch, titulo, linhas.length - 1); });
+    caixas[ch].replaceChildren(el("legend", { textContent: titulo }), ...itens, novo);
+    atualizarPrevia();
+    if (focoEm !== undefined) itens[focoEm].querySelector("input").focus();
+  }
+  for (const [ch, titulo] of listas) { caixas[ch] = el("fieldset", { className: "linhas" }); desenharLista(ch, titulo); partes.push(caixas[ch]); }
+  partes.push(el("h3", { textContent: "Como o cabeçalho vai sair" }), previa,
+    el("p", { className: "aviso", textContent: "Linhas em branco são ignoradas. O brasão aparece acima de tudo, no documento." }));
+  return () => guardar(c.id, { acima: dados.acima.filter((l) => l.trim()), abaixo: dados.abaixo.filter((l) => l.trim()) });
 }
 
 function guardar(id, valor) {

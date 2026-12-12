@@ -7,6 +7,10 @@
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Cabeçalho institucional
+
+- novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).
+
 ### Pacote do usuário
 
 - o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;
