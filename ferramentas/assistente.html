@@ -430,7 +430,7 @@ function telaFim() {
   gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
   const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
   if (zip) zip.addEventListener("click", baixarZip);
-  const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos" };
+  const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos", colchetes: "Textos com partes ainda por preencher" };
   const lista = [];
   for (const [tipo, titulo] of Object.entries(tipos)) {
     const doTipo = itens.filter((i) => i.tipo === tipo);
@@ -450,7 +450,7 @@ function telaFim() {
   return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
     itens.length
       ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
-      : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito e não há números repetidos. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
+      : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
     ...(semPdf.length ? [el("p", { className: "aviso", textContent: "Juntada" + (semPdf.length > 1 ? "s" : "") + " sem PDF anexado: " + semPdf.join(", ") + ". Sem o PDF no lugar certo (pasta documentos/, com o nome docjuntada1.pdf, docjuntada2.pdf...), o PDF final não é montado. Anexe agora, na etapa de cada juntada, ou coloque o arquivo na pasta depois." })] : []),
     el("ol", { className: "passos" },
       ...(direto ? [

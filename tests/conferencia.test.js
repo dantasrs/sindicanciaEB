@@ -65,4 +65,26 @@ for (const f of fs.readdirSync("modelos")) {
   for (const m of fs.readFileSync("modelos/" + f, "utf8").matchAll(/\\CampoObrigatorio\{([A-Za-z]+)\}/g))
     assert.ok(!nomes.has(m[1]) || C.OBRIGATORIOS.has(m[1]), "conferencia.js não lista o campo obrigatório " + m[1] + " (" + f + ")");
 }
+
+// #82: colchetes de dado geral ainda não preenchido (humanizar) são pendência; colchetes legítimos, não.
+const colch = (r, cs) => C.conferir(cs || todos, r, modelos).filter((i) => i.tipo === "colchetes");
+const intro = M.telas(todos, modelos).filter((t) => t.tipo === "campo").find((t) => t.inst.chave === "relatorio" && /\\get/.test(t.campo.args[0]));
+assert.ok(intro, "o relatório deveria ter um campo com texto automático");
+// Sem resposta e sem dados gerais: o texto sugerido traz [objeto] e similares.
+const sug = colch({}).filter((i) => i.campoId === intro.id);
+assert.strictEqual(sug.length, 1);
+assert.ok(/\[(autoridade posto|objeto|portaria)\]/.test(sug[0].texto), sug[0].texto);
+assert.ok(!/\\get|marcador|humanizar/i.test(sug[0].texto), "sem jargão");
+// Resposta gravada (usuário só avançou) com o marcador também é pendência.
+assert.strictEqual(colch({ [intro.id]: "Apurar [objeto] conforme a [portaria]." }).filter((i) => i.campoId === intro.id).length, 1);
+// Dados gerais preenchidos: o texto sugerido não tem mais colchetes.
+const gerais = {};
+for (const n of ["autoridadePosto", "autoridadeNome", "autoridadeFuncao", "objeto", "portaria", "sindicadoNome", "sindicadoPosto", "om"]) gerais["gerais|" + n + "|0"] = "X";
+assert.strictEqual(colch(gerais).filter((i) => i.campoId === intro.id).length, 0);
+// Colchetes legítimos do usuário não são apontados.
+for (const t of ["Conforme a decisão [sic] do juízo.", "[Sindicante]", "Cf. [1], p. 3.", "[INSERIR PROVIDÊNCIA]", "[objeto da ação]"])
+  assert.strictEqual(colch({ [intro.id]: t }).filter((i) => i.campoId === intro.id).length, 0, t);
+// A lista de marcadores acompanha todo \getX usado em dados/*.tex.
+for (const f of fs.readdirSync("dados")) for (const m of fs.readFileSync("dados/" + f, "utf8").matchAll(/\\get([A-Za-z]+)/g))
+  assert.ok(M.marcadorDeDado(m[1]) && C.temMarcador(M.marcadorDeDado(m[1])), "marcador não detectado para \\get" + m[1]);
 console.log("conferencia: ok");

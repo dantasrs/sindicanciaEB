@@ -21,7 +21,12 @@
   const textoDe = (v) => (v && typeof v === "object" ? Object.values(v).join(" ") : v === undefined || v === null ? "" : String(v)).trim();
   const dataBr = (iso) => iso.split("-").reverse().join("/");
 
-  // Devolve [{ pecaId, peca, tipo: "vazio"|"data"|"numero", campoId, rotulo, texto }] na ordem do rito.
+  // Regra do #82: só conta o marcador exato que o assistente gera para dado geral sem resposta
+  // ("[objeto]", "[autoridade posto]"...). Colchete do usuário ("[sic]", "[1]", "[Sindicante]", "[INSERIR ...]") não conta.
+  const MARCADORES = M.DADOS_GERAIS.map((n) => M.marcadorDeDado(n));
+  const temMarcador = (v) => MARCADORES.filter((m) => v.includes(m));
+
+  // Devolve [{ pecaId, peca, tipo: "vazio"|"data"|"numero"|"colchetes", campoId, rotulo, texto }] na ordem do rito.
   function conferir(caso, respostas, modelos, opcoes) {
     const serie = (opcoes && opcoes.serieDoCampo) || serieDoCampo;
     const itens = [], series = new Map();
@@ -33,6 +38,8 @@
       const valor = textoDe(respostas[c.id] !== undefined ? respostas[c.id] : M.valorInicial(c, respostas));
       if (!valor && OBRIGATORIOS.has(c.nome)) itens.push({ ...base, tipo: "vazio", texto: "Campo obrigatório sem resposta." });
       if (!valor) continue;
+      const pend = temMarcador(valor);
+      if (pend.length) itens.push({ ...base, tipo: "colchetes", texto: "O texto ainda tem " + pend.join(", ") + ", que não foi preenchido e sairia assim no PDF. Preencha os dados gerais ou troque essa parte pelo texto certo." });
       if (c.nome === "dataDocumento" && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
         if (maior && valor < maior.valor) itens.push({ ...base, tipo: "data", texto: "Data " + dataBr(valor) + " é anterior à de \"" + maior.peca + "\" (" + dataBr(maior.valor) + "). As peças seguem a ordem do rito." });
         else maior = { valor, peca };
@@ -54,7 +61,7 @@
     return itens;
   }
 
-  const api = { conferir, serieDoCampo, OBRIGATORIOS };
+  const api = { conferir, temMarcador, serieDoCampo, OBRIGATORIOS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Conferencia = api;
 })(this);

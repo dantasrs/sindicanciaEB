@@ -99,6 +99,12 @@
     return t;
   }
 
+  // Marcador que humanizar() põe no lugar de um dado geral ainda sem resposta: \getAutoridadePosto -> "[autoridade posto]".
+  const marcadorDeDado = (n) => "[" + n.replace(/([A-Z])/g, " $1").trim().toLowerCase() + "]";
+  // Todo \getX usado em dados/*.tex (o teste da conferência confere que a lista não envelhece).
+  const DADOS_GERAIS = ["AutoridadeFuncao", "AutoridadeNome", "AutoridadePosto", "Objeto", "Om", "Portaria", "SindicadoCPF", "SindicadoIdentidade",
+    "SindicadoNome", "SindicadoOM", "SindicadoPosto", "SindicadoSU", "SindicanteNome", "SindicanteOM", "SindicantePosto"];
+
   // Texto que a pessoa vê para um valor com \getX (ex.: \getOm -> nome da OM informado).
   function humanizar(v, respostas) {
     const mapa = { Om: "om", SindicadoNome: "sindicadoNome", SindicadoPosto: "sindicadoPosto", SindicanteNome: "sindicanteNome",
@@ -106,7 +112,7 @@
       SindicadoIdentidade: "sindicadoIdentidade", SindicadoCPF: "sindicadoCPF", SindicanteOM: "om", SindicadoOM: "om" };
     return v.replace(/\\get([A-Za-z]+)(\\ )?/g, (_, n, esp) => {
       const r = respostas["gerais|" + (mapa[n] || n.charAt(0).toLowerCase() + n.slice(1)) + "|0"];
-      return (r !== undefined && r !== "" ? r : "[" + n.replace(/([A-Z])/g, " $1").trim().toLowerCase() + "]") + (esp ? " " : "");
+      return (r !== undefined && r !== "" ? r : marcadorDeDado(n)) + (esp ? " " : "");
     }).replace(/\\,|\\ /g, " ");
   }
 
@@ -424,7 +430,7 @@
     return saida;
   }
 
-  const api = { SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
