@@ -210,6 +210,30 @@
     caso.escolhidaK = caso[rep];
   }
 
+  // Repetições vazias do fim, de cada peça que se repete: sem resposta em nenhum campo e fora de caso.feitas. Só vale do fim para trás.
+  function vaziasDoFim(caso, respostas) {
+    const r = respostas || {}, out = [];
+    for (const e of R.ETAPAS.filter((x) => x.repetir)) {
+      const insts = instancias(caso).filter((i) => i.etapa.id === e.id), trecho = [];
+      const vazia = (i) => !(caso.feitas || []).includes(e.id) && !Object.keys(r).some((k) => k.startsWith(i.chave + "|") && r[k] !== undefined);
+      for (let j = insts.length - 1; j >= 0 && vazia(insts[j]); j--) trecho.unshift({ chave: insts[j].chave, id: e.id, k: insts[j].k, titulo: insts[j].titulo });
+      out.push(...trecho);
+    }
+    return out;
+  }
+  // Tira a última repetição, se vazia: diminui a contagem, apaga as respostas dela e solta a escolha se apontava para ela. Não renumera.
+  function cancelarPeca(caso, respostas, chave) {
+    const v = vaziasDoFim(caso, respostas).find((x) => x.chave === chave);
+    const e = v && R.ETAPAS.find((x) => x.id === v.id);
+    if (!v || instancias(caso).filter((i) => i.etapa.id === v.id).pop().k !== v.k) throw new Error("Só se cancela a última repetição vazia de uma peça que se repete.");
+    for (const k of Object.keys(respostas || {})) if (k.startsWith(chave + "|")) delete respostas[k];
+    caso[e.repetir] = v.k - 1;
+    if (v.k > 1) { if (caso.escolhida === v.id && caso.escolhidaK === v.k) caso.escolhidaK = v.k - 1; return v; }
+    caso.forcadas = (caso.forcadas || []).filter((x) => x !== v.id);
+    if (caso.escolhida === v.id) { delete caso.escolhida; delete caso.escolhidaK; }
+    return v;
+  }
+
   // Peças por fase do rito, cada uma feita ou não; as incompatíveis com o rito e a natureza ficam em "Outras peças".
   function seletor(caso) {
     const compativel = (e) => (!e.natureza || (e.natureza === "processual") === (caso.sindicado === "sim")) && (!e.rito || e.rito === caso.rito);
@@ -620,7 +644,7 @@
   const postoParaTela = (v) => (v === undefined ? { opcao: undefined, texto: "" } : v === "" ? { opcao: "civil", texto: "" } : POSTOS.includes(v) ? { opcao: v, texto: "" } : { opcao: "outro", texto: v });
 
   const VERSAO = "3.2.1";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, vaziasDoFim, cancelarPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

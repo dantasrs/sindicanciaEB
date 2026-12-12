@@ -216,3 +216,45 @@ console.log("seletor revisão: ok");
   assert.strictEqual(pecas(c).despacho.quantas, 3, "outras peças intactas");
 }
 console.log("seletor #125: ok");
+
+// v3.2.1 (#128): cancelar repetições vazias do fim, da conferência.
+{
+  const novo = (extra) => ({ rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", juntadas: 3, despachos: 2, ...extra });
+  const chaves = (c, r) => M.vaziasDoFim(c, r).map((v) => v.chave);
+  // Cancelar a última vazia; sem resposta nenhuma, só do fim.
+  const c = novo(), r = { "juntada1|x|0": "Dado Um", "juntada2|x|0": "Dado Dois" };
+  assert.ok(chaves(c, r).includes("juntada3") && !chaves(c, r).includes("juntada2"));
+  M.cancelarPeca(c, r, "juntada3");
+  assert.strictEqual(c.juntadas, 2);
+  assert.strictEqual(r["juntada2|x|0"], "Dado Dois", "anterior intacta");
+  // Recusar: preenchida, no meio, peça que não se repete.
+  assert.throws(() => M.cancelarPeca(c, r, "juntada2"), "preenchida");
+  const meio = novo(), rm = { "juntada3|x|0": "Dado" };
+  assert.ok(!chaves(meio, rm).includes("juntada1") && !chaves(meio, rm).includes("juntada2"));
+  assert.throws(() => M.cancelarPeca(meio, rm, "juntada2"), "no meio");
+  assert.throws(() => M.cancelarPeca(meio, rm, "capa"), "não repetível");
+  assert.ok(!chaves(meio, rm).includes("capa"));
+  // Sequência: cancela despacho2 e depois despacho1; quantidade chega a zero e tira o tipo de forcadas e da escolha.
+  const s = novo({ despachos: 2, forcadas: ["despacho"], escolhida: "despacho", escolhidaK: 2 });
+  assert.throws(() => M.cancelarPeca(s, {}, "despacho1"), "ainda não é a última");
+  M.cancelarPeca(s, {}, "despacho2");
+  assert.strictEqual(s.despachos, 1); assert.strictEqual(s.escolhidaK, 1); assert.strictEqual(s.escolhida, "despacho");
+  M.cancelarPeca(s, {}, "despacho1");
+  assert.strictEqual(s.despachos, 0);
+  assert.deepStrictEqual(s.forcadas, []); assert.ok(!("escolhida" in s) && !("escolhidaK" in s));
+  assert.ok(!M.instancias(s).some((i) => i.etapa.id === "despacho"));
+  // Escolha de outra peça não é tocada.
+  const o = novo({ despachos: 1, forcadas: ["despacho", "capa"], escolhida: "capa" });
+  M.cancelarPeca(o, {}, "despacho1"); assert.strictEqual(o.escolhida, "capa"); assert.deepStrictEqual(o.forcadas, ["capa"]);
+  // Peça marcada como feita não é vazia; resposta só em outra repetição não conta como dela (juntada1 x juntada10).
+  const f = novo({ feitas: ["juntada"] }); assert.ok(!chaves(f, {}).includes("juntada3"));
+  const d = novo({ juntadas: 10 }); assert.ok(chaves(d, { "juntada1|x|0": "a" }).includes("juntada10"));
+  assert.ok(!chaves(novo({ juntadas: 2 }), { "juntada2|x|0": "a" }).some((k) => k.startsWith("juntada")));
+  // Caso antigo sem respostas e sem contagens.
+  assert.deepStrictEqual(M.vaziasDoFim({ rito: "ordinario", sindicado: "sim" }), []);
+  // Cancelar tudo do fim, em sequência, e nenhum resíduo de valores antigos.
+  const t = novo(), rt = {};
+  while (M.vaziasDoFim(t, rt).length) { const u = M.vaziasDoFim(t, rt); M.cancelarPeca(t, rt, u[u.length - 1].chave); }
+  assert.strictEqual(t.juntadas, 0); assert.strictEqual(t.despachos, 0); assert.ok(!t.valoresFeitos);
+}
+console.log("seletor #128: ok");
