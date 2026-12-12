@@ -91,6 +91,7 @@
 <script>
 "use strict";
 const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
+let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 
@@ -222,7 +223,7 @@ function desenhar() {
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
   const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
-  avancar.addEventListener("click", () => { ler(); pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
+  avancar.addEventListener("click", () => { confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
   if (t.tipo === "campo") {
     const pular = el("button", { type: "button", className: "botao discreto", textContent: "Pular esta peça" });
@@ -321,13 +322,17 @@ function telaCampo(c) {
     partes[1] = el("h2", { textContent: rotulo });
     ler = telaCabecalho(partes, c);
   } else if (tipo === "escolha") {
-    const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const sug = M.reaproveitar(c, respostas, caso);
+    const atual = (sug && sug.valor) || M.valorInicial(c, respostas) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
     for (const [valor, texto] of cfg.opcoes) {
       grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
     }
     partes.push(grupo);
-    ler = () => guardar(c.id, (grupo.querySelector("input:checked") || {}).value);
+    let tocou = false;
+    grupo.addEventListener("change", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, (grupo.querySelector("input:checked") || {}).value); };
   } else {
     if (cfg.editor) {
       const ed = criarEditor(M.valorInicial(c, respostas), cfg.editor, "rotulo-campo");
@@ -339,16 +344,25 @@ function telaCampo(c) {
     }
     const longo = ["longo", "lista", "perguntas"].includes(tipo);
     const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
-    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas) });
+    const sug = longo ? null : M.reaproveitar(c, respostas, caso);
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: sug ? sug.valor : M.valorInicial(c, respostas) });
     titulo.htmlFor = inp.id = "campo";
     partes.push(inp);
     const ex = M.exemplo(c);
     if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
     if (longo) partes.push(el("p", { className: "aviso", textContent: tipo === "lista" ? "Um item por linha." : tipo === "perguntas" ? "Uma pergunta por linha, no formato: pergunta => resposta." : "Linha em branco separa parágrafos. Ctrl+Enter avança." }));
     if (tipo === "data-documento") partes.push(el("p", { className: "aviso", textContent: "A cidade é a dos dados gerais. A ordem cronológica das peças é conferida na compilação." }));
-    ler = () => guardar(c.id, inp.value);
+    let tocou = false;
+    inp.addEventListener("input", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, inp.value); };
   }
   return [partes, ler];
+}
+
+// Valor trazido de outra peça: só vira resposta se o usuário avançar com ele (ou o editar).
+function avisoSugestao(sug) {
+  return el("p", { className: "aviso", role: "status", textContent: "Já preenchido com a resposta de \"" + sug.origem + "\". Confira: se estiver certo, é só avançar; se não, corrija." });
 }
 
 // Duas listas de linhas do cabeçalho (acima e abaixo do nome da OM) com prévia.
