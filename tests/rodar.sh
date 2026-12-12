@@ -13,6 +13,7 @@ testes_node() {
   node tests/armazenamento.test.js
   node tests/anexos.test.js
   node tests/conferencia.test.js
+  node tests/gravacao.test.js
 }
 
 # Modelos não podem usar \@campo: lá o @ não é letra e o comando vira outro texto, sem erro.
@@ -31,7 +32,7 @@ compilar() {
     tests/cenario-sumario.tex tests/cenario-sumario-ordinario.tex \
     tests/cenario-sigiloso.tex tests/cenario-inquiricao-especial.tex \
     tests/cenario-flexibilidade.tex tests/cenario-foliacao-manual.tex \
-    tests/cenario-certidoes.tex tests/cenario-dano-erario.tex \
+    tests/cenario-certidoes.tex tests/cenario-dano-erario.tex tests/cenario-cabecalho.tex \
     examples/demo.tex doc/sindicanciaEB-manual.tex; do
     latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build "$f" >/dev/null \
       || { echo "::error ::Falha ao compilar $f (veja build/$(basename "${f%.tex}").log)"; return 1; }
