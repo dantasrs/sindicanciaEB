@@ -199,6 +199,17 @@
     return grupos.filter((g) => g.pecas.length);
   }
 
+  // Ids das peças assinadas, pelos nomes em assinadas/ (NN_tipo[_numero].pdf, como o atalho de montar as gera). Só lê nomes.
+  function pecasAssinadas(nomes) {
+    const tipos = R.ETAPAS.filter((e) => e.modelo).map((e) => ({ id: e.id, t: e.modelo.replace(/-/g, "_") })).sort((a, b) => b.t.length - a.t.length);
+    const ids = new Set();
+    for (const n of nomes) {
+      const m = /^\d+_(.+)\.pdf$/i.exec(n), base = m && m[1].toLowerCase(), t = base && tipos.find((x) => base === x.t || base.startsWith(x.t + "_"));
+      if (t) ids.add(t.id);
+    }
+    return [...ids];
+  }
+
   // Põe uma peça no caso mesmo que as respostas de abertura não a incluam (sem bloquear o usuário).
   function forcar(caso, id) {
     caso.forcadas = caso.forcadas || [];
@@ -576,7 +587,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

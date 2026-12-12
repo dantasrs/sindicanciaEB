@@ -111,6 +111,7 @@ let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual =
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 // Há PDFs anexados que ainda não foram entregues (.zip gerado ou pasta gravada). O salvamento automático não mexe nisto.
 let pdfsPendentes = false;
+let assinadas = [];   // ids das peças com versão assinada na pasta do caso (só leitura)
 let pastaCaso = null, versaoMotor = null;   // pasta do caso gravada ou aberta (Chrome e Edge) e versão do motor que a gravou
 const limparAnexos = () => { for (const k of Object.keys(anexos)) delete anexos[k]; pdfsPendentes = false; };
 
@@ -250,7 +251,7 @@ function desenhar() {
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
   const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : t.tipo === "seletor" ? "Percorrer todas as peças em sequência →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
-  avancar.addEventListener("click", () => { if (t.tipo === "seletor") { M.escolher(caso); alterado = true; reconstruir("seletor"); }
+  avancar.addEventListener("click", () => { if (t.tipo === "seletor") { M.escolher(caso); assinadas = []; alterado = true; reconstruir("seletor"); }
     confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
   if (t.tipo === "campo") {
@@ -321,7 +322,8 @@ function telaSeletor() {
     const lista = el("ul", { className: "pecas" });
     for (const p of g.pecas) {
       const b = el("button", { type: "button", className: "botao secundario", textContent: (p.anexo ? "Anexo " + p.anexo + " · " : "") + p.titulo + (p.feita ? " (reabrir para corrigir)" : "") });
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
+        try { assinadas = pastaCaso ? M.pecasAssinadas(await Gravacao.listarAssinadas(pastaCaso)) : []; } catch (e) { assinadas = []; }
         M.escolher(caso, p.id); alterado = true; reconstruir(null);
         pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
       });
@@ -337,6 +339,7 @@ function telaEtapa(t) {
   return [el("p", { className: "etapa", textContent: e.anexo ? "Anexo " + e.anexo : "Peça" }),
     el("h2", { textContent: t.inst.titulo }),
     el("p", { className: "ajuda", textContent: e.explicacao }),
+    ...(assinadas.includes(e.id) ? [el("p", { className: "aviso", role: "status", textContent: "Esta peça já foi assinada. A versão assinada continua intacta na pasta assinadas. O que você fizer aqui será outra versão: imprima e assine de novo." })] : []),
     ...(e.id === "juntada" ? [blocoAnexo(t.inst.k)] : []),
     el("p", { textContent: t.quantos ? t.quantos + (t.quantos === 1 ? " pergunta." : " perguntas.") : "Esta peça não precisa de dados: ela já sai pronta com os dados gerais." })];
 }
