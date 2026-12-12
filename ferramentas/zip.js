@@ -16,7 +16,7 @@
     return (c ^ 0xffffffff) >>> 0;
   }
 
-  // arquivos: [{nome: "dados/x.tex", texto: "..."}] -> Uint8Array do .zip
+  // arquivos: [{nome: "dados/x.tex", texto: "..."} ou {nome, bytes: Uint8Array}] -> Uint8Array do .zip
   function criarZip(arquivos, data = new Date()) {
     const enc = new TextEncoder();
     const hora = (data.getHours() << 11) | (data.getMinutes() << 5) | (data.getSeconds() >> 1);
@@ -24,7 +24,7 @@
     const locais = [], centrais = [];
     let deslocamento = 0;
     for (const a of arquivos) {
-      const nome = enc.encode(a.nome), dados = enc.encode(a.texto), crc = crc32(dados);
+      const nome = enc.encode(a.nome), dados = a.bytes || enc.encode(a.texto), crc = crc32(dados);
       const loc = new DataView(new ArrayBuffer(30));
       loc.setUint32(0, 0x04034b50, true); loc.setUint16(4, 20, true); loc.setUint16(6, 0x0800, true);
       loc.setUint16(10, hora, true); loc.setUint16(12, dia, true); loc.setUint32(14, crc, true);

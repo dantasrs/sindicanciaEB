@@ -15,7 +15,7 @@ COMO USAR
    b) À mão: edite dados/dados-sindicancia.tex e o arquivo de dados de cada peça,
       e retire o % das duas linhas de cada peça desejada no main.tex.
 
-3. Coloque os documentos a juntar em documentos/docjuntada1.pdf, docjuntada2.pdf...
+3. Se não anexou os PDFs no assistente, coloque-os em documentos/docjuntada1.pdf, docjuntada2.pdf...
 
 4. Compile:
    - Windows: dois cliques em compilar.bat
