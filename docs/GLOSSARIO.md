@@ -54,6 +54,16 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 | **Conteúdo obrigatório** | Elementos que a norma exige no ato, independentemente da redação: direitos, prazos, advertências legais. | Sempre presente no modo `padrao`. |
 | **Modo padrão / adaptado / personalizado** | — | `\modoDocumento{padrao\|adaptado\|personalizado}`; `\textoComplementarDocumento` (adaptado) e `\textoDocumentoPersonalizado` (personalizado). |
 
+## Assistente
+
+| Termo | Definição | No projeto |
+|---|---|---|
+| **Caso** | A sindicância em andamento, com os dados, as respostas e as peças dela. Cada caso tem a sua pasta. | Pasta do caso (v3.1.0, spec #83). |
+| **Dados do caso** | Ficha única com autoridade, sindicante, sindicado, OM, NUP, portaria e objeto. Preenchida uma só vez e corrigível a qualquer momento; cada peça pergunta só o que usa e ainda está em branco. | Substitui a sugestão por reaproveitamento (ADR 0008) para esses dados. Os dados da pessoa ouvida ficam fora. |
+| **Marco do caso** | Data que marca o andamento da sindicância: portaria, publicação em BI, ciência do sindicado, inquirição, encerramento da instrução. Guardada e reaproveitada nas peças seguintes. | A data da própria peça não é marco e é perguntada a cada vez. |
+| **Peça feita** | Peça cujos arquivos foram gerados. Fica marcada como feita, nunca é oferecida como pendente e conserva as respostas, podendo ser reaberta para correção. | — |
+| **Peça repetida** | Peça que se repete no mesmo caso (inquirição, juntada, despacho, comparecimento). Cada ocorrência é uma peça nova, que não herda da anterior. | Botão "nova peça deste tipo". |
+
 ## Norma correlata
 
 | Termo | Definição (norma) | No projeto |
