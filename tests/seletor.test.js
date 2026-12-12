@@ -43,3 +43,33 @@ M.forcar(caso, "notificacaoPrevia"); M.forcar(caso, "notificacaoPrevia");
 assert.ok(tem(caso));
 assert.deepStrictEqual(caso.forcadas, ["notificacaoPrevia"]);
 console.log("seletor: ok");
+
+// #88: perguntar só o que a peça escolhida pede.
+{
+  const md = window.MODELOS_DADOS;
+  const ids = (c, r) => M.telasDaPeca(c, md, r);
+  const base = () => ({ rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" });
+  // Sem peça escolhida, o percurso completo segue como antes.
+  assert.strictEqual(M.telas(base(), md).filter((t) => t.tipo === "decisao").length > 3, true);
+  // Escolher a notificação prévia: só os campos dela e os dados gerais que ela cita; nada de outras peças.
+  const c = base(); M.escolher(c, "notificacaoPrevia");
+  const t = ids(c, {});
+  const etapas = t.filter((x) => x.tipo === "etapa").map((x) => x.inst.etapa.id);
+  assert.deepStrictEqual(etapas, ["notificacaoPrevia"]);
+  assert.ok(t.filter((x) => x.tipo === "campo").every((x) => ["gerais", "notificacaoPrevia"].includes(x.inst.etapa.id)));
+  assert.ok(t.some((x) => x.id === "gerais|sindicadoNome|0"), "dado do caso que falta é perguntado");
+  // Com o dado geral já respondido, não é perguntado de novo.
+  assert.ok(!ids(c, { "gerais|sindicadoNome|0": "Fulano Fictício" }).some((x) => x.id === "gerais|sindicadoNome|0"));
+  // Peça anterior não feita: aviso, sem bloquear; feita: sem aviso.
+  assert.deepStrictEqual(t.find((x) => x.tipo === "aviso").anteriores.includes("Capa dos autos"), true);
+  const feito = base(); feito.feitas = R.ETAPAS.map((e) => e.id); M.escolher(feito, "notificacaoPrevia");
+  assert.ok(!ids(feito, {}).some((x) => x.tipo === "aviso"));
+  // Decisão do caso que muda as perguntas da peça é perguntada; as que não mudam, não.
+  const d = ids(c, {}).filter((x) => x.tipo === "decisao").map((x) => x.decisao.id);
+  assert.ok(!d.includes("dano") && !d.includes("denunciante"));
+  const e = base(); M.escolher(e, "designacaoEscrivao");
+  assert.ok(!ids(e, {}).some((x) => x.tipo === "decisao" && x.decisao.id === "dano"));
+  // Voltar ao percurso completo.
+  M.escolher(c); assert.strictEqual(c.escolhida, undefined);
+}
+console.log("seletor #88: ok");
