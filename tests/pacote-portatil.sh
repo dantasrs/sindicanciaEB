@@ -32,6 +32,16 @@ case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) ;; *) [ "$n" -gt 0 ]; esac || { 
 # Motor e caso lado a lado, antes do fluxo antigo (o teste exige o motor ainda sem compilar).
 bash tests/caso-lado-a-lado.sh "$pacote"
 
+# Windows: em erro o .bat pausa (entrada vazia termina a pausa) e mostra o resumo; em sucesso não pausa (SEM_ABRIR).
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*)
+  mkdir -p "$teste/sd-vazio"
+  if (unset SEM_ABRIR; cd "$pacote" && cmd //c "$(cygpath -w "$pacote/compilar.bat")" --caso "$(cygpath -w "$teste/sd-vazio")" </dev/null >"$teste/erro-bat.txt" 2>&1); then
+    echo "::error ::O .bat devia falhar sem a pasta entrada."; exit 1
+  fi
+  grep -q "Nao achei a pasta entrada" "$teste/erro-bat.txt" && grep -q "Tecle Enter para fechar" "$teste/erro-bat.txt" \
+    || { cat "$teste/erro-bat.txt"; echo "::error ::O .bat em erro devia mostrar o aviso e esperar Enter."; exit 1; } ;;
+esac
+
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*) cmd //c "$(cygpath -w "$pacote/compilar.bat")" ;;
   Darwin) bash "$pacote/compilar.command" ;;

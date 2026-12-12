@@ -484,6 +484,11 @@
     parcelamentoDiasNaOM: { rotulo: "Quantos dias o requerimento ficou na OM" },
   };
 
+  // Seletor de posto: o valor de cada opção é o texto impresso. "civil" (imprime nada) e "outro" (campo de texto) são só da tela.
+  const OPCOES_POSTO = [..."Gen Ex|Gen Div|Gen Bda|Cel|TC|Maj|Cap|1º Ten|2º Ten|Asp Of|ST|1º Sgt|2º Sgt|3º Sgt|Cb EP|Cb EV".split("|").map((p) => [p, p]),
+    ["Sd EP", "Soldado"], ["Sd EV", "Recruta"], ["civil", "Civil (sem posto)"], ["outro", "Outro (digitar)"]];
+  for (const n of Object.keys(P)) if (/Posto(Graduacao)?$/.test(n)) Object.assign(P[n], { tipo: "escolha", posto: true, opcoes: OPCOES_POSTO });
+
   // Fases do rito, para o seletor de peças. Cada peça do roteiro está em uma só fase.
   // Uma peça com natureza/rito só é compatível com ele; as demais vão para "Outras peças".
   const FASES = [
@@ -493,7 +498,7 @@
     ["Relatório e solução", "manifestacoes relatorio relatorioComplementar encerramento remessa solucao solucaoDano reconhecimento requerimentoParcelamento decisaoParcelamento mudancaRito"],
   ].map(([titulo, ids]) => ({ titulo, etapas: ids.split(" ") }));
 
-  const api = { DECISOES, ETAPAS, FASES, PERGUNTAS: P };
+  const api = { DECISOES, ETAPAS, FASES, PERGUNTAS: P, OPCOES_POSTO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Roteiro = api;
 })(this);
