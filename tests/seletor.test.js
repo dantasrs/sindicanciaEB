@@ -192,3 +192,27 @@ console.log("seletor #92: ok");
   }
 }
 console.log("seletor revisão: ok");
+
+// v3.2.1 (#125): a lista informa quantas existem e que a peça se repete; só nas quatro repetíveis.
+{
+  const pecas = (c) => Object.fromEntries(M.seletor(c).flatMap((g) => g.pecas).map((p) => [p.id, p]));
+  const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", juntadas: 2, despachos: 3, testemunhas: 1 };
+  const p = pecas(c);
+  assert.deepStrictEqual([p.juntada.repete, p.juntada.quantas], [true, 2]);
+  assert.deepStrictEqual([p.despacho.repete, p.despacho.quantas], [true, 3]);
+  for (const id of ["testemunha", "comparecimentoTestemunha"]) assert.deepStrictEqual([p[id].repete, p[id].quantas], [true, 1], id);
+  for (const id of Object.keys(p).filter((i) => !R.ETAPAS.find((e) => e.id === i).repetir)) assert.ok(!("repete" in p[id]) && !("quantas" in p[id]), "sem repetição: " + id);
+  // Caso antigo sem os números: zero; forçada sem número conta 1 (a mesma conta de instancias).
+  const velho = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" };
+  assert.strictEqual(pecas(velho).juntada.quantas, 0);
+  M.escolher(velho, "juntada"); delete velho.juntadas;
+  assert.strictEqual(pecas(velho).juntada.quantas, M.instancias(velho).filter((i) => i.etapa.id === "juntada").length);
+  // Adicionar outra: escolher + novaPeca sobe 1, aponta para a nova e não toca nas respostas anteriores.
+  const resp = { "juntada1|x|0": "Dado Um" }, antes = JSON.stringify(resp);
+  M.escolher(c, "juntada"); M.novaPeca(c);
+  assert.strictEqual(pecas(c).juntada.quantas, 3);
+  assert.strictEqual(c.escolhidaK, 3);
+  assert.strictEqual(JSON.stringify(resp), antes);
+  assert.strictEqual(pecas(c).despacho.quantas, 3, "outras peças intactas");
+}
+console.log("seletor #125: ok");

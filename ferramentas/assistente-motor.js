@@ -214,7 +214,9 @@
   function seletor(caso) {
     const compativel = (e) => (!e.natureza || (e.natureza === "processual") === (caso.sindicado === "sim")) && (!e.rito || e.rito === caso.rito);
     const feitas = caso.feitas || [];
-    const item = (e) => ({ id: e.id, titulo: e.titulo, anexo: e.anexo || "", feita: feitas.includes(e.id) });
+    // Peças repetíveis: quantas o caso tem (a mesma conta de instancias()) e repete:true; as demais não ganham os campos.
+    const item = (e) => ({ id: e.id, titulo: e.titulo, anexo: e.anexo || "", feita: feitas.includes(e.id),
+      ...(e.repetir ? { repete: true, quantas: Math.max((caso.forcadas || []).includes(e.id) ? 1 : 0, +caso[e.repetir] || 0) } : {}) });
     const porId = Object.fromEntries(R.ETAPAS.map((e) => [e.id, e]));
     const grupos = R.FASES.map((f) => ({ titulo: f.titulo, pecas: f.etapas.map((id) => porId[id]).filter(compativel).map(item) }));
     const outras = R.FASES.flatMap((f) => f.etapas).map((id) => porId[id]).filter((e) => !compativel(e)).map(item);
