@@ -50,8 +50,9 @@
   function instancias(caso) {
     const lista = [];
     for (const e of R.ETAPAS) {
-      if (e.quando && !e.quando(caso)) continue;
-      const n = e.repetir ? Math.max(0, +caso[e.repetir] || 0) : 1;
+      const forcada = (caso.forcadas || []).includes(e.id);   // peça escolhida no seletor, mesmo fora do caminho
+      if (e.quando && !e.quando(caso) && !forcada) continue;
+      const n = e.repetir ? Math.max(forcada ? 1 : 0, +caso[e.repetir] || 0) : 1;
       for (let k = 1; k <= n; k++) {
         const arquivo = e.repetir ? e.nomeRepeticao(k) : (e.nomeArquivo || e.arquivo);
         lista.push({ etapa: e, k, n, arquivo, chave: e.id + (e.repetir ? k : ""),
@@ -89,7 +90,12 @@
   // Sequência de telas: decisões, depois, por peça, uma introdução e um campo por tela.
   function telas(caso, modelos) {
     const t = [];
-    for (const d of R.DECISOES) if (!d.quando || d.quando(caso)) t.push({ tipo: "decisao", id: "caso|" + d.id, decisao: d });
+    // Abertura: só rito, natureza e sigilo; depois o seletor de peças; as demais decisões vêm no percurso completo.
+    const ABERTURA = ["rito", "sindicado", "classificacao"];
+    const decisao = (d) => { if (!d.quando || d.quando(caso)) t.push({ tipo: "decisao", id: "caso|" + d.id, decisao: d }); };
+    ABERTURA.forEach((id) => decisao(R.DECISOES.find((d) => d.id === id)));
+    t.push({ tipo: "seletor", id: "seletor" });
+    for (const d of R.DECISOES) if (!ABERTURA.includes(d.id)) decisao(d);
     for (const inst of instancias(caso)) {
       const cs = campos(inst, caso, modelos);
       t.push({ tipo: "etapa", id: "etapa|" + inst.chave, inst, quantos: cs.length });
@@ -97,6 +103,78 @@
     }
     t.push({ tipo: "fim", id: "fim" });
     return t;
+  }
+
+  // Dado geral citado por \getX -> nome do campo da etapa "gerais".
+  const CAMPO_DO_DADO = { Om: "om", SindicanteOM: "om", SindicadoOM: "om" };
+  const campoDoDado = (n) => CAMPO_DO_DADO[n] || n.charAt(0).toLowerCase() + n.slice(1);
+
+  // Telas da peça escolhida (caso.escolhida): abertura, seletor, as decisões do caso que mudam as perguntas dela e
+  // ainda estão sem resposta, o aviso de peças anteriores não feitas, os dados gerais que ela usa e faltam, e os campos dela.
+  function telasDaPeca(caso, modelos, respostas) {
+    respostas = respostas || {};
+    const id = caso.escolhida;
+    const todas = telas(caso, modelos);
+    const iSel = todas.findIndex((t) => t.tipo === "seletor");
+    const t = todas.slice(0, iSel + 1);
+    if (!R.ETAPAS.some((e) => e.id === id)) return todas;
+    const ABERTURA = ["rito", "sindicado", "classificacao"];
+    const falta = (c) => {   // dados gerais sem resposta que a peça cita
+      const g = instancias(c).find((i) => i.etapa.id === "gerais");
+      const usados = new Set();
+      for (const i of instancias(c).filter((x) => x.etapa.id === id && x.etapa.arquivo)) {
+        (modelos[i.etapa.arquivo] || "").replace(/\\get([A-Za-z]+)/g, (_, n) => usados.add(campoDoDado(n)));
+        // O modelo (.tex) não está no navegador: peça com modelo usa os dados gerais do caso; os do sindicado só nas processuais.
+        if (i.etapa.modelo) for (const n of DADOS_GERAIS) if (!/^Sindicado/.test(n) || i.etapa.natureza === "processual") usados.add(campoDoDado(n));
+      }
+      return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome) && respostas[f.id] === undefined) : [];
+    };
+    const propria = (c) => instancias(c).filter((i) => i.etapa.id === id);
+    const assinatura = (c) => [...falta(c), ...propria(c).flatMap((i) => campos(i, c, modelos))].map((f) => f.id).join();
+    for (const d of R.DECISOES) {
+      if (ABERTURA.includes(d.id) || caso[d.id] !== undefined || (d.quando && !d.quando(caso)) || !d.opcoes || d.tipo !== "escolha") continue;
+      const sigs = new Set(d.opcoes.map(([v]) => assinatura({ ...caso, [d.id]: v })));
+      if (sigs.size > 1) t.push({ tipo: "decisao", id: "caso|" + d.id, decisao: d });
+    }
+    const anteriores = [];
+    for (const i of instancias(caso)) {
+      if (i.etapa.id === id) break;
+      if (!["gerais", "expedientes"].includes(i.etapa.id) && !(caso.feitas || []).includes(i.etapa.id) && !anteriores.includes(i.etapa.titulo)) anteriores.push(i.etapa.titulo);
+    }
+    if (anteriores.length) t.push({ tipo: "aviso", id: "aviso", anteriores });
+    for (const c of falta(caso)) t.push({ tipo: "campo", id: c.id, campo: c, inst: c.inst });
+    for (const inst of propria(caso)) {
+      const cs = campos(inst, caso, modelos);
+      t.push({ tipo: "etapa", id: "etapa|" + inst.chave, inst, quantos: cs.length });
+      for (const c of cs) t.push({ tipo: "campo", id: c.id, campo: c, inst });
+    }
+    t.push({ tipo: "fim", id: "fim" });
+    return t;
+  }
+
+  // Escolhe a peça do seletor; sem argumento, volta ao percurso completo (uma peça atrás da outra).
+  function escolher(caso, id) {
+    if (!id) { delete caso.escolhida; return; }
+    forcar(caso, id);
+    caso.escolhida = id;
+  }
+
+  // Peças por fase do rito, cada uma feita ou não; as incompatíveis com o rito e a natureza ficam em "Outras peças".
+  function seletor(caso) {
+    const compativel = (e) => (!e.natureza || (e.natureza === "processual") === (caso.sindicado === "sim")) && (!e.rito || e.rito === caso.rito);
+    const feitas = caso.feitas || [];
+    const item = (e) => ({ id: e.id, titulo: e.titulo, anexo: e.anexo || "", feita: feitas.includes(e.id) });
+    const porId = Object.fromEntries(R.ETAPAS.map((e) => [e.id, e]));
+    const grupos = R.FASES.map((f) => ({ titulo: f.titulo, pecas: f.etapas.map((id) => porId[id]).filter(compativel).map(item) }));
+    const outras = R.FASES.flatMap((f) => f.etapas).map((id) => porId[id]).filter((e) => !compativel(e)).map(item);
+    if (outras.length) grupos.push({ titulo: "Outras peças", pecas: outras });
+    return grupos.filter((g) => g.pecas.length);
+  }
+
+  // Põe uma peça no caso mesmo que as respostas de abertura não a incluam (sem bloquear o usuário).
+  function forcar(caso, id) {
+    caso.forcadas = caso.forcadas || [];
+    if (!caso.forcadas.includes(id)) caso.forcadas.push(id);
   }
 
   // Marcador que humanizar() põe no lugar de um dado geral ainda sem resposta: \getAutoridadePosto -> "[autoridade posto]".
@@ -437,7 +515,7 @@
     return saida;
   }
 
-  const api = { marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, escolher, seletor, forcar, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
