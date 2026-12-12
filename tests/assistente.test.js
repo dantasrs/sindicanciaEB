@@ -160,6 +160,49 @@ assert.ok(fs.readFileSync("ferramentas/empacotar.sh", "utf8").includes("ABRIR-AS
   delete r["oficio|expedienteFinalidade|0"]; s("oficio|expedienteFinalidade|0");
   assert.strictEqual(JSON.stringify(r), antes, "reaproveitar não grava nada");
 }
+
+// Nenhum texto de tela pode vazar LaTeX, nome de arquivo .tex ou pasta dados/ (ajuda, exemplo, rótulo, explicação).
+{
+  const todos = { ...caso, extras: ["precatoria", "acareacao", "certidao", "prorrogacao", "substituicao", "novoSindicado", "diex", "oficio", "prontuario", "complementares", "mudancaRito"], origem: "anonima" };
+  const vaza = /\\[A-Za-z]|\.tex\b|\bdados\/|latex|markdown|latexmk/i;
+  for (const t of M.telas(todos, modelos)) {
+    const textos = t.tipo === "campo"
+      ? [t.campo.cfg.ajuda || t.campo.ajudaArquivo, M.exemplo(t.campo), t.campo.cfg.rotulo, ...(t.campo.cfg.argumentos || []), ...(t.campo.cfg.contexto || []), M.valorInicial(t.campo, {})]
+      : t.tipo === "etapa" ? [t.inst.etapa.explicacao, t.inst.titulo] : t.tipo === "decisao" ? [t.decisao.pergunta, t.decisao.ajuda] : [];
+    for (const x of textos) assert.ok(!x || !vaza.test(x), "texto de tela com jargão em " + t.id + ": " + String(x).slice(0, 80));
+  }
+}
+
+// Os trechos "contexto" dos campos de linha são texto fixo do roteiro. Acusa divergência óbvia com o modelo:
+// pelo menos um pedaço (entre vírgulas e reticências) de cada contexto precisa existir, ao pé da letra, nos modelos ou na classe.
+// Contextos só descritivos (não reproduzem o texto do documento) ficam de fora.
+{
+  const norm = (s) => s.replace(/%.*$/gm, "").replace(/\\[a-zA-Z]+\*?/g, " ").replace(/[{}\\~]/g, " ").replace(/\s+/g, " ").toLowerCase().trim();
+  const corpus = norm([...fs.readdirSync("modelos").filter((f) => f.endsWith(".tex")).map((f) => fs.readFileSync("modelos/" + f, "utf8")),
+    ...["sindicancia.cls", "sindicancia-procedimento.tex", "sindicancia-dano-erario.tex"].map((f) => fs.readFileSync(f, "utf8"))].join("\n"));
+  const descritivo = /^(objeto|debitoSintese|matriz)/;
+  const visto = new Set();
+  for (const origem of ["comum", "anonima"]) for (const t of M.telas({ ...caso, origem, extras: ["precatoria", "acareacao", "certidao", "prorrogacao", "substituicao", "novoSindicado", "diex", "oficio", "prontuario", "complementares", "mudancaRito"] }, modelos)) {
+    const c = t.campo;
+    if (!c || c.cfg.editor !== "linha" || visto.has(c.nome) || descritivo.test(c.nome)) continue;
+    visto.add(c.nome);
+    const pedacos = c.cfg.contexto.flatMap((x) => x.split(/\.\.\.|\([^)]*\)|[,;:]/).map(norm)).filter((x) => x.length >= 10);
+    if (pedacos.length) assert.ok(pedacos.some((x) => corpus.includes(x)), "contexto do campo " + c.nome + " não aparece em nenhum modelo: " + JSON.stringify(c.cfg.contexto));
+  }
+  assert.ok(visto.size >= 20, "poucos campos de linha conferidos: " + visto.size);
+}
+
+// Todo .js que o assistente carrega precisa ir no pacote do usuário (ferramentas/empacotar.sh).
+{
+  const empacotar = fs.readFileSync("ferramentas/empacotar.sh", "utf8");
+  for (const [, src] of fs.readFileSync("ferramentas/assistente.html", "utf8").matchAll(/<script src="([^"]+)"/g))
+    assert.ok(empacotar.includes("ferramentas/" + src), "empacotar.sh não copia " + src);
+}
+// Para abrir o caso de teste no assistente, no navegador: EXPORTAR_RASCUNHO=arquivo.json node tests/assistente.test.js
+if (process.env.EXPORTAR_RASCUNHO) {
+  const { caso: _, ...resto } = respostas;
+  fs.writeFileSync(process.env.EXPORTAR_RASCUNHO, require("../ferramentas/assistente-armazenamento.js").serializar({ caso, respostas: resto }, 1));
+}
 console.log("assistente: ok (" + Object.keys(respostas).length + " respostas, " + arquivos.length + " arquivos)");
 
 if (process.argv.includes("--compilar")) {

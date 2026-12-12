@@ -754,9 +754,9 @@
 }
 
 \NewDocumentCommand{\oficio}{m o}{%
-  \noindent\textbf{OFÍCIO Nº} #1%
+  \noindent\textbf{Ofício nº} #1%
   \IfValueT{#2}{ -- #2}\\
-  \textbf{NUP:} \@nup
+  \textbf{EB:} \@nup
 }
 
 \newcommand{\incluirDocumento}[2][]{%
