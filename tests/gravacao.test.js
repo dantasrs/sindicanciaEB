@@ -95,5 +95,20 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
     await assert.rejects(G.gravarCaso(pasta, [{ nome: "x.tex", texto: "x" }], json, [{ nome: "assinadas/x.pdf", texto: "x" }]));
     assert.deepStrictEqual(Object.keys(c.assinadas), ["antigos", "01_peca.pdf"], "recusou gravar em assinadas/");
   }
+  // ---- migração (ticket #97): caso salvo só no navegador na v3.0.0 (dados fictícios), gravado numa pasta ----
+  {
+    const A = require("../ferramentas/assistente-armazenamento.js");
+    const enc = (t) => new TextEncoder().encode(t);
+    const v300 = { versao: 1, caso: { perfil: "saj", rito: "ordinario", testemunhas: 2, juntadas: 1 }, respostas: { "portaria#1": "Fulano de Tal", "texto#2": "Linha 1\n\nLinha 2 ç" }, tela: "campo:4" };
+    const d = {}; const armazem = { setItem: (k, v) => { d[k] = v; }, getItem: (k) => (k in d ? d[k] : null), removeItem() {} };
+    armazem.setItem(A.CHAVE, JSON.stringify(v300));   // exatamente o que a v3.0.0 deixava no navegador
+    const salvo = A.carregar(armazem);
+    assert.ok(salvo, "o caso salvo da v3.0.0 é detectado");
+    const mae = dirFalso({ sindicanciaEB: { "sindicancia.cls": enc("c"), "VERSAO.txt": enc("3.1.0\n"), caso: { "compilar.sh": enc("sh"), "compilar.command": enc("cmd"), "compilar.bat": enc("bat") } } });
+    const pasta = await G.criarCaso(mae, "sd-migrado", [{ nome: "main.tex", texto: "m" }], A.textoCaso(salvo, "3.1.0", "3.1.0"));
+    const volta = A.restaurar(await G.lerCaso(pasta));
+    assert.deepStrictEqual({ caso: volta.caso, respostas: volta.respostas, tela: volta.tela }, { caso: v300.caso, respostas: v300.respostas, tela: v300.tela }, "igual ao original, sem perda");
+    assert.strictEqual(JSON.parse(await G.lerCaso(pasta)).versaoMotor, "3.1.0");
+  }
   console.log("gravacao: ok");
 })();
