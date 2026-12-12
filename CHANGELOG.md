@@ -15,6 +15,7 @@
 
 - editor de texto no campo do despacho: negrito, itálico, sublinhado, listas com marcadores e numeradas, desfazer, refazer, colar como texto limpo e atalhos de teclado; o texto é guardado em Markdown mínimo e convertido em LaTeX pelo motor, com escape de todos os caracteres especiais (#69, ADR 0006);
 - atenção: nos campos com editor, LaTeX digitado à mão passa a aparecer como texto comum; a classe passa a usar o pacote `ulem`.
+- os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado (#76, ADR 0009).
 
 ### Pacote do usuário
 

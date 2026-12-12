@@ -39,6 +39,14 @@ assert.deepStrictEqual(C.conferir(todos, r3, modelos).filter((i) => i.tipo === "
 assert.strictEqual(C.conferir(todos, { [a.id]: "12/2026", [b.id]: "13/2026" }, modelos).filter((i) => i.tipo === "numero").length, 0);
 // Ponto de extensão: série definida por quem chama.
 assert.strictEqual(C.conferir(todos, r3, modelos, { serieDoCampo: () => null }).filter((i) => i.tipo === "numero").length, 0);
+// Série do #76: DIEx de campos com rótulos diferentes se repetem juntos; DIEx e Ofício com o mesmo número não.
+const serieM = { serieDoCampo: (c) => M.SERIES[M.serieDoCampo(c.nome)] || null };
+const numerados = camposTodos.filter((c) => serieM.serieDoCampo(c));
+const diex = numerados.filter((c) => M.serieDoCampo(c.nome) === "diex" && c.cfg.rotulo !== numerados.find((x) => M.serieDoCampo(x.nome) === "diex").cfg.rotulo);
+const d1 = numerados.find((c) => M.serieDoCampo(c.nome) === "diex"), d2 = diex[0], of = numerados.find((c) => M.serieDoCampo(c.nome) === "oficio");
+assert.ok(d1 && d2 && of, "faltam campos de série nos modelos");
+const rs = { [d1.id]: "7/2026", [d2.id]: "7/2026", [of.id]: "7/2026" };
+assert.deepStrictEqual(C.conferir(todos, rs, modelos, serieM).filter((i) => i.tipo === "numero").map((i) => i.campoId).sort(), [d1.id, d2.id].sort());
 
 // A lista de obrigatórios cobre tudo que os modelos exigem e o assistente pergunta.
 const nomes = new Set();

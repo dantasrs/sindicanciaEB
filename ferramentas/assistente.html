@@ -313,6 +313,7 @@ function blocoAnexo(k) {
 
 function telaCampo(c) {
   const cfg = c.cfg, tipo = cfg.tipo || "texto";
+  const sugNum = M.numeracao(caso, respostas, modelos).sugestao;   // próximo número da série, só como valor inicial
   const rotulo = cfg.rotulo || c.nome.replace(/([A-Z])/g, " $1").toLowerCase();
   const titulo = el("label", {}, el("h2", { textContent: rotulo, id: "rotulo-campo" }));
   const partes = [el("p", { className: "etapa", textContent: c.inst.titulo + (c.inst.etapa.anexo ? " · Anexo " + c.inst.etapa.anexo : "") }), titulo];
@@ -329,7 +330,7 @@ function telaCampo(c) {
     ler = telaCabecalho(partes, c);
   } else if (tipo === "escolha") {
     const sug = M.reaproveitar(c, respostas, caso);
-    const atual = (sug && sug.valor) || M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const atual = (sug && sug.valor) || M.valorInicial(c, respostas, sugNum) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
     for (const [valor, texto] of cfg.opcoes) {
       grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
@@ -351,7 +352,7 @@ function telaCampo(c) {
     const longo = ["longo", "lista", "perguntas"].includes(tipo);
     const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
     const sug = longo ? null : M.reaproveitar(c, respostas, caso);
-    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: sug ? sug.valor : M.valorInicial(c, respostas) });
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas, sugNum) }) : el("input", { type: tipoInput, value: sug ? sug.valor : M.valorInicial(c, respostas, sugNum) });
     titulo.htmlFor = inp.id = "campo";
     partes.push(inp);
     const ex = M.exemplo(c);
@@ -412,7 +413,7 @@ function guardar(id, valor) {
 }
 
 function telaFim() {
-  const itens = Conferencia.conferir(caso, respostas, modelos);
+  const itens = Conferencia.conferir(caso, respostas, modelos, { serieDoCampo: (c) => M.SERIES[M.serieDoCampo(c.nome)] || null });
   const direto = !!window.showDirectoryPicker;   // Chrome e Edge
   const mesmoAssim = itens.length ? " mesmo assim" : "";
   const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
