@@ -1,0 +1,11 @@
+% Postos novos do seletor (fictícios): sindicante 3º Sgt (com aperfeiçoamento) sobre sindicado Cb EV passa no art. 7º; testemunha civil sem posto não deixa " --" solto.
+\documentclass[permitir-placeholders]{sindicancia}
+\input{dados/dados-sindicancia.tex}
+\sindicanteNome{maria exemplo}\sindicantePosto{3º Sgt}\sindicanteAperfeicoamento{Curso fictício}
+\sindicadoNome{pedro exemplo}\sindicadoPosto{Cb EV}
+\testemunhaNome{ana civil}\testemunhaPosto{}
+\begin{document}
+\input{dados/dados-anexo-d-termo-abertura.tex}
+\GerarDocumento{termo-abertura}
+\assinaturaTestemunha
+\end{document}

@@ -15,8 +15,8 @@ local ordem = {
   {9, "1 sargento", "primeiro sargento", "1 sgt"},
   {8, "2 sargento", "segundo sargento", "2 sgt"},
   {7, "3 sargento", "terceiro sargento", "3 sgt"},
-  {6, "cabo", "cb"},
-  {5, "soldado", "sd"},
+  {6, "cabo", "cb", "cb ep", "cb ev"},
+  {5, "soldado", "sd", "sd ep", "sd ev"},
 }
 
 local precedencia = {}
@@ -45,3 +45,7 @@ assert(sindicancia_precedencia("Capitão") == 14)
 assert(sindicancia_precedencia(" 2º  Sgt. ") == 8)
 assert(sindicancia_precedencia("Tenente-Coronel") == 16)
 assert(sindicancia_precedencia("POSTO/GRADUAÇÃO") == 0)
+assert(sindicancia_precedencia("Cb EP") == 6 and sindicancia_precedencia("cb ev") == 6)
+assert(sindicancia_precedencia("Sd EP") == 5 and sindicancia_precedencia(" SD  EV ") == 5)
+assert(sindicancia_precedencia("Sd EP") < sindicancia_precedencia("Cb EV"))
+assert(sindicancia_precedencia("3º Sgt") > sindicancia_precedencia("Cb EP"))
