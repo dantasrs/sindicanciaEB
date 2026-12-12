@@ -83,5 +83,5 @@ Revisão de 11/12/2026 (#73, ADR 0007). O assistente (`ferramentas/assistente.ht
 
 - **O que fica guardado:** todas as respostas do caso, que incluem dados pessoais de sindicado, testemunhas e denunciante, sem criptografia, no perfil do navegador de quem usa o computador.
 - **Quem pode ver:** quem usar o mesmo perfil do navegador. Em alguns navegadores, qualquer página local aberta nesse perfil também poderia ler esse armazenamento.
-- **Transparência e controle:** aviso fixo na tela e botão "Apagar dados salvos neste navegador", com confirmação. A "cópia de segurança" em `.json` é baixada só quando o usuário pede e contém os mesmos dados: guarde-a conforme a política da OM.
+- **Transparência e controle:** aviso fixo na tela e botão "Apagar dados salvos neste navegador", com confirmação. O arquivo do caso (antes chamado "cópia de segurança", ADR 0011) é baixado só quando o usuário pede e contém os mesmos dados; no Chrome e no Edge, o caso também é gravado na pasta do caso, no próprio computador: guarde-os conforme a política da OM.
 - **Pontos para o encarregado de dados:** definir retenção e descarte do navegador e das cópias de segurança nos equipamentos da OM, e vedar o uso em computador compartilhado sem apagar os dados ao terminar.

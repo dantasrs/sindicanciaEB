@@ -18,3 +18,5 @@ Modelos que já saem como DIEx: comparecimento (sindicado e testemunha), remessa
 4. **Séries:** DIEx, Ofício, Carta precatória, Portaria e Documento (Notificação do Débito e informação do parcelamento). O mapa campo → série é `SERIE_DO_CAMPO`; a série das notificações (DIEx ou Ofício) vem da resposta de cada notificação (#79), por isso `serieDoCampo(nome, respostas, chave)` recebe as respostas e a chave da peça.
 5. **Certidão fora das séries:** por decisão do mantenedor, a certidão não entra nas séries. Ela não tem número próprio; só cita o do DIEx/ofício que abriu o prazo.
 5. O campo continua texto livre; o usuário pode digitar outro número, e a série segue o digitado.
+
+Nota (v3.1.0): a "cópia de segurança" passou a se chamar "arquivo do caso" (ADR 0011).

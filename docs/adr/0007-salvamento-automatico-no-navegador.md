@@ -45,3 +45,5 @@ Chromium 158 (Linux), perfil novo, controlado pelo protocolo de depuração, com
 
 - A afirmação "nada é guardado" sai do cabeçalho do HTML, do manual, do README e de `docs/REVISAO-JURIDICA-LGPD.md`. Passa a valer "nada sai do computador".
 - O armazenamento do navegador passa a ser dado pessoal em repouso no equipamento do usuário, sujeito à política de retenção e descarte da OM.
+
+Nota (v3.1.0): a "cópia de segurança" passou a se chamar "arquivo do caso" (ADR 0011).

@@ -20,3 +20,5 @@ Motor (classe, modelos, TeX portátil, assistente) e sindicância (dados, juntad
 ## Consequências
 
 Trocar o motor é trocar a pasta, sem mexer nos casos. O motor continua sem conhecer nomes de pessoas do caso.
+
+Nota (revisão v3.1.0): o aviso de peça assinada vale por tipo de peça, não por repetição: o nome em `assinadas/` traz o número do DIEx/ofício, não o da testemunha 1 ou 2, e não permite distingui-las.
