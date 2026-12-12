@@ -40,3 +40,11 @@ COMO USAR
 
 O passo a passo de cada sistema está na seção "Compilar pelo pacote do usuário" do
 manual, sindicanciaEB-manual.pdf, que também explica todos os modelos e campos.
+
+SINDICÂNCIA EM PASTA PRÓPRIA (opcional)
+
+   Em vez de usar esta pasta como caso, deixe-a como motor (troque-a a cada versão) e guarde cada
+   sindicância numa pasta ao lado dela, com entrada/ (main.tex, dados/, documentos/), geradas/ e
+   assinadas/. Copie caso/compilar.* para a pasta da sindicância: o atalho de lá acha o motor sozinho,
+   compila entrada/ e grava só em geradas/ (main.pdf e 01_capa.pdf, 02_...). A pasta assinadas/ nunca
+   é alterada. Se o motor for de outra versão que a do caso, o atalho avisa e continua.

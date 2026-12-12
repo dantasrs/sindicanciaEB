@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Motor e caso lado a lado
+
+- a sindicância pode ficar numa pasta ao lado do motor, com `entrada/`, `geradas/` e `assinadas/`; os atalhos de compilação do caso (modelos em `caso/` do pacote) acham o motor sozinhos, compilam `entrada/` e gravam só em `geradas/`, com PDFs `NN_tipo_numero.pdf` sem nome de pessoas; `assinadas/` nunca é tocada; o atalho avisa, sem parar, se o motor for de outra versão que a registrada no caso; o fluxo antigo continua valendo (ADR 0010, #93).
+
 ### Correções
 
 - o cabeçalho institucional sai sempre em caixa alta, também as linhas acima e abaixo do nome da OM, qualquer que seja a forma como foram escritas: o nome da OM pode ficar em caixa baixa nos dados e no assistente, para ser reaproveitado no corpo dos textos;
