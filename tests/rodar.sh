@@ -82,6 +82,7 @@ testes_latex() {
   rejeitado tests/falha-parcelamento-60.tex "a sessenta parcelas"
   texlua tests/pecas.test.lua
   bash tests/assinatura-caixa-alta.sh
+  bash tests/nomes-caixa-alta.sh
   bash tests/reparar-atalhos.sh
   testar_pacote
 }
