@@ -92,6 +92,11 @@ async function main() {
     await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, juntadas: 2, despachos: 1, forcadas: [] })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
     await irPara("seletor");
     await foto("tela-adicionar-outra.png", `[...document.querySelectorAll("ul.pecas li")].find((l) => l.textContent.includes("Juntada")).scrollIntoView({ block: "center" })`);
+    // 10. Conferência com 3 juntadas e 3 despachos, só a primeira de cada preenchida: botões para cancelar as que sobraram no fim.
+    const prontas = JSON.stringify({ "capa|dataDocumento|0": "12/03/2026", "abertura|dataDocumento|0": "12/03/2026", "juntada1|dataDocumento|0": "12/03/2026", "despacho1|dataDocumento|0": "12/03/2026" });
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, juntadas: 3, despachos: 3, forcadas: [] })}, respostas: Object.assign(${geraisComIdentidade}, ${prontas}), tela: null }), 0`);
+    await irPara("fim");
+    await foto("tela-cancelar-pecas.png", `document.querySelector(".conferencia").scrollIntoView(); scrollBy(0, -80)`);
     ws.close();
   } finally { await new Promise((r) => { nav.once("exit", r); nav.kill(); setTimeout(r, 3000); }); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   fs.writeFileSync(path.join(raiz, I.ARQUIVO), I.calcular(raiz) + "\n");

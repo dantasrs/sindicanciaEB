@@ -6,14 +6,16 @@
 
 - A lista de peças agora mostra quantas juntadas, despachos e testemunhas já existem no caso e tem o botão "Adicionar outra" ao lado de cada uma, que cria a seguinte e abre as perguntas dela. Antes, só o caminho completo perguntava a quantidade.
 - Um texto na lista avisa que essas peças podem se repetir. Clicar no nome da peça continua reabrindo a última.
-- O manual explica como repetir uma peça, com imagem nova.
+- Na conferência antes de gerar os arquivos, a última juntada, despacho ou testemunha que sobrou sem preencher ganha o botão "Cancelar esta peça", e um botão geral cancela de uma vez todas as sobras do fim, depois de pedir confirmação na tela.
+- O manual explica como repetir uma peça e como cancelar as que sobraram, com imagens novas.
 
 ### Detalhe técnico
 
-Spec #124, tickets #125 e #126.
+Spec #124, tickets #125, #126 e #128.
 
 - #125: `seletor()` (`assistente-motor.js`) devolve `repete` e `quantas` nas peças repetíveis (mesma conta de `instancias`); `assistente.html` mostra "Feita · N no caso" e "Adicionar outra" (`escolher` + `novaPeca`); cobertura em `tests/seletor.test.js`;
 - #126: `ferramentas/capturar-telas.js` ganha `tela-adicionar-outra.png`; Parte I do manual (seção "Repetir uma peça") e Parte II; `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.2.1; imagens e `assistente.sha256` regerados.
+- #128: `vaziasDoFim` e `cancelarPeca` (`assistente-motor.js`, exportadas); botões na conferência de `assistente.html`, com confirmação na tela; `tela-cancelar-pecas.png` em `capturar-telas.js`; cobertura em `tests/seletor.test.js`.
 
 ## 3.2.0 - 2026-12-12
 

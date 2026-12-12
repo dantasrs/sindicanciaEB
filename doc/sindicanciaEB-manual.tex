@@ -186,6 +186,17 @@ mostra esses números.
 Ao clicar no nome de uma peça que se repete, o assistente reabre sempre a última delas. Para mexer
 numa anterior, por enquanto, é preciso refazê-la pela última.
 
+Se você prevê peças demais (por exemplo, disse que teria 5 juntadas e só fez 2), as que sobraram
+aparecem na tela \textbf{Conferência antes de gerar os arquivos} como campos sem resposta. Ao lado da
+última peça que não foi preenchida, clique em \textbf{Cancelar esta peça}; ela sai do caso, e a anterior
+passa a ser a última. Para tirar todas as sobras de uma vez, use \textbf{Cancelar todas as peças não
+preenchidas do fim}; o assistente pergunta antes e mostra quantas serão canceladas. Peça já preenchida
+não é cancelada, e peça vazia que tenha outra preenchida depois dela fica onde está.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-cancelar-pecas.png}\\[2pt]
+{\small A conferência com os botões para cancelar as peças que sobraram.}
+\end{minipage}\par\medskip
+
 \section{Posto, nome e nome de guerra}\label{sec:posto-nome}
 
 O assistente pergunta o posto e o nome de cada pessoa: autoridade, sindicante, sindicado, escrivão,
@@ -636,7 +647,9 @@ marcada \emph{Feita} ou \emph{Não feita}. Escolha qualquer uma: não é preciso
 faltarem, o assistente avisa e continua). Quem prefere o caminho completo usa o botão no fim da página, que
 segue o rito do começo ao fim. Nas peças que se repetem, \texttt{seletor()} devolve também
 \texttt{repete} e \texttt{quantas} (a mesma conta de \texttt{instancias}); o botão \emph{Adicionar outra}
-chama \texttt{escolher} e \texttt{novaPeca}, sem tocar nas repetições anteriores.
+chama \texttt{escolher} e \texttt{novaPeca}, sem tocar nas repetições anteriores. Na conferência,
+\texttt{vaziasDoFim} lista as repetições sem nenhuma resposta (mesmo com o tipo já em \texttt{feitas}), e \texttt{cancelarPeca}
+tira a última delas (diminui a contagem, apaga as respostas e solta \texttt{forcadas} e a escolha).
 
 \paragraph{Dados e marcos do caso.} Os dados que quase toda peça usa (autoridade, sindicante, sindicado, OM,
 NUP, portaria e objeto) ficam numa ficha única, \emph{Dados do caso}: preencha uma vez e corrija quando quiser;
