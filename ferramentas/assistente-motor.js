@@ -126,6 +126,84 @@
     return v && !temAutomatico(v) ? v.slice(0, 300) : "";
   }
 
+  // ---------------- Texto com formatação (campos com editor) ----------------
+  // Guardado como Markdown mínimo: **negrito**, *itálico*, __sublinhado__, "- " e "1. " no início da linha.
+  // Barra invertida + \ * _ - . vira o próprio caractere. Árvore: [{t:"p", runs}|{t:"ul"|"ol", itens:[runs]}],
+  // runs = [{s, b, i, u}]. O editor e o LaTeX saem da mesma árvore.
+  function marcasEmLinha(s) {
+    const toks = [];   // {tipo:"b"|"i"|"u"|"txt", v}
+    let txt = "";
+    const solta = () => { if (txt) { toks.push({ tipo: "txt", v: txt }); txt = ""; } };
+    for (let k = 0; k < s.length; k++) {
+      const c = s[k];
+      if (c === "\\" && "\\*_-.".includes(s[k + 1] || " ")) { txt += s[++k]; continue; }
+      if (c === "*" && s[k + 1] === "*") { solta(); toks.push({ tipo: "b", v: "**" }); k++; continue; }
+      if (c === "_" && s[k + 1] === "_") { solta(); toks.push({ tipo: "u", v: "__" }); k++; continue; }
+      if (c === "*") { solta(); toks.push({ tipo: "i", v: "*" }); continue; }
+      txt += c;
+    }
+    solta();
+    for (const t of ["b", "i", "u"]) {   // marca sem par vira texto
+      const ms = toks.filter((x) => x.tipo === t);
+      if (ms.length % 2) ms[ms.length - 1].tipo = "txt";
+    }
+    const runs = [], e = { b: false, i: false, u: false };
+    for (const x of toks) {
+      if (x.tipo !== "txt") { e[x.tipo] = !e[x.tipo]; continue; }
+      const u = runs[runs.length - 1];
+      if (u && u.b === e.b && u.i === e.i && u.u === e.u) u.s += x.v; else runs.push({ s: x.v, b: e.b, i: e.i, u: e.u });
+    }
+    return runs;
+  }
+
+  function markdownParaArvore(md, modo) {
+    const linhas = String(md).replace(/\r\n?/g, "\n").trim().split("\n").map((l) => l.trim());
+    if (modo === "linha") { const r = marcasEmLinha(linhas.filter(Boolean).join(" ")); return r.length ? [{ t: "p", runs: r }] : []; }
+    const blocos = [];
+    let par = [];
+    const fechar = () => { if (par.length) blocos.push({ t: "p", runs: marcasEmLinha(par.join("\n")) }); par = []; };
+    for (const l of linhas) {
+      const m = /^(?:(-)|\d+\.) (.*)$/.exec(l);
+      if (m) {
+        fechar();
+        const t = m[1] ? "ul" : "ol", u = blocos[blocos.length - 1];
+        const itens = u && u.t === t && u.aberta ? u : blocos[blocos.push({ t, itens: [], aberta: true }) - 1];
+        itens.itens.push(marcasEmLinha(m[2]));
+      } else if (l === "") { fechar(); const u = blocos[blocos.length - 1]; if (u && u.aberta) delete u.aberta; }
+      else { par.push(l); }
+    }
+    fechar();
+    for (const b of blocos) delete b.aberta;
+    return blocos;
+  }
+
+  function arvoreParaMarkdown(blocos) {
+    const esc = (s) => s.replace(/[\\*_]/g, "\\$&");
+    const runs = (rs) => rs.map((r) => { let t = esc(r.s); if (r.u) t = "__" + t + "__"; if (r.i) t = "*" + t + "*"; if (r.b) t = "**" + t + "**"; return t; }).join("");
+    const saida = [];
+    for (const b of blocos) {
+      if (b.t === "p") {
+        const t = runs(b.runs);
+        if (t.trim()) saida.push(t.replace(/^(\s*)-( )/, "$1\\-$2").replace(/^(\s*\d+)\. /, "$1\\. "));
+      } else if (b.itens.length) saida.push(b.itens.map((it, n) => (b.t === "ul" ? "- " : (n + 1) + ". ") + runs(it)).join("\n"));
+    }
+    return saida.join("\n\n");
+  }
+
+  const ESC_LATEX = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_", '"': "\\textquotedbl{}", "<": "\\textless{}", ">": "\\textgreater{}", "|": "\\textbar{}" };
+  const escaparTotal = (s) => s.replace(/[\\{}~^%&#$_"<>|]/g, (c) => ESC_LATEX[c]);
+  const runsLatex = (rs) => rs.map((r) => { let t = escaparTotal(r.s); if (r.u) t = "\\uline{" + t + "}"; if (r.i) t = "\\textit{" + t + "}"; if (r.b) t = "\\textbf{" + t + "}"; return t; }).join("");
+
+  // modo "bloco": parágrafos e listas; "linha": uma frase só, sem lista.
+  function markdownParaLatex(md, modo) {
+    const blocos = markdownParaArvore(md, modo);
+    const partes = blocos.map((b) => b.t === "p" ? runsLatex(b.runs)
+      : "\\begin{" + (b.t === "ul" ? "itemize" : "enumerate") + "}\n" + b.itens.map((it) => "\\item{} " + runsLatex(it)).join("\n") + "\n\\end{" + (b.t === "ul" ? "itemize" : "enumerate") + "}");
+    const s = partes.join("\n\n");
+    return /\n/.test(s) ? "%\n" + s + "\n" : s;
+  }
+
   // Valor digitado -> argumento LaTeX, conforme o tipo.
   function formatar(c, valor) {
     const tipo = c.cfg.tipo || "texto";
@@ -145,6 +223,11 @@
         return ps.length ? "%\n" + ps.join("\n") + "\n" : "";
       }
       case "longo": {
+        if (c.cfg.editor) {
+          let s = markdownParaLatex(valor, c.cfg.editor);
+          if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";
+          return c.cfg.fraseSeguida && s ? s + " " : s;
+        }
         let s = escapar(String(valor).trim());
         if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";   // o modelo emenda o texto seguinte
         if (c.cfg.fraseSeguida && s) s += " ";
@@ -249,7 +332,7 @@
     return saida;
   }
 
-  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

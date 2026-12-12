@@ -11,6 +11,11 @@
 
 - novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).
 
+### Assistente
+
+- editor de texto no campo do despacho: negrito, itálico, sublinhado, listas com marcadores e numeradas, desfazer, refazer, colar como texto limpo e atalhos de teclado; o texto é guardado em Markdown mínimo e convertido em LaTeX pelo motor, com escape de todos os caracteres especiais (#69, ADR 0006);
+- atenção: nos campos com editor, LaTeX digitado à mão passa a aparecer como texto comum; a classe passa a usar o pacote `ulem`.
+
 ### Pacote do usuário
 
 - o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;
