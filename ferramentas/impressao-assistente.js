@@ -26,14 +26,22 @@ function imagensDoManual(raiz) {
 }
 const existe = (raiz, nome) => ["", "imagens"].some((d) => [nome, nome + ".png"].some((n) => fs.existsSync(path.join(raiz, "doc", d, n))));
 
+// Imagens locais citadas no README em Markdown (![texto](caminho)), a partir da raiz; endereços http ficam de fora.
+function imagensDoReadme(raiz) {
+  const f = path.join(raiz, "README.md");
+  if (!fs.existsSync(f)) return [];
+  return [...fs.readFileSync(f, "utf8").matchAll(/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)].map((m) => m[1]).filter((n) => !/^[a-z]+:/i.test(n));
+}
+
 // Lista de problemas (vazia se está tudo certo).
 function problemas(raiz) {
   const out = [];
   for (const n of imagensDoManual(raiz)) if (!existe(raiz, n)) out.push(`O manual cita a imagem "${n}", que não existe em doc/imagens/. Rode: bash ferramentas/capturar-telas.sh`);
+  for (const n of imagensDoReadme(raiz)) if (!fs.existsSync(path.join(raiz, n))) out.push(`O README cita a imagem "${n}", que não existe.`);
   const f = path.join(raiz, ARQUIVO);
   const gravada = fs.existsSync(f) ? fs.readFileSync(f, "utf8").trim() : null;
   if (gravada !== calcular(raiz)) out.push("O assistente mudou (ou nunca teve imagens) sem as imagens das telas serem refeitas. Rode: bash ferramentas/capturar-telas.sh e inclua doc/imagens/ no commit.");
   return out;
 }
 
-module.exports = { ARQUIVO, arquivosDoAssistente, calcular, imagensDoManual, problemas };
+module.exports = { ARQUIVO, arquivosDoAssistente, calcular, imagensDoManual, imagensDoReadme, problemas };

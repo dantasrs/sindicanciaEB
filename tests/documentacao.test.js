@@ -27,7 +27,29 @@ fs.writeFileSync(path.join(tmp, "ferramentas/a.js"), "x\r\n"); fs.writeFileSync(
 fs.writeFileSync(path.join(tmp, "ferramentas/a.js"), "x\n");
 assert.strictEqual(msgs(), "", "CRLF não pode contar como mudança");
 
+// README: imagem local citada precisa existir; endereço da internet não conta.
+grava("README.md", "![ok](https://img.shields.io/x.svg)\n![tela](doc/imagens/tela.png)\n![falta](doc/imagens/falta.png)");
+assert.match(msgs(), /README cita a imagem "doc\/imagens\/falta.png"/);
+assert.doesNotMatch(msgs(), /tela\.png|shields/);
+grava("README.md", "![tela](doc/imagens/tela.png)");
+assert.strictEqual(msgs(), "");
+
 // O repositório de verdade.
+const imgs = I.imagensDoReadme(raiz);
+assert.ok(imgs.length >= 1, "o README precisa trazer ao menos uma imagem das telas");
 const reais = I.problemas(raiz);
 assert.deepStrictEqual(reais, [], "\n" + reais.join("\n"));
+// Critério da parte do usuário: sem jargão. Os nomes dos atalhos (compilar.*) são nomes de arquivo e ficam de fora.
+const proibido = /latex|\.tex\b|json|markdown|compilar|terminal|\bbash\b|lualatex/i;
+const leigo = (txt) => txt.replace(/compilar\.(bat|command|sh)/g, "ATALHO");
+const readme = fs.readFileSync(path.join(raiz, "README.md"), "utf8");
+const usuario = readme.slice(readme.indexOf("## Para quem vai usar"), readme.indexOf("## Parte técnica"));
+assert.ok(usuario.length > 200 && readme.indexOf("## Parte técnica") > 0, "README sem as duas camadas");
+assert.ok(readme.indexOf("![") < readme.indexOf("## Parte técnica"), "a imagem das telas deve vir na parte do usuário");
+const topo = readme.slice(0, readme.indexOf("## Parte técnica"));
+for (const [nome, txt] of [["README (parte do usuário)", topo], ["pacote/LEIA-ME.txt", fs.readFileSync(path.join(raiz, "pacote/LEIA-ME.txt"), "utf8")]]) {
+  const m = leigo(txt).match(proibido);
+  assert.ok(!m, nome + " cita termo técnico: " + (m && m[0]));
+}
+assert.match(fs.readFileSync(path.join(raiz, "pacote/LEIA-ME.txt"), "utf8"), /Parte II/);
 console.log("documentacao.test.js ok");
