@@ -6,8 +6,8 @@
 
 ### Licença
 
-- as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
-- o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
+- as versões posteriores à 2.4.0 deixam de ser MIT e passam a ser software livre sob a GNU Affero General Public License, versão 3 (arquivo `LICENSE`); os documentos produzidos com o programa ficam fora das condições da AGPL, pela permissão adicional em `PERMISSAO-ADICIONAL.md`; as versões até a 2.4.0, inclusive, continuam MIT;
+- o pacote do usuário passa a levar o `LICENSE`, a `PERMISSAO-ADICIONAL.md` e o `THIRD_PARTY_NOTICES.md`.
 
 ### Editor de texto em todos os campos longos
 

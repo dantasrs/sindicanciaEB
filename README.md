@@ -1,7 +1,7 @@
 # Sindicância EB em LaTeX
 
 [![Compilação LaTeX](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml/badge.svg)](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml)
-[![Licença proprietária](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria-red.svg)](LICENSE)
+[![Licença AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue.svg)](LICENSE)
 [![Última versão](https://img.shields.io/github/v/release/dantasrs/sindicanciaEB)](https://github.com/dantasrs/sindicanciaEB/releases/latest)
 
 Modelos em LaTeX para produzir e padronizar peças de sindicância no âmbito do Exército Brasileiro, com base nos anexos da **EB10-IG-09.001 (2ª edição, 2024)**.
@@ -468,6 +468,10 @@ Para relatar um erro, abra uma issue informando o modelo, o compilador usado e o
 
 ## Licença e conteúdo de terceiros
 
-O código, a classe LaTeX, os modelos e a documentação original são de propriedade do autor, com todos os direitos reservados: o uso depende de licença escrita (veja [LICENSE](LICENSE)). As versões até a 2.4.0, inclusive, continuam sob a licença MIT com que foram publicadas.
+Copyright (C) 2026 Rafael dos Santos Dantas.
+
+O código, a classe LaTeX, os modelos, o assistente e a documentação original são software livre, licenciado sob a GNU Affero General Public License, versão 3 (veja [LICENSE](LICENSE)). Você pode usar, estudar, modificar e redistribuir o programa, desde que mantenha a mesma licença e, ao distribuir ou oferecer uma versão modificada como serviço em rede, disponibilize o código-fonte dela.
+
+**Os documentos que você produz com o programa são seus**, sem condição alguma da AGPL: veja a [permissão adicional](PERMISSAO-ADICIONAL.md). As versões até a 2.4.0, inclusive, continuam sob a licença MIT com que foram publicadas.
 
 Os materiais de `bases/` e o elemento gráfico de `figs/` **não são abrangidos** pela licença do projeto. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de copiar, redistribuir ou adaptar esses itens.
