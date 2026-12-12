@@ -299,10 +299,18 @@ function mudarCaso(id, valor) {
   reconstruir(telas[pos].id);
 }
 
+// Peças já feitas que ficaram com o valor antigo de um dado do caso (vazio se não houver).
+function avisoDesatualizadas() {
+  const l = M.desatualizadas(caso, respostas, modelos);
+  if (!l.length) return [];
+  return [el("p", { className: "aviso", role: "status", textContent: "Você corrigiu dados do caso depois de gerar estas peças, que ficaram com o valor antigo: " +
+    l.map((x) => x.titulo + " (" + x.dados.join(", ") + ")").join("; ") + ". Reabra a peça e gere os arquivos de novo se quiser atualizá-la." })];
+}
+
 // Lista das peças por fase do rito, cada uma feita ou não; escolher uma leva às perguntas dela.
 function telaSeletor() {
   const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
-    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." })];
+    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }), ...avisoDesatualizadas()];
   const ficha = el("button", { type: "button", className: "botao secundario", textContent: "Dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto)" });
   ficha.addEventListener("click", () => {
     M.escolher(caso, "gerais"); alterado = true; reconstruir(null);
@@ -312,7 +320,7 @@ function telaSeletor() {
   for (const g of M.seletor(caso)) {
     const lista = el("ul", { className: "pecas" });
     for (const p of g.pecas) {
-      const b = el("button", { type: "button", className: "botao secundario", textContent: (p.anexo ? "Anexo " + p.anexo + " · " : "") + p.titulo });
+      const b = el("button", { type: "button", className: "botao secundario", textContent: (p.anexo ? "Anexo " + p.anexo + " · " : "") + p.titulo + (p.feita ? " (reabrir para corrigir)" : "") });
       b.addEventListener("click", () => {
         M.escolher(caso, p.id); alterado = true; reconstruir(null);
         pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
@@ -489,6 +497,7 @@ function telaFim() {
     lista.push(ul);
   }
   return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
+    ...avisoDesatualizadas(),
     itens.length
       ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
       : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
@@ -556,6 +565,8 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
   } else avisoCopia("Este arquivo não é um caso do assistente. Nada foi alterado.");
   e.target.value = "";
 });
+// A peça só conta como feita quando os arquivos saem (gravados na pasta ou baixados).
+const marcarFeitas = () => { M.marcarFeitas(caso, respostas, modelos); alterado = true; };
 const arquivosGerados = () => Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
 function resultado(texto) {
   const r = document.getElementById("resultado-gravacao");
@@ -578,6 +589,7 @@ async function gravarNaPasta() {
       n = arquivosGerados();
       pastaCaso = await Gravacao.criarCaso(mae, nome, n, textoDoCaso());
     }
+    marcarFeitas();
     pdfsPendentes = false; alterado = false;
     resultado("Caso gravado na pasta \"" + pastaCaso.name + "\" (" + n.length + " arquivos). Agora dê dois cliques no atalho que monta o PDF, dentro dessa pasta.");
   } catch (e) { resultado(Gravacao.mensagemErro(e)); }
@@ -597,6 +609,7 @@ function baixarZip() {
   const arquivos = arquivosGerados();
   arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+  marcarFeitas();
   pdfsPendentes = false;
 }
 document.getElementById("gerar").addEventListener("click", () => { if (inicio) return; lerAtual(); pos = telas.length - 1; desenhar(); });

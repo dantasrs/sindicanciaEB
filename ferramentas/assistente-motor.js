@@ -109,6 +109,41 @@
   const CAMPO_DO_DADO = { Om: "om", SindicanteOM: "om", SindicadoOM: "om" };
   const campoDoDado = (n) => CAMPO_DO_DADO[n] || n.charAt(0).toLowerCase() + n.slice(1);
 
+  // Campos dos dados do caso (etapa "gerais") que a peça id cita.
+  function dadosDaPeca(c, id, modelos) {
+    const g = instancias(c).find((i) => i.etapa.id === "gerais");
+    const usados = new Set();
+    for (const i of instancias(c).filter((x) => x.etapa.id === id && x.etapa.arquivo)) {
+      (modelos[i.etapa.arquivo] || "").replace(/\\get([A-Za-z]+)/g, (_, n) => usados.add(campoDoDado(n)));
+      // O modelo (.tex) não está no navegador: peça com modelo usa os dados gerais do caso; os do sindicado só nas processuais.
+      if (i.etapa.modelo) for (const n of DADOS_GERAIS) if (!/^Sindicado/.test(n) || i.etapa.natureza === "processual") usados.add(campoDoDado(n));
+    }
+    return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome)) : [];
+  }
+
+  // Ao gerar os arquivos, passa a feita a peça escolhida (ou, sem escolha, todas as do percurso completo, M.telas); guarda os dados do caso que cada uma usou.
+  function marcarFeitas(caso, respostas, modelos) {
+    caso.feitas = caso.feitas || []; caso.valoresFeitos = caso.valoresFeitos || {};
+    for (const i of instancias(caso)) {
+      const id = i.etapa.id;
+      if (caso.escolhida && id !== caso.escolhida) continue;   // com o seletor, só a peça escolhida
+      if (!caso.feitas.includes(id)) caso.feitas.push(id);
+      caso.valoresFeitos[id] = Object.fromEntries(dadosDaPeca(caso, id, modelos).map((f) => [f.id, respostas[f.id] === undefined ? "" : respostas[f.id]]));
+    }
+  }
+
+  // Peças feitas que usaram um dado do caso com valor diferente do atual: [{ id, titulo, dados: [rótulos] }].
+  function desatualizadas(caso, respostas, modelos) {
+    const out = [];
+    for (const e of R.ETAPAS) {
+      const antes = (caso.valoresFeitos || {})[e.id];
+      if (!antes || !(caso.feitas || []).includes(e.id)) continue;
+      const dados = dadosDaPeca(caso, e.id, modelos).filter((f) => f.id in antes && antes[f.id] !== (respostas[f.id] === undefined ? "" : respostas[f.id])).map((f) => f.cfg.rotulo || f.nome);
+      if (dados.length) out.push({ id: e.id, titulo: e.titulo, dados });
+    }
+    return out;
+  }
+
   // Telas da peça escolhida (caso.escolhida): abertura, seletor, as decisões do caso que mudam as perguntas dela e
   // ainda estão sem resposta, o aviso de peças anteriores não feitas, os dados gerais que ela usa e faltam, e os campos dela.
   function telasDaPeca(caso, modelos, respostas) {
@@ -119,16 +154,7 @@
     const t = todas.slice(0, iSel + 1);
     if (!R.ETAPAS.some((e) => e.id === id)) return todas;
     const ABERTURA = ["rito", "sindicado", "classificacao"];
-    const falta = (c) => {   // dados gerais sem resposta que a peça cita
-      const g = instancias(c).find((i) => i.etapa.id === "gerais");
-      const usados = new Set();
-      for (const i of instancias(c).filter((x) => x.etapa.id === id && x.etapa.arquivo)) {
-        (modelos[i.etapa.arquivo] || "").replace(/\\get([A-Za-z]+)/g, (_, n) => usados.add(campoDoDado(n)));
-        // O modelo (.tex) não está no navegador: peça com modelo usa os dados gerais do caso; os do sindicado só nas processuais.
-        if (i.etapa.modelo) for (const n of DADOS_GERAIS) if (!/^Sindicado/.test(n) || i.etapa.natureza === "processual") usados.add(campoDoDado(n));
-      }
-      return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome) && respostas[f.id] === undefined) : [];
-    };
+    const falta = (c) => dadosDaPeca(c, id, modelos).filter((f) => respostas[f.id] === undefined);
     const propria = (c) => instancias(c).filter((i) => i.etapa.id === id);
     const assinatura = (c) => [...falta(c), ...propria(c).flatMap((i) => campos(i, c, modelos))].map((f) => f.id).join();
     for (const d of R.DECISOES) {
@@ -517,7 +543,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, escolher, seletor, forcar, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

@@ -102,3 +102,34 @@ console.log("seletor #88: ok");
   for (const x of tc) assert.strictEqual(M.reaproveitar(x.campo, r1, t), null);
 }
 console.log("seletor #89: ok");
+
+// #91: peça feita só ao gerar; conserva respostas; aviso de valor antigo.
+{
+  const md = window.MODELOS_DADOS;
+  const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", testemunhas: 0, juntadas: 0, despachos: 0, dano: "nao" };
+  const r = { "gerais|sindicadoNome|0": "Fulano Fictício", "gerais|om|0": "1º Batalhão Fictício" };
+  const feita = (id) => M.seletor(c).flatMap((g) => g.pecas).find((p) => p.id === id).feita;
+  M.escolher(c, "notificacaoPrevia");
+  assert.strictEqual(feita("notificacaoPrevia"), false, "responder não marca");
+  assert.ok(M.telasDaPeca(c, md, r).some((t) => t.tipo === "aviso"), "peça anterior ainda não feita");
+  M.marcarFeitas(c, r, md);
+  assert.strictEqual(feita("notificacaoPrevia"), true, "gerar marca");
+  assert.strictEqual(feita("abertura"), false, "peça escolhida e gerada não marca as outras");
+  assert.deepStrictEqual(c.feitas, ["notificacaoPrevia"]);
+  const todas = JSON.parse(JSON.stringify(c)); delete todas.escolhida; M.marcarFeitas(todas, r, md);
+  assert.ok(todas.feitas.length > 1, "percurso completo marca todas");
+  assert.ok(!M.telasDaPeca({ ...todas, escolhida: "notificacaoPrevia" }, md, r).some((t) => t.tipo === "aviso"), "anteriores feitas: sem aviso");
+  assert.deepStrictEqual(M.desatualizadas(c, r, md), []);
+  // Reabrir: continua feita, conserva as respostas e as telas pedem o que já foi respondido.
+  M.escolher(c, "notificacaoPrevia");
+  assert.strictEqual(feita("notificacaoPrevia"), true);
+  // Corrigir um dado do caso avisa as feitas que usaram o valor antigo; regerar zera o aviso.
+  const r2 = { ...r, "gerais|om|0": "2º Batalhão Fictício" };
+  const av = M.desatualizadas(c, r2, md);
+  assert.ok(av.length && av.every((x) => x.dados.length));
+  assert.ok(av.some((x) => x.id === "notificacaoPrevia"));
+  M.marcarFeitas(c, r2, md);   // regera só a peça escolhida
+  assert.ok(!M.desatualizadas(c, r2, md).some((x) => x.id === "notificacaoPrevia"));
+  assert.strictEqual(JSON.parse(JSON.stringify(c)).feitas.includes("notificacaoPrevia"), true);
+}
+console.log("seletor #91: ok");
