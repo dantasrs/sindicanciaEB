@@ -1,14 +1,31 @@
 # Histórico de versões
 
-## Não lançado
+## 3.1.0 - 2026-12-12
 
-### Novidades
+Versão do assistente por peça e do caso em pasta. **Incompatibilidade de pastas:** o caso agora vive numa pasta própria, ao lado do motor, com `entrada/`, `geradas/` e `assinadas/`; o `main.tex`, o `dados/` e o `documentos/` passam a ficar em `entrada/`, e os PDFs saem em `geradas/` (no fluxo novo, não mais em `pecas/` nem na raiz). O fluxo antigo (tudo na pasta do pacote, saída em `pecas/`) continua valendo sem mudança, e os arquivos de dados da 3.0.0 compilam sem alteração. Um caso salvo só no navegador pela 3.0.0 é detectado e oferecido para ser gravado numa pasta.
 
-- assistente: primeira tela com "Continuar o último caso", "Abrir caso" e "Nova sindicância"; o arquivo do caso baixado leva o estado inteiro (respostas, peças feitas, peça escolhida, numeração por série) e a versão do assistente (#94; ADR 0011).
+### Assistente: peça por peça
+
+- a primeira tela oferece "Continuar o último caso", "Abrir caso", "Abrir pasta do caso" e "Nova sindicância"; o assistente abre com rito, natureza e sigilo e passa a um seletor de peças por fase do rito, que marca cada peça como feita ou não feita e leva as incompatíveis com o rito e a natureza para "Outras peças", ainda escolhíveis (#87);
+- pergunta só o que a peça escolhida pede, com aviso das peças anteriores ainda não feitas (#88);
+- ficha "Dados do caso" (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto), aberta a qualquer momento: preenchida uma vez, corrigível, e cada peça pergunta só o que está em branco; dado do caso não vira sugestão de outra peça (#89);
+- marcos do caso (portaria, publicação em BI, ciência do sindicado, inquirição, encerramento da instrução) guardados e reaproveitados nas peças seguintes, como a data do comparecimento do sindicado e o fim do prazo atual na prorrogação; emenda ao ADR 0008 (#90);
+- peça feita ao gerar os arquivos: fica marcada, conserva as respostas, pode ser reaberta para corrigir, e as peças feitas com valor antigo de um dado do caso são apontadas; gerar marca só a peça escolhida, o percurso completo marca todas (#91);
+- "Nova peça deste tipo" para inquirição, juntada, despacho e comparecimento, cada ocorrência em branco; a pergunta de quantas testemunhas deixa de existir;
+- peças assinadas reconhecidas pelo nome na pasta `assinadas/`: ao reabrir uma peça já assinada, a tela avisa que a versão assinada continua intacta e que o que for feito é outra versão;
+- o arquivo do caso baixado (`caso-sindicancia.caso`) leva o estado inteiro (dados e marcos, respostas, peças feitas, peça escolhida, tela em que parou, numeração por série) e a versão do assistente; arquivos de cópia de segurança antigos continuam abrindo; a cópia de segurança passa a se chamar arquivo do caso (#94, ADR 0011);
+- `main.pdf` acumulado: com uma peça escolhida, o `main.tex` leva as peças já feitas mais a escolhida, na ordem do rito, a partir das respostas guardadas, e a Conferência olha só essas; também sai um PDF por peça.
 
 ### Motor e caso lado a lado
 
-- a sindicância pode ficar numa pasta ao lado do motor, com `entrada/`, `geradas/` e `assinadas/`; os atalhos de compilação do caso (modelos em `caso/` do pacote) acham o motor sozinhos, compilam `entrada/` e gravam só em `geradas/`, com PDFs `NN_tipo_numero.pdf` sem nome de pessoas; `assinadas/` nunca é tocada; o atalho avisa, sem parar, se o motor for de outra versão que a registrada no caso; o fluxo antigo continua valendo (ADR 0010, #93).
+- a sindicância fica numa pasta ao lado do motor (a pasta `sindicanciaEB` do pacote, trocada a cada versão), com `entrada/` (`main.tex`, `dados/`, `documentos/`), `geradas/` e `assinadas/`; os atalhos de compilação do caso (modelos em `caso/` do pacote) acham o motor sozinhos, compilam `entrada/` e gravam só em `geradas/`, com PDFs `NN_tipo_numero.pdf` sem nome de pessoas; `assinadas/` nunca é tocada (nem a separação de peças aceita essa pasta como saída); o atalho avisa, sem parar, se o motor for de outra versão que a registrada no caso, e, sem motor, avisa e não cria nada; o pacote passa a levar `VERSAO.txt` (ADR 0010, #93);
+- no Chrome e no Edge, o assistente confere o motor ao lado, cria `entrada/`, `geradas/` e `assinadas/` (com `assinadas/antigos/`), grava só o que cria ou substitui, nunca apaga, e reabre a pasta do caso;
+- nos demais navegadores, o `.zip` traz a pasta do caso pronta, com a mesma estrutura, os atalhos e permissão de execução nos `.sh` e `.command` (#96);
+- migração: o caso que a 3.0.0 deixou só no navegador é detectado e o assistente oferece gravá-lo numa pasta, sem redigitar nada (#97).
+
+### Documentação
+
+- manual, `LEIA-ME.txt` e README descrevem o seletor de peças, o caso em pasta, o arquivo do caso, os dados e marcos do caso, a peça feita e repetida e as peças assinadas; glossário com os termos novos; ADRs 0010 e 0011 e emenda ao 0008 (#100).
 
 ### Correções
 

@@ -34,7 +34,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 3.0.0.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 3.1.0.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -235,9 +235,31 @@ o assistente no navegador. Ele faz uma pergunta por tela, explica cada uma com o
 artigo da norma e segue a ordem do rito. No fim, grava o \arquivo{main.tex} e a pasta \arquivo{dados/}
 já preenchidos direto na pasta do pacote (Chrome e Edge) ou baixa um \arquivo{.zip} com eles (demais
 navegadores). O assistente funciona sem internet e não envia nada: o caso é salvo sozinho, só neste
-navegador e neste computador. Todo o texto das telas é em português comum: nenhuma tela pede
+navegador e neste computador; para guardar ou levar o caso, há o arquivo do caso (adiante). Todo o texto das telas é em português comum: nenhuma tela pede
 \LaTeX, comandos ou terminal. O único momento fora do navegador é o clique no atalho de compilação.
 Pode ser usado só com o teclado (\texttt{Tab}, \texttt{Enter}) e tem cores próprias para o modo escuro.
+
+\paragraph{Primeira tela e seletor de peças.} Ao abrir, o assistente oferece \emph{Continuar o último caso},
+\emph{Abrir caso} (um arquivo do caso), \emph{Abrir pasta do caso} (Chrome e Edge) e \emph{Nova sindicância}.
+Dentro do caso, a tela \emph{Qual peça você vai fazer agora?} lista as peças por fase do rito, cada uma
+marcada \emph{Feita} ou \emph{Não feita}. Escolha qualquer uma: não é preciso ter feito as anteriores aqui (se
+faltarem, o assistente avisa e continua). Quem prefere o caminho completo usa o botão no fim da página, que
+segue o rito do começo ao fim.
+
+\paragraph{Dados e marcos do caso.} Os dados que quase toda peça usa (autoridade, sindicante, sindicado, OM,
+NUP, portaria e objeto) ficam numa ficha única, \emph{Dados do caso}: preencha uma vez e corrija quando quiser;
+cada peça só pergunta o que ainda estiver em branco, e peças já feitas com valor antigo de um dado são
+apontadas para refazer. Os cinco \emph{marcos do caso} (portaria, publicação em BI, ciência do sindicado,
+inquirição e encerramento da instrução) ficam guardados e alimentam as peças seguintes, como a data do
+comparecimento do sindicado e o fim do prazo atual na prorrogação (30 dias por padrão, sem calendário de
+feriados). A data da própria peça não é marco e é perguntada a cada vez. Dados da pessoa ouvida
+nunca são reaproveitados.
+
+\paragraph{Peça feita, repetida e assinada.} A peça passa a \emph{Feita} quando seus arquivos saem (gravados na
+pasta ou baixados); ela conserva as respostas e pode ser reaberta para corrigir. Peças que se repetem
+(inquirição, juntada, despacho, comparecimento) têm o botão \emph{Nova peça deste tipo}: cada ocorrência
+começa em branco e não herda da anterior. Se a pasta do caso tiver uma versão assinada da peça, o assistente
+avisa ao abri-la: a versão assinada continua intacta e o que for feito é outra versão, para imprimir e assinar de novo.
 
 \paragraph{Quem vai preencher.} A primeira pergunta define o caminho.
 \begin{description}
@@ -338,9 +360,9 @@ série do número sugerido. O cabeçalho de Ofício sai como nos demais modelos 
 \paragraph{PDFs das juntadas.} Na etapa de cada juntada, \emph{Escolher arquivo} anexa o PDF do documento
 (o assistente confere que é um PDF de verdade). Ele entra no \arquivo{.zip} ou na pasta, em
 \arquivo{documentos/}, já com o nome certo. \textbf{Atenção:} os PDFs ficam só na memória da página. Eles
-\emph{não} entram no salvamento automático nem na cópia de segurança; ao fechar ou recarregar a página, anexe
+\emph{não} entram no salvamento automático nem no arquivo do caso; ao fechar ou recarregar a página, anexe
 de novo antes de gerar os arquivos. Enquanto houver PDFs anexados ainda não entregues, o navegador avisa ao
-tentar fechar a página. \emph{Apagar dados salvos} e \emph{Abrir cópia de segurança} descartam os PDFs do caso
+tentar fechar a página. \emph{Apagar dados salvos} e \emph{Abrir caso} descartam os PDFs do caso
 anterior: anexe-os de novo. A tela de conferência lista as juntadas que ainda estão sem PDF.
 
 \paragraph{Conferência.} \emph{Conferir e gerar arquivos} abre a Conferência: campos obrigatórios sem
@@ -349,16 +371,38 @@ partes por preencher entre colchetes (como \texttt{[objeto]}, quando os dados ge
 cada um com um botão para ir ao campo. Ela só avisa: dá para gerar assim mesmo, e prazos e demais regras do rito continuam sendo verificados
 na compilação.
 
-\paragraph{Salvamento e cópia de segurança.} Ao fechar e reabrir a página, o caso volta como estava. Uma faixa
+\paragraph{Salvamento e arquivo do caso.} Ao fechar e reabrir a página, o caso volta como estava. Uma faixa
 fixa na tela avisa que os dados ficam neste navegador; \emph{Apagar dados salvos neste navegador} remove tudo
-(use em computador compartilhado). \emph{Baixar cópia de segurança} baixa um arquivo \arquivo{.json} com as
-respostas e a tela em que você parou; \emph{Abrir cópia de segurança} retoma dali, inclusive em outro computador
-ou ao trocar de pasta ou de navegador. A cópia guarda as respostas, mas \emph{não} os PDFs anexados às
-juntadas: a tela avisa isso ao baixar e ao abrir uma cópia. Guarde a cópia junto com a sua cópia privada do
-projeto: ela contém os dados do caso. \textbf{Incompatibilidade:} se o navegador não permitir o salvamento
-automático (modo privativo, política da empresa), a faixa avisa e só a cópia de segurança protege o trabalho.
+(use em computador compartilhado). \emph{Baixar arquivo do caso} baixa \arquivo{caso-sindicancia.caso}, que leva o estado
+inteiro: dados e marcos do caso, respostas, peças feitas, peça escolhida, a tela em que você parou e a versão do
+assistente (a numeração por série é refeita das respostas e continua de onde parou). \emph{Abrir caso} retoma dali,
+inclusive em outro computador, em outro navegador ou por outra pessoa; arquivos baixados por versões
+anteriores do assistente continuam abrindo. O arquivo \emph{não} leva os PDFs anexados às juntadas: a tela avisa isso ao baixar
+e ao abrir, e eles devem ser anexados de novo. O arquivo contém dados do caso, sem criptografia: guarde-o e
+descarte-o conforme a política da OM, e não o deixe em pasta compartilhada. \textbf{Incompatibilidade:} se o
+navegador não permitir o salvamento automático (modo privativo, política da empresa), a faixa avisa e só o
+arquivo do caso protege o trabalho.
 
-\paragraph{Gerar os arquivos.} No Chrome e no Edge, \emph{Gravar na pasta do pacote} grava os arquivos
+\paragraph{Caso em pasta.} No Chrome e no Edge, o caso pode viver numa pasta própria, ao lado do motor (a pasta
+\arquivo{sindicanciaEB} do pacote, que se troca a cada versão). \emph{Criar a pasta do caso e gravar} pede onde estão o
+programa e onde ficarão os casos, e pede um nome para a pasta do caso, com:
+\begin{description}
+\item[\arquivo{entrada/}] o \arquivo{main.tex}, \arquivo{dados/} e \arquivo{documentos/} (as juntadas);
+\item[\arquivo{geradas/}] tudo o que a compilação produz: \arquivo{main.pdf} e um PDF por peça, \arquivo{NN\_tipo\_numero.pdf}
+  (ordem nos autos, modelo, número do DIEx ou ofício quando houver; nunca nomes de pessoas);
+\item[\arquivo{assinadas/}] as peças já impressas e assinadas, que o programa \emph{nunca} cria, altera ou apaga
+  (a subpasta \arquivo{antigos/} é para guardar o que perdeu a validade);
+\item os atalhos \arquivo{compilar.bat}, \arquivo{compilar.command} e \arquivo{compilar.sh}, que acham o motor sozinhos
+  em \arquivo{../sindicanciaEB}, compilam \arquivo{entrada/} e gravam só em \arquivo{geradas/}, e o arquivo interno do
+  caso (\arquivo{caso.json}), que registra o estado e a versão do motor.
+\end{description}
+Se o motor for de outra versão que a registrada no caso, o atalho avisa e continua; se não achar o motor,
+avisa e não cria nada. Para trocar de versão, basta trocar a pasta do motor, sem mexer nos casos. Em outros
+navegadores, \emph{Gerar arquivos (.zip)} baixa a pasta do caso pronta, para extrair ao lado do motor. Um caso
+guardado só no navegador pela versão 3.0.0 é detectado e oferecido para ser gravado numa pasta, sem redigitar.
+O uso antigo (tudo na pasta do pacote, saída em \arquivo{pecas/}) continua valendo.
+
+\paragraph{Gerar os arquivos (uso na pasta do pacote).} Se preferir não usar o caso em pasta, no Chrome e no Edge, \emph{Gravar na pasta do pacote} grava os arquivos
 (e os PDFs anexados) na pasta principal do pacote, avisando antes de substituir qualquer arquivo; o navegador
 pede permissão para gravar. Nos demais navegadores, \emph{Gerar arquivos (.zip)} baixa
 \arquivo{sindicancia-dados.zip}: extraia-o na pasta do pacote, substituindo os arquivos. Se não anexou os
@@ -385,6 +429,8 @@ Para assinar, anexar no SPED, enviar por e-mail ou juntar aos autos, cada peça 
 \verb|-outdir=build|. Não é preciso nenhum passo extra, e o \arquivo{main.tex} gerado
 pelo assistente (seção~\ref{sec:assistente}) também separa as peças. A pasta \arquivo{pecas/} está no
 \arquivo{.gitignore}: as peças contêm os dados do caso e nunca devem ser enviadas ao Git por engano.
+
+No caso em pasta, as peças e o \arquivo{main.pdf} vão para \arquivo{geradas/}, com os nomes do parágrafo \emph{Caso em pasta} (seção~\ref{sec:assistente}); \arquivo{assinadas/} nunca é tocada.
 
 \paragraph{Nome dos arquivos.} Cada arquivo segue o formato
 \begin{center}
