@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Novidades
+
+- assistente: primeira tela com "Continuar o último caso", "Abrir caso" e "Nova sindicância"; o arquivo do caso baixado leva o estado inteiro (respostas, peças feitas, peça escolhida, numeração por série) e a versão do assistente (#94; ADR 0010).
+
 ### Correções
 
 - o cabeçalho institucional sai sempre em caixa alta, também as linhas acima e abaixo do nome da OM, qualquer que seja a forma como foram escritas: o nome da OM pode ficar em caixa baixa nos dados e no assistente, para ser reaproveitado no corpo dos textos;
