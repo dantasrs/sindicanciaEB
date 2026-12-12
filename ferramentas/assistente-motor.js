@@ -157,7 +157,7 @@
     if (!R.ETAPAS.some((e) => e.id === id)) return todas;
     const ABERTURA = ["rito", "sindicado", "classificacao"];
     const falta = (c) => dadosDaPeca(c, id, modelos).filter((f) => respostas[f.id] === undefined);
-    const propria = (c) => instancias(c).filter((i) => i.etapa.id === id);
+    const propria = (c) => instancias(c).filter((i) => i.etapa.id === id && (!i.etapa.repetir || i.k === (c.escolhidaK || 1)));
     const assinatura = (c) => [...falta(c), ...propria(c).flatMap((i) => campos(i, c, modelos))].map((f) => f.id).join();
     for (const d of R.DECISOES) {
       if (ABERTURA.includes(d.id) || caso[d.id] !== undefined || (d.quando && !d.quando(caso)) || !d.opcoes || d.tipo !== "escolha") continue;
@@ -182,9 +182,22 @@
 
   // Escolhe a peça do seletor; sem argumento, volta ao percurso completo (uma peça atrás da outra).
   function escolher(caso, id) {
-    if (!id) { delete caso.escolhida; return; }
+    if (!id) { delete caso.escolhida; delete caso.escolhidaK; return; }
     forcar(caso, id);
     caso.escolhida = id;
+    const rep = R.ETAPAS.find((e) => e.id === id).repetir;
+    if (rep) caso.escolhidaK = Math.max(1, +caso[rep] || 0);   // reabre a última; "nova peça" cria a seguinte
+    else delete caso.escolhidaK;
+  }
+
+  const repetivel = (caso) => (R.ETAPAS.find((e) => e.id === caso.escolhida) || {}).repetir;
+  const podeRepetir = (caso) => !!repetivel(caso);
+  // "Nova peça deste tipo": cria a seguinte da peça escolhida, sem tocar nas anteriores nem herdar delas (chaves próprias por número).
+  function novaPeca(caso) {
+    const rep = repetivel(caso);
+    if (!rep) throw new Error("A peça escolhida não se repete.");
+    caso[rep] = Math.max(1, +caso[rep] || 0) + 1;
+    caso.escolhidaK = caso[rep];
   }
 
   // Peças por fase do rito, cada uma feita ou não; as incompatíveis com o rito e a natureza ficam em "Outras peças".
@@ -587,7 +600,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

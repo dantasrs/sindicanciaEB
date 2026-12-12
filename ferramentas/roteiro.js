@@ -30,8 +30,6 @@
     { id: "denunciante", pergunta: "Há denunciante ou ofendido a ser ouvido?", tipo: "escolha",
       ajuda: "O denunciante ou ofendido é ouvido em primeiro lugar e é alertado sobre as consequências de uma denúncia improcedente (art. 8º).",
       opcoes: [["nao", "Não"], ["sim", "Sim"]] },
-    { id: "testemunhas", pergunta: "Quantas testemunhas serão ouvidas?", tipo: "numero", min: 0, max: 20,
-      ajuda: "Cada testemunha terá o seu termo de inquirição (Anexo P) e o seu pedido de comparecimento (Anexo N). As testemunhas do denunciante são ouvidas antes das do sindicado (art. 18). Você pode voltar e mudar este número depois." },
     { id: "juntadas", pergunta: "Quantas juntadas de documentos você prevê?", tipo: "numero", min: 1, max: 20,
       ajuda: "A primeira juntada costuma reunir a portaria e os documentos que vieram com ela. Cada juntada anexa um PDF da pasta documentos/ (art. 24, VII)." },
     { id: "despachos", pergunta: "Quantos despachos você prevê?", tipo: "numero", min: 0, max: 20,
