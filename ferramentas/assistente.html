@@ -479,6 +479,12 @@ function telaFim() {
   gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
   const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
   if (zip) zip.addEventListener("click", baixarZip);
+  // Nova peça do mesmo tipo (outra testemunha, juntada, despacho...): começa em branco; a anterior fica como está.
+  const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova peça deste tipo" });
+  nova.addEventListener("click", () => {
+    M.novaPeca(caso); alterado = true; reconstruir(null);
+    pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+  });
   const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos", colchetes: "Textos com partes ainda por preencher" };
   const lista = [];
   for (const [tipo, titulo] of Object.entries(tipos)) {
@@ -517,7 +523,7 @@ function telaFim() {
         el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
       el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
       el("li", { textContent: "O caso fica salvo neste navegador. Baixe também o arquivo do caso, para guardar uma cópia ou continuar em outro computador." })),
-    el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : [])),
+    el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : []), ...(M.podeRepetir(caso) ? [nova] : [])),
     el("p", { id: "resultado-gravacao", role: "status", tabIndex: -1 })];
 }
 

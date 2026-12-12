@@ -133,3 +133,29 @@ console.log("seletor #89: ok");
   assert.strictEqual(JSON.parse(JSON.stringify(c)).feitas.includes("notificacaoPrevia"), true);
 }
 console.log("seletor #91: ok");
+
+// #92: nova peça deste tipo; peças repetidas independentes; sem "quantas testemunhas".
+{
+  const md = window.MODELOS_DADOS;
+  const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" };
+  assert.ok(!R.DECISOES.some((d) => d.id === "testemunhas"), "decisão removida");
+  assert.ok(!M.telas(c, md).some((t) => t.id === "caso|testemunhas"));
+  M.escolher(c, "testemunha");
+  const campos = (r) => M.telasDaPeca(c, md, r).filter((t) => t.tipo === "campo" && t.inst.etapa.id === "testemunha");
+  assert.ok(campos({}).length && campos({}).every((t) => t.inst.k === 1), "só a peça aberta");
+  assert.ok(!M.telasDaPeca(c, md, {}).some((t) => t.tipo === "decisao" && /^caso\|(testemunhas|juntadas|despachos)$/.test(t.id)));
+  const resp = {}; for (const t of campos({})) resp[t.id] = "Dado Um";
+  M.marcarFeitas(c, resp, md);
+  const antes = JSON.stringify(resp);
+  assert.strictEqual(M.podeRepetir(c), true);
+  M.novaPeca(c);
+  const novos = campos(resp);
+  assert.ok(novos.length && novos.every((t) => t.inst.k === 2 && t.id.startsWith("testemunha2|")), "outra peça, outras chaves");
+  assert.ok(novos.every((t) => resp[t.id] === undefined && M.reaproveitar(t.campo, resp, c) === null), "não herda");
+  assert.strictEqual(JSON.stringify(resp), antes, "anterior intacta");
+  assert.strictEqual(M.instancias(c).filter((i) => i.etapa.id === "testemunha").length, 2);
+  M.novaPeca(c); assert.strictEqual(c.escolhidaK, 3);
+  M.escolher(c, "abertura"); assert.strictEqual(M.podeRepetir(c), false);
+  assert.throws(() => M.novaPeca(c));
+}
+console.log("seletor #92: ok");
