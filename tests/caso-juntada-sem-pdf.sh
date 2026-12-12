@@ -23,6 +23,8 @@ grep -q "Falta o PDF da juntada 1" "$caso/console.txt" \
 
 grep -q "com o nome docjuntada1.pdf" "$caso/console.txt" && grep -q "e monte de novo" "$caso/console.txt" || { cat "$caso/console.txt"; echo "::error ::A mensagem na janela do atalho não diz o que fazer."; exit 1; }
 
+grep -q "Peça: juntada" "$caso/console.txt" && [ -f "$caso/geradas/ERRO-na-compilacao.txt" ] || { cat "$caso/console.txt"; echo "::error ::Faltou o resumo em português ou o arquivo de erro."; exit 1; }
+
 # 2. Com o PDF no lugar certo: a juntada usa o do caso.
 mkdir "$caso/entrada/documentos"; cp "$motor/documentos/docjuntada1.pdf" "$caso/entrada/documentos/"
 SEM_ABRIR=1 bash "$caso/compilar.sh" >"$caso/console.txt" 2>&1 || { cat "$caso/console.txt"; echo "::error ::Não compilou com o PDF da juntada no lugar."; exit 1; }

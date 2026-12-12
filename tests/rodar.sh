@@ -83,6 +83,8 @@ testes_latex() {
   rejeitado tests/falha-canal-ar-sem-dano.tex "so vale para dano"
   rejeitado tests/falha-parcelamento-60.tex "a sessenta parcelas"
   texlua tests/pecas.test.lua
+  texlua tests/resumo-erro.test.lua
+  bash tests/atalho-erro.sh
   bash tests/assinatura-caixa-alta.sh
   # Civil (sem posto): a assinatura não deixa " –" solto. Só confere onde há pdftotext (o contêiner de CI não tem).
   if command -v pdftotext >/dev/null; then
