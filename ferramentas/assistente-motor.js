@@ -25,6 +25,25 @@
   }
   const temAutomatico = (v) => /\\get[A-Z]/.test(v);
 
+  // Linhas extras do cabeçalho (acima e abaixo do nome da OM), guardadas numa só resposta.
+  const ID_CABECALHO = "gerais|cabecalhoLinhas|0";
+  const ESC_LINHA = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_" };
+  const escaparLinha = (s) => s.replace(/[\\{}~^%&#$_]/g, (ch) => ESC_LINHA[ch]);
+  const limpar = (l) => (Array.isArray(l) ? l : []).map((x) => String(x).replace(/\s+/g, " ").trim()).filter(Boolean);
+  // Sem resposta nova, aproveita as respostas dos três campos antigos (rascunhos anteriores).
+  function linhasCabecalho(respostas) {
+    const v = respostas[ID_CABECALHO];
+    if (v && typeof v === "object") return { acima: limpar(v.acima), abaixo: limpar(v.abaixo) };
+    const a = (n) => respostas["gerais|" + n + "|0"] || "";
+    const hist = a("omNomeHistorico").trim();
+    return { acima: limpar([a("omSuperior")]), abaixo: limpar([a("omComplemento"), hist && "\u201c" + hist + "\u201d"]) };
+  }
+  // Linhas da prévia, na ordem em que saem no PDF.
+  function previaCabecalho(om, linhas) {
+    return ["MINISTÉRIO DA DEFESA", "EXÉRCITO BRASILEIRO", ...limpar(linhas.acima), (om || "").trim() || "NOME DA ORGANIZAÇÃO MILITAR", ...limpar(linhas.abaixo)];
+  }
+
   function pergunta(nome) { return R.PERGUNTAS[nome] || {}; }
 
   // Peças do caso, na ordem do rito, com o arquivo de dados de cada uma.
@@ -55,6 +74,8 @@
       if (p.tipo !== "comando") continue;
       const nome = p.nome === "newcommand" ? p.args[0].replace(/^\\/, "") : p.nome;
       const occ = (ocorr[nome] = (ocorr[nome] || 0) + 1) - 1;
+      if (e.id === "gerais" && nome === "omNomeHistorico") out.push({ id: ID_CABECALHO, nome: "cabecalhoLinhas", args: [""], inst,
+        cfg: { tipo: "cabecalho", rotulo: "Linhas do cabeçalho", ajuda: "O cabeçalho já traz MINISTÉRIO DA DEFESA, EXÉRCITO BRASILEIRO e o nome da organização militar. Aqui você acrescenta as linhas que a sua OM usa: escalões superiores acima do nome da OM e complementos ou denominações abaixo dele. Cada linha sai centralizada e em negrito." } });
       if (e.campos && !e.campos.test(nome)) continue;
       if (e.dataNoMain && nome === "dataDocumento") continue;
       const cfg = pergunta(nome);
@@ -150,6 +171,84 @@
     return v && !temAutomatico(v) ? v.slice(0, 300) : "";
   }
 
+  // ---------------- Texto com formatação (campos com editor) ----------------
+  // Guardado como Markdown mínimo: **negrito**, *itálico*, __sublinhado__, "- " e "1. " no início da linha.
+  // Barra invertida + \ * _ - . vira o próprio caractere. Árvore: [{t:"p", runs}|{t:"ul"|"ol", itens:[runs]}],
+  // runs = [{s, b, i, u}]. O editor e o LaTeX saem da mesma árvore.
+  function marcasEmLinha(s) {
+    const toks = [];   // {tipo:"b"|"i"|"u"|"txt", v}
+    let txt = "";
+    const solta = () => { if (txt) { toks.push({ tipo: "txt", v: txt }); txt = ""; } };
+    for (let k = 0; k < s.length; k++) {
+      const c = s[k];
+      if (c === "\\" && "\\*_-.".includes(s[k + 1] || " ")) { txt += s[++k]; continue; }
+      if (c === "*" && s[k + 1] === "*") { solta(); toks.push({ tipo: "b", v: "**" }); k++; continue; }
+      if (c === "_" && s[k + 1] === "_") { solta(); toks.push({ tipo: "u", v: "__" }); k++; continue; }
+      if (c === "*") { solta(); toks.push({ tipo: "i", v: "*" }); continue; }
+      txt += c;
+    }
+    solta();
+    for (const t of ["b", "i", "u"]) {   // marca sem par vira texto
+      const ms = toks.filter((x) => x.tipo === t);
+      if (ms.length % 2) ms[ms.length - 1].tipo = "txt";
+    }
+    const runs = [], e = { b: false, i: false, u: false };
+    for (const x of toks) {
+      if (x.tipo !== "txt") { e[x.tipo] = !e[x.tipo]; continue; }
+      const u = runs[runs.length - 1];
+      if (u && u.b === e.b && u.i === e.i && u.u === e.u) u.s += x.v; else runs.push({ s: x.v, b: e.b, i: e.i, u: e.u });
+    }
+    return runs;
+  }
+
+  function markdownParaArvore(md, modo) {
+    const linhas = String(md).replace(/\r\n?/g, "\n").trim().split("\n").map((l) => l.trim());
+    if (modo === "linha") { const r = marcasEmLinha(linhas.filter(Boolean).join(" ")); return r.length ? [{ t: "p", runs: r }] : []; }
+    const blocos = [];
+    let par = [];
+    const fechar = () => { if (par.length) blocos.push({ t: "p", runs: marcasEmLinha(par.join("\n")) }); par = []; };
+    for (const l of linhas) {
+      const m = /^(?:(-)|\d+\.) (.*)$/.exec(l);
+      if (m) {
+        fechar();
+        const t = m[1] ? "ul" : "ol", u = blocos[blocos.length - 1];
+        const itens = u && u.t === t && u.aberta ? u : blocos[blocos.push({ t, itens: [], aberta: true }) - 1];
+        itens.itens.push(marcasEmLinha(m[2]));
+      } else if (l === "") { fechar(); const u = blocos[blocos.length - 1]; if (u && u.aberta) delete u.aberta; }
+      else { par.push(l); }
+    }
+    fechar();
+    for (const b of blocos) delete b.aberta;
+    return blocos;
+  }
+
+  function arvoreParaMarkdown(blocos) {
+    const esc = (s) => s.replace(/[\\*_]/g, "\\$&");
+    const runs = (rs) => rs.map((r) => { let t = esc(r.s); if (r.u) t = "__" + t + "__"; if (r.i) t = "*" + t + "*"; if (r.b) t = "**" + t + "**"; return t; }).join("");
+    const saida = [];
+    for (const b of blocos) {
+      if (b.t === "p") {
+        const t = runs(b.runs);
+        if (t.trim()) saida.push(t.replace(/^(\s*)-( )/, "$1\\-$2").replace(/^(\s*\d+)\. /, "$1\\. "));
+      } else if (b.itens.length) saida.push(b.itens.map((it, n) => (b.t === "ul" ? "- " : (n + 1) + ". ") + runs(it)).join("\n"));
+    }
+    return saida.join("\n\n");
+  }
+
+  const ESC_LATEX = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_", '"': "\\textquotedbl{}", "<": "\\textless{}", ">": "\\textgreater{}", "|": "\\textbar{}" };
+  const escaparTotal = (s) => s.replace(/[\\{}~^%&#$_"<>|]/g, (c) => ESC_LATEX[c]);
+  const runsLatex = (rs) => rs.map((r) => { let t = escaparTotal(r.s); if (r.u) t = "\\uline{" + t + "}"; if (r.i) t = "\\textit{" + t + "}"; if (r.b) t = "\\textbf{" + t + "}"; return t; }).join("");
+
+  // modo "bloco": parágrafos e listas; "linha": uma frase só, sem lista.
+  function markdownParaLatex(md, modo) {
+    const blocos = markdownParaArvore(md, modo);
+    const partes = blocos.map((b) => b.t === "p" ? runsLatex(b.runs)
+      : "\\begin{" + (b.t === "ul" ? "itemize" : "enumerate") + "}\n" + b.itens.map((it) => "\\item{} " + runsLatex(it)).join("\n") + "\n\\end{" + (b.t === "ul" ? "itemize" : "enumerate") + "}");
+    const s = partes.join("\n\n");
+    return /\n/.test(s) ? "%\n" + s + "\n" : s;
+  }
+
   // Valor digitado -> argumento LaTeX, conforme o tipo.
   function formatar(c, valor) {
     const tipo = c.cfg.tipo || "texto";
@@ -169,6 +268,11 @@
         return ps.length ? "%\n" + ps.join("\n") + "\n" : "";
       }
       case "longo": {
+        if (c.cfg.editor) {
+          let s = markdownParaLatex(valor, c.cfg.editor);
+          if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";
+          return c.cfg.fraseSeguida && s ? s + " " : s;
+        }
         let s = escapar(String(valor).trim());
         if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";   // o modelo emenda o texto seguinte
         if (c.cfg.fraseSeguida && s) s += " ";
@@ -212,6 +316,8 @@
       if (nome === "horaInicioInquiricao") inicio = r(nome, occ);
       if (nome === "horaFimInquiricao") fim = r(nome, occ);
       if (nome === "inquiricaoHorarioMinutos" && minutos(inicio) && minutos(fim)) { p.args = [minutos(inicio), minutos(fim)]; continue; }
+      // Cabeçalho: com a resposta nova, os três campos antigos saem vazios; sem ela, valem os antigos.
+      if (/^om(Superior|Complemento|NomeHistorico)$/.test(nome) && (respostas[ID_CABECALHO] || r(nome, occ) === undefined)) { definir(""); continue; }
       // Respostas
       const v = r(nome, occ);
       const campo = { cfg, args: p.nome === "newcommand" ? [p.args[1]] : p.args };
@@ -223,6 +329,12 @@
         continue;
       }
       if (!cfg.oculto && p.args.length === 1 && ehMarcador(p.args[0]) && !temAutomatico(p.args[0])) definir("");
+    }
+    const novo = chaves.includes("gerais") && respostas[ID_CABECALHO];
+    if (novo) {
+      const l = linhasCabecalho(respostas), i = partes.findIndex((p) => p.tipo === "comando" && p.nome === "omNomeHistorico");
+      const cmds = [...l.acima.map((x) => "\\linhaCabecalhoAcima{" + escaparLinha(x) + "}"), ...l.abaixo.map((x) => "\\linhaCabecalhoAbaixo{" + escaparLinha(x) + "}")];
+      if (i >= 0 && cmds.length) partes.splice(i + 1, 0, { tipo: "texto", valor: "\n" + cmds.join("\n") });
     }
     return gravar(partes);
   }
@@ -265,7 +377,7 @@
     return saida;
   }
 
-  const api = { SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
+  const api = { SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

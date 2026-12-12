@@ -55,6 +55,7 @@
 \RequirePackage{microtype}
 \RequirePackage{graphicx}
 \RequirePackage{enumitem}
+\RequirePackage[normalem]{ulem}
 \RequirePackage{titlesec}
 \RequirePackage{setspace}
 \RequirePackage{ragged2e}
@@ -196,15 +197,24 @@
 \gdef\@arquivoBrasao{figs/Coat.pdf}
 \newcommand{\arquivoBrasao}[1]{\gdef\@arquivoBrasao{#1}}
 
+% Linhas extras do cabeçalho, repetíveis: \linhaCabecalhoAcima{...} entra antes do nome da OM
+% e \linhaCabecalhoAbaixo{...} depois da denominação histórica. Texto simples, em negrito.
+\gdef\sind@cabAcima{}
+\gdef\sind@cabAbaixo{}
+\newcommand{\linhaCabecalhoAcima}[1]{\ifblank{#1}{}{\gappto\sind@cabAcima{\textbf{#1}\\}}}
+\newcommand{\linhaCabecalhoAbaixo}[1]{\ifblank{#1}{}{\gappto\sind@cabAbaixo{\textbf{#1}\\}}}
+
 \newcommand{\cabecalhoInstitucional}{%
   \begin{center}
     \includegraphics[height=2cm]{\@arquivoBrasao}\\[0.2cm]
     \textbf{MINISTÉRIO DA DEFESA}\\
     \textbf{EXÉRCITO BRASILEIRO}\\
     \SeCampoPreenchido{omSuperior}{\textbf{\getOmSuperior}\\}%
+    \sind@cabAcima
     \SeCampoPreenchido{om}{\textbf{\getOm}\\}%
     \SeCampoPreenchido{omComplemento}{\textbf{\getOmComplemento}\\}%
     \SeCampoPreenchido{omNomeHistorico}{\textbf{``\getOmNomeHistorico''}\\}%
+    \sind@cabAbaixo
     \@ifundefined{sind@cabecalhoClassificacao}{}{\sind@cabecalhoClassificacao}%
   \end{center}%
 }

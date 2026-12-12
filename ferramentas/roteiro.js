@@ -200,9 +200,9 @@
     sigiloData: { tipo: "data", rotulo: "Data da classificação como sigilosa", quando: (c) => c.classificacao === "sigilosa" },
     cidade: { rotulo: "Cidade/UF da OM", exemplo: "Florianópolis/SC", ajuda: "Aparece no local e data de todas as peças." },
     om: { rotulo: "Nome da organização militar", exemplo: "Batalhão de Exemplo", ajuda: "A OM em que a sindicância tramita, como aparece no cabeçalho." },
-    omSuperior: { rotulo: "Escalão superior", exemplo: "Comando da 5ª Região Militar", ajuda: "Linha do cabeçalho acima do nome da OM. Deixe em branco se não usar." },
-    omComplemento: { rotulo: "Linha complementar do cabeçalho", ajuda: "Opcional. Uma linha a mais no cabeçalho, abaixo do nome da OM." },
-    omNomeHistorico: { rotulo: "Denominação histórica da OM", ajuda: "Opcional. Sai entre aspas no cabeçalho." },
+    omSuperior: { oculto: true, rotulo: "Escalão superior", exemplo: "Comando da 5ª Região Militar", ajuda: "Linha do cabeçalho acima do nome da OM. Deixe em branco se não usar." },
+    omComplemento: { oculto: true, rotulo: "Linha complementar do cabeçalho", ajuda: "Opcional. Uma linha a mais no cabeçalho, abaixo do nome da OM." },
+    omNomeHistorico: { oculto: true, rotulo: "Denominação histórica da OM", ajuda: "Opcional. Sai entre aspas no cabeçalho." },
     nup: { rotulo: "NUP do processo", exemplo: "64000.000123/2026-01", ajuda: "Número Único de Protocolo, que vai na capa (art. 24, III)." },
     portaria: { rotulo: "Identificação completa da portaria", exemplo: "Portaria nº 12, de 3 de março de 2026, do Comandante do Batalhão de Exemplo", ajuda: "Como a portaria será citada nas peças." },
     objeto: { tipo: "longo", rotulo: "Objeto da sindicância", ajuda: "O que a sindicância apura, como descrito na portaria. Começa com verbo: \"apurar...\"." },
@@ -246,7 +246,7 @@
     juntadaForma: { tipo: "escolha", rotulo: "Como será feita a juntada?", opcoes: [["termo", "Por termo de juntada (padrão)"], ["carimbo", "Pelo carimbo \"Junte-se aos autos\" no próprio documento"]], ajuda: "O carimbo sai no canto superior esquerdo da primeira página do PDF juntado." },
     juntadaItens: { tipo: "lista", rotulo: "Quais documentos estão sendo juntados?", ajuda: "Um documento por linha. Com carimbo, esta lista é opcional.", exemplo: "Portaria nº 12, de 3 de março de 2026\nDIEx nº 45, de 28 de fevereiro de 2026, da 2ª Cia" },
     designacaoEscrivaoNumero: { oculto: true },
-    despachoTexto: { tipo: "longo", rotulo: "O que o sindicante determina neste despacho?", ajuda: "Escreva em tom de ordem: \"Oficie-se...\", \"Notifique-se...\", \"Junte-se...\". O texto do anexo é só um exemplo (art. 43)." },
+    despachoTexto: { tipo: "longo", editor: "bloco", rotulo: "O que o sindicante determina neste despacho?", ajuda: "Escreva em tom de ordem: \"Oficie-se...\", \"Notifique-se...\", \"Junte-se...\". O texto do anexo é só um exemplo (art. 43)." },
 
     // Notificações
     notificacaoNumero: { rotulo: "Número da notificação" },

@@ -7,12 +7,19 @@
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Cabeçalho institucional
+
+- novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).
+
 ### Assistente
 
+- editor de texto no campo do despacho: negrito, itálico, sublinhado, listas com marcadores e numeradas, desfazer, refazer, colar como texto limpo e atalhos de teclado; o texto é guardado em Markdown mínimo e convertido em LaTeX pelo motor, com escape de todos os caracteres especiais (#69, ADR 0006);
+- atenção: nos campos com editor, LaTeX digitado à mão passa a aparecer como texto comum; a classe passa a usar o pacote `ulem`.
 - os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado.
 
 ### Pacote do usuário
 
+- o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;
 - o TeX portátil fica fixo no TeX Live 2026: quando o CTAN passar para o 2027, a montagem usa a versão final congelada do 2026 no arquivo histórico, e falha se o TeX instalado for de outro ano.
 
 ## 2.4.0 - 2026-12-06
