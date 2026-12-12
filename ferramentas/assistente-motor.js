@@ -111,13 +111,6 @@
   const CAMPO_DO_DADO = { Om: "om", SindicanteOM: "om", SindicadoOM: "om" };
   const campoDoDado = (n) => CAMPO_DO_DADO[n] || n.charAt(0).toLowerCase() + n.slice(1);
 
-  // Modelos (modelos/*.tex) que citam o NUP; como o .tex não está no navegador, a lista vai aqui (o teste a confere).
-  const MODELOS_COM_NUP = ["acareacao", "capa", "carta-precatoria", "comparecimento-sindicado", "comparecimento-testemunha", "demonstrativo-debito",
-    "diex-remessa", "diex", "ficha-qualificacao-responsavel", "notificacao-debito", "notificacao-diligencias-complementares", "notificacao-novo-sindicado",
-    "notificacao-solucao", "oficio", "requerimento-parcelamento", "solicitacao-prorrogacao", "solucao-dano-erario", "solucao-sindicancia",
-    "substituicao-sindicante", "termo-consentimento-prontuario", "termo-inquiricao-sindicado", "termo-inquiricao-testemunha",
-    "termo-reconhecimento-divida", "vista-alegacoes-finais"];
-
   // Campos dos dados do caso (etapa "gerais") que a peça id cita.
   function dadosDaPeca(c, id, modelos) {
     const g = instancias(c).find((i) => i.etapa.id === "gerais");
@@ -125,7 +118,10 @@
     for (const i of instancias(c).filter((x) => x.etapa.id === id && x.etapa.arquivo)) {
       (modelos[i.etapa.arquivo] || "").replace(/\\get([A-Za-z]+)/g, (_, n) => usados.add(campoDoDado(n)));
       // O modelo (.tex) não está no navegador: peça com modelo usa os dados gerais do caso; os do sindicado só nas processuais.
-      if (MODELOS_COM_NUP.includes(i.etapa.modelo)) usados.add("nup");
+      // A classe exige, em qualquer peça de caso processual, o nome e o posto do sindicado e, em caso sigiloso, os dados do sigilo.
+      if (i.etapa.modelo) ["nup", "aberturaData", "cidade"].forEach((n) => usados.add(n));   // NUP, dia/mês/ano e cidade gerais: as validações da classe os exigem em toda peça (o .tex do modelo nem sempre os cita)
+      if (i.etapa.modelo && c.sindicado === "sim") ["sindicadoNome", "sindicadoPosto"].forEach((n) => usados.add(n));
+      if (i.etapa.modelo && c.classificacao === "sigilosa") ["sigiloAutoridade", "sigiloFundamento", "sigiloData"].forEach((n) => usados.add(n));
       if (i.etapa.modelo) for (const n of DADOS_GERAIS) if (!/^Sindicado/.test(n) || i.etapa.natureza === "processual") usados.add(campoDoDado(n));
     }
     return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome)) : [];
@@ -617,7 +613,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, MODELOS_COM_NUP, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

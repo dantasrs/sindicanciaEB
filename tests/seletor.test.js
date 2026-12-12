@@ -166,12 +166,9 @@ console.log("seletor #92: ok");
 
 // Revisão v3.1.0: NUP perguntado por peça, percurso completo com testemunha, desfazer a marcação.
 {
-  const md = window.MODELOS_DADOS, fs = require("fs");
-  // A lista de modelos que citam o NUP não envelhece.
-  const reais = fs.readdirSync("modelos").filter((f) => /nup/i.test(fs.readFileSync("modelos/" + f, "utf8"))).map((f) => f.replace(/\.tex$/, "")).sort();
-  assert.deepStrictEqual([...M.MODELOS_COM_NUP].sort(), reais);
+  const md = window.MODELOS_DADOS;
   const pergunta = (id, resp = {}) => { const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" }; M.escolher(c, id); return M.telasDaPeca(c, md, resp).some((t) => t.id === "gerais|nup|0"); };
-  for (const e of R.ETAPAS.filter((x) => x.modelo)) assert.strictEqual(pergunta(e.id), M.MODELOS_COM_NUP.includes(e.modelo), "NUP em " + e.id);
+  for (const e of R.ETAPAS.filter((x) => x.modelo)) assert.strictEqual(pergunta(e.id), true, "NUP em " + e.id);
   assert.strictEqual(pergunta("capa", { "gerais|nup|0": "64000.000123/2026-01" }), false, "respondido não volta");
   // Percurso completo parte de ao menos uma testemunha.
   const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" };
@@ -182,5 +179,16 @@ console.log("seletor #92: ok");
   const d = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", feitas: ["capa"] }; M.escolher(d, "abertura");
   const antes = JSON.stringify(d), desfazer = M.marcarFeitas(d, {}, md);
   assert.ok(d.feitas.includes("abertura")); desfazer(); assert.strictEqual(JSON.stringify(d), antes);
+}
+// Caso processual: toda peça pergunta nome e posto do sindicado em branco (a classe os exige); sigiloso, também os dados do sigilo.
+{
+  const md = window.MODELOS_DADOS;
+  for (const id of ["capa", "abertura", "notificacaoPrevia"]) {
+    const c = { rito: "ordinario", sindicado: "sim", classificacao: "sigilosa" }; M.escolher(c, id);
+    const nomes = (r) => M.telasDaPeca(c, md, r).filter((t) => t.id.startsWith("gerais|")).map((t) => t.campo.nome);
+    for (const n of ["sindicadoNome", "sindicadoPosto", "sigiloAutoridade", "sigiloFundamento", "sigiloData"]) assert.ok(nomes({}).includes(n), id + " sem " + n);
+    assert.ok(!nomes({ "gerais|sindicadoNome|0": "Fulano Fictício" }).includes("sindicadoNome"));
+    c.sindicado = "nao"; assert.ok(!nomes({}).includes("sindicadoNome"), "investigatório não pergunta");
+  }
 }
 console.log("seletor revisão: ok");

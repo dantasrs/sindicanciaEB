@@ -239,3 +239,23 @@ if (process.argv.includes("--compilar")) {
   execFileSync("latexmk", ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], { cwd: destino, stdio: ["ignore", "ignore", "inherit"] });
   console.log("assistente: main.tex gerado compilou em " + destino);
 }
+
+// Peça escolhida sozinha, num caso processual e sigiloso com tudo em branco: responde só o que ela pergunta e tem de compilar.
+if (process.argv.includes("--compilar")) {
+  for (const id of ["capa", "abertura", "notificacaoPrevia"]) {
+    const c = { rito: "ordinario", sindicado: "sim", classificacao: "sigilosa" }; M.escolher(c, id);
+    const resp = {};
+    for (const t of M.telasDaPeca(c, modelos, {})) if (t.tipo === "campo") {
+      const n = t.campo.nome, tp = t.campo.cfg.tipo;
+      resp[t.id] = ["data", "data-documento", "iso"].includes(tp) ? "2026-05-04" : tp === "hora" ? "09:00" : tp === "numero" ? "3" : tp === "escolha" ? t.campo.cfg.opcoes[0][0] : n === "nup" ? "64000.000123/2026-01" : "Dado Fictício " + n;
+    }
+    const destino = path.join("build", "assistente-peca-" + id);
+    fs.rmSync(destino, { recursive: true, force: true });
+    fs.mkdirSync(path.join(destino, "dados"), { recursive: true });
+    for (const a of M.gerar(c, { ...resp, "gerais|cidade|0": "Cidade Fictícia/UF" }, modelos)) fs.writeFileSync(path.join(destino, a.nome), a.texto);
+    for (const f of ["sindicancia.cls", "sindicancia-procedimento.tex", "sindicancia-dano-erario.tex", "sindicancia-postos.lua"]) fs.copyFileSync(f, path.join(destino, f));
+    for (const d of ["modelos", "figs", "documentos"]) fs.cpSync(d, path.join(destino, d), { recursive: true });
+    execFileSync("latexmk", ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], { cwd: destino, stdio: ["ignore", "ignore", "inherit"] });
+    console.log("assistente: só a peça " + id + " compilou");
+  }
+}
