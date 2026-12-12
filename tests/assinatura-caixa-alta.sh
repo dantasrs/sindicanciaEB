@@ -15,8 +15,9 @@ for n in "ANA ÇELINA D’ÁVILA" "JOÃO ÂNTUNES LOPES" "ÉRICA MÜLLER SOUZA" 
 done
 conferir "JOÃO ÂNTUNES LOPES – Cap Cav"   # posto como digitado
 conferir "Cap Cav JOÃO ÂNTUNES LOPES"      # blocos "posto nome"
+conferir "2º Sgt ÉRICA MÜLLER SOUZA"        # ciência do sindicado na vista para alegações finais
 # Nenhuma linha de assinatura pode ter o nome em minúsculas.
-if grep -En "^ *(ana çelina|joão ântunes|érica müller|zuleica ãlves|álvaro çampos|béatriz ôliveira|césar ínácio|úrsula çosta|ítalo ëlias|ôtávia ñunes|ágata róger|ûrbano mendes|zélia ôrtiz|ïsmael pires)" "$t" | grep -v Encarregado; then
+if grep -En "^ *(ana çelina|joão ântunes|érica müller|zuleica ãlves|álvaro çampos|béatriz ôliveira|césar ínácio|úrsula çosta|ítalo ëlias|ôtávia ñunes|ágata róger|ûrbano mendes|zélia ôrtiz|ïsmael pires|2º sgt érica)" "$t" | grep -v Encarregado; then
   echo "::error ::Nome de assinante em minúsculas."; ok=1
 fi
 exit $ok

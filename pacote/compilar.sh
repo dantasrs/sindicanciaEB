@@ -25,7 +25,9 @@ else
     *) echo "Sistema sem TeX portátil neste pacote: $(uname -s) $(uname -m)."; pausar; exit 1 ;;
   esac
   bin="$PWD/texlive/bin/$plataforma"
-  [ -d "$bin" ] && { reparar_atalhos "$bin" || { pausar; exit 1; }; }
+  if [ -d "$bin" ]; then
+    reparar_atalhos "$bin" "$PWD/texlive" || { pausar; exit 1; }
+  fi
   if [ ! -x "$bin/lualatex" ]; then
     echo "O TeX portátil não está em texlive/bin/$plataforma. Baixe de novo o pacote do seu sistema."
     pausar; exit 1
@@ -44,7 +46,7 @@ cd "$trab" || exit 1
 for passada in 1 2 3 4; do
   echo "Compilando (passada $passada)..."
   if ! "$bin/lualatex" -interaction=nonstopmode -halt-on-error -file-line-error ${caso:+-output-directory="$saida"} main.tex >"$saida/compilacao.log" 2>&1; then
-    tail -n 20 "$saida/compilacao.log"
+    tail -n 30 "$saida/compilacao.log"
     echo; echo "A compilação falhou. A causa está nas linhas acima (procure por \"Error\"); detalhes em $saida/main.log."
     pausar; exit 1
   fi

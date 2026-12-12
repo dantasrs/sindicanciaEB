@@ -18,8 +18,10 @@ grep -q '^\\GerarDocumento{juntada}' "$caso/entrada/main.tex" || { echo "::error
 if SEM_ABRIR=1 bash "$caso/compilar.sh" >"$caso/console.txt" 2>&1; then
   echo "::error ::A compilação passou sem o PDF da juntada: o documento de demonstração entrou no lugar."; exit 1
 fi
-grep -q "de juntada nao encontrado" "$caso/console.txt" "$caso/geradas/compilacao.log" \
+grep -q "Falta o PDF da juntada 1" "$caso/console.txt" \
   || { cat "$caso/console.txt"; echo "::error ::Faltou a mensagem clara de juntada sem PDF."; exit 1; }
+
+grep -q "com o nome docjuntada1.pdf" "$caso/console.txt" && grep -q "e monte de novo" "$caso/console.txt" || { cat "$caso/console.txt"; echo "::error ::A mensagem na janela do atalho não diz o que fazer."; exit 1; }
 
 # 2. Com o PDF no lugar certo: a juntada usa o do caso.
 mkdir "$caso/entrada/documentos"; cp "$motor/documentos/docjuntada1.pdf" "$caso/entrada/documentos/"

@@ -19,6 +19,14 @@ monta() {
   printf 'solto2' >"$t/a/bin/x/solto2"                   # destino inexistente
   printf 'luahbtex' >"$t/a/bin/x/pdflatex"
   ln -s luahbtex "$t/a/bin/x/ja-link"
+  printf 'fora' >"$t/fora.txt"
+  printf '../../../fora.txt' >"$t/a/bin/x/escapa"      # resolve fora da pasta do TeX
+  printf '../../../../../../../../etc/hostname' >"$t/a/bin/x/escapa2"
+  printf -- '-alvo' >"$t/a/bin/x/hifen"                # conteúdo começando com hífen
+  printf 'x' >"$t/a/bin/x/-alvo"
+  printf '../../texmf-dist' >"$t/a/bin/x/dir1"         # aponta para diretório
+  printf '.' >"$t/a/bin/x/ponto"
+  printf '..' >"$t/a/bin/x/ponto2"
 }
 monta
 reparar_atalhos "$t/a/bin/x" || falha "devia ter reparado"
@@ -28,6 +36,8 @@ done
 [ -L "$t/a/bin/x/tlmgr" ] && [ "$(readlink "$t/a/bin/x/tlmgr")" = ../../texmf-dist/scripts/tlmgr.pl ] || falha "atalho relativo"
 [ -f "$t/a/bin/x/tlmgr" ] || falha "link de script quebrado"
 [ "$(cat "$t/a/bin/x/luahbtex")" = binario ] && [ ! -L "$t/a/bin/x/luahbtex" ] || falha "arquivo real mudou"
+[ -L "$t/a/bin/x/hifen" ] && [ "$(readlink "$t/a/bin/x/hifen")" = -alvo ] || falha "conteúdo com hífen não virou link"
+for a in escapa escapa2 dir1 ponto ponto2; do [ -f "$t/a/bin/x/$a" ] && [ ! -L "$t/a/bin/x/$a" ] || falha "$a devia ficar intacto"; done
 for a in nota solto duas solto2; do [ -f "$t/a/bin/x/$a" ] && [ ! -L "$t/a/bin/x/$a" ] || falha "$a devia ficar intacto"; done
 [ "$(cat "$t/a/bin/x/duas")" = "$(printf 'uma\nduas')" ] || falha "conteúdo de duas mudou"
 ls "$t/a/bin/x" | grep -q '\.novo' && falha "sobrou arquivo temporário"

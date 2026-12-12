@@ -43,6 +43,12 @@ a seguir especificados, do que, para constar, lavrei o presente termo.
   \SeJuntadaCarimbo{\incluirDocumento[picturecommand*={\CarimboJunteSe}]{\getJuntadaArquivo}}{\incluirDocumento{\getJuntadaArquivo}}%
 }{%
   \ClassError{sindicancia}
-    {Arquivo de juntada nao encontrado: \getJuntadaArquivo}
-    {Coloque o PDF correspondente em documentos/docjuntada\getJuntadaNumero.pdf ou redefina com \string\juntadaArquivo.}%
+    {\MessageBreak Falta o PDF da juntada \getJuntadaNumero.\MessageBreak
+     Coloque o arquivo na pasta documentos\MessageBreak
+     (dentro da pasta entrada do caso)\MessageBreak
+     com o nome docjuntada\getJuntadaNumero.pdf\MessageBreak
+     e monte de novo.\MessageBreak
+     (Detalhe: arquivo de juntada nao encontrado:\MessageBreak
+     \getJuntadaArquivo)}
+    {O PDF fica em documentos/docjuntada\getJuntadaNumero.pdf; para outro caminho, use \string\juntadaArquivo.}%
 }
