@@ -81,7 +81,7 @@
       const cfg = pergunta(nome);
       if (cfg.oculto || (cfg.quando && !cfg.quando(caso))) continue;
       const args = p.nome === "newcommand" ? [p.args[1]] : p.args;
-      out.push({ id: inst.chave + "|" + nome + "|" + occ, nome, args, cfg, inst, ajudaArquivo: [p.ajuda, p.dica].filter(Boolean).join(" ") });
+      out.push({ id: inst.chave + "|" + nome + "|" + occ, nome, args, cfg, inst, ajudaArquivo: semJargao([p.ajuda, p.dica].filter(Boolean).join(" ")) });
     }
     return out;
   }
@@ -174,7 +174,11 @@
     if (sug && sug[c.id]) return sug[c.id];
     if (c.nome === "dataDocumento" || c.args.length > 1) return "";
     const v = c.args[0];
-    if (temAutomatico(v)) return humanizar(v, respostas);
+    if (temAutomatico(v)) {
+      // Trecho condicional do modelo (\SeCampoPreenchido) e linha comentada não viram texto da tela; sobrando comando, não sugere nada.
+      const h = humanizar(v, respostas).replace(/\\SeCampoPreenchido\{[^{}]*\}\{(?:[^{}]|\{[^{}]*\})*\}/g, "").replace(/^\s*%\s?/gm, "").trim();
+      return /\\[A-Za-z]/.test(h) ? "" : h;
+    }
     if (ehMarcador(v) || /^%/.test(v.trim())) return "";
     if (c.cfg.tipo === "escolha" || c.cfg.tipo === "numero" || !c.cfg.tipo || c.cfg.tipo === "texto") return v;
     return "";
@@ -206,10 +210,12 @@
     }
     return achado;
   }
+  // Comentários e valores dos arquivos de dados falam em comandos LaTeX: isso não pode aparecer na tela.
+  const semJargao = (t) => (/\\[A-Za-z]|\.tex\b|\bdados\//.test(t) ? "" : t);
   function exemplo(c) {
     if (c.cfg.exemplo) return c.cfg.exemplo;
     const v = (c.args[0] || "").replace(/^\s*%\s?/gm, "").trim();
-    return v && !temAutomatico(v) ? v.slice(0, 300) : "";
+    return v && !temAutomatico(v) ? semJargao(v.slice(0, 300)) : "";
   }
 
   // ---------------- Texto com formatação (campos com editor) ----------------

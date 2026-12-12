@@ -16,6 +16,13 @@ COMO USAR
    b) À mão: edite dados/dados-sindicancia.tex e o arquivo de dados de cada peça,
       e retire o % das duas linhas de cada peça desejada no main.tex.
 
+   O assistente salva o caso sozinho, só neste navegador e neste computador. Ele não guarda os PDFs
+   que você anexa: se fechar a página antes de gerar os arquivos, anexe-os de novo. Para guardar
+   um backup ou continuar em outro computador, use "Baixar cópia de segurança" (também sem os PDFs).
+   Novidades desta versão: nos campos com editor, comandos LaTeX digitados à mão passam a aparecer como
+   texto comum (use os botões do editor); números de DIEx e ofícios vêm sugeridos; as notificações
+   saem como DIEx ou Ofício, conforme a resposta.
+
 3. Se não anexou os PDFs no assistente, coloque-os em documentos/docjuntada1.pdf, docjuntada2.pdf...
 
 4. Compile:

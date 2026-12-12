@@ -23,6 +23,28 @@
 
 - cada notificação (prévia, novo sindicado, diligências complementares, vista para alegações, solução e débito) ganha a pergunta "Para quem vai esta notificação?": militar (DIEx) ou pessoa ou órgão externo (Ofício). A resposta já vem sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício), define o cabeçalho do documento e a série do número sugerido; a Conferência aponta números repetidos na série certa. Novo comando `\notificacaoTipo{diex|oficio}` (e `\notificacaoDebitoTipo`); sem ele, tudo sai como antes (DIEx).
 
+### Revisão final do assistente (#80)
+
+Percurso completo no navegador, com dados fictícios, do atalho ao PDF. Corrigido:
+
+- telas com jargão: ajudas, exemplos e valores iniciais vindos dos arquivos de dados mostravam comandos LaTeX (`\dataDocumento{...}`, `\PergResp`, `\item`, `\noindent`), nomes de arquivo `.tex` e a palavra "LaTeX" em 22 campos; agora não aparece nada disso, e um teste acusa se voltar;
+- a introdução do relatório vinha com `%` e `\SeCampoPreenchido` no editor;
+- modo escuro: botões e passo atual do roteiro saíam com texto branco sobre azul claro (contraste insuficiente) e a barra de rolagem ficava clara;
+- a tela final perdia o foco do teclado;
+- o trecho em volta dos campos em linha tinha espaço antes da vírgula;
+- na portaria de denúncia anônima (Anexo B), o assistente perguntava uma "síntese dos fatos" que esse modelo não usa, com o trecho do modelo do Anexo A; a pergunta saiu dessa rota;
+- o cabeçalho de Ofício da notificação prévia saía "OFÍCIO Nº" e "NUP:"; passa a sair "Ofício nº" e "EB:", como `modelos/oficio.tex` e o DIEx;
+- ao baixar ou abrir a cópia de segurança, a tela avisa que os PDFs anexados às juntadas não entram nela (e a etapa de cada juntada e a Conferência repetem o aviso); "Abrir cópia" com arquivo inválido deixa de usar janela do navegador;
+- a Conferência lista as juntadas ainda sem PDF anexado;
+- novos testes: nenhum texto de tela com jargão e o trecho fixo dos campos em linha precisa aparecer nos modelos.
+
+Incompatibilidades desta série de mudanças do assistente (#69 a #80):
+
+- nos campos com editor, LaTeX digitado à mão deixa de valer e sai como texto comum; a classe passa a usar o pacote `ulem`;
+- o caso é salvo sozinho no armazenamento do navegador (localStorage); a cópia de segurança `.json` não inclui os PDFs anexados;
+- números de documento vêm sugeridos por série (DIEx, Ofício, Carta precatória, Portaria, Documento); número em branco continua usando `\proximoDiex` e `\proximoOficio`;
+- notificações saem como DIEx ou Ofício conforme a resposta; sem resposta, como DIEx.
+
 ### Pacote do usuário
 
 - o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;
