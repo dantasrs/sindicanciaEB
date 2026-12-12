@@ -85,8 +85,11 @@ testes_latex() {
 testar_pacote() {
   bash ferramentas/empacotar.sh >/dev/null
   local teste=build/pacote-teste
-  rm -rf "$teste" && cp -r dist/sindicanciaEB "$teste"
+  rm -rf "$teste" build/lado && cp -r dist/sindicanciaEB "$teste"
   bash tests/ativar-capa-termo.sh "$teste/main.tex"
+  # Motor e caso lado a lado: o motor ainda sem compilar, numa pasta-mãe com o nome que o atalho do caso espera.
+  mkdir build/lado && cp -r "$teste" build/lado/sindicanciaEB
+  SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash tests/caso-lado-a-lado.sh build/lado/sindicanciaEB || return 1
   SEM_ABRIR=1 USAR_TEX_DO_SISTEMA=1 bash "$teste/compilar.sh" >"build/pacote-teste-console.txt" 2>&1 \
     || { cat build/pacote-teste-console.txt; echo "::error ::O pacote do usuário não compilou."; return 1; }
   for f in main.pdf pecas/01-capa.pdf pecas/02-termo-abertura.pdf sindicanciaEB-manual.pdf LEIA-ME.txt LICENSE compilar.bat compilar.command; do
