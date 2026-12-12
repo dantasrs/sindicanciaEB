@@ -76,3 +76,12 @@ O `.gitignore` impede a publicação de PDFs reais em `documentos/`, mas **não 
 2. não faça push de `dados/` preenchidos para repositórios públicos;
 3. confira `git status` e `git diff` antes de cada commit;
 4. siga a política de retenção e descarte da OM para os arquivos locais e os PDFs gerados.
+
+## Salvamento automático no assistente
+
+Revisão de 11/12/2026 (#73, ADR 0007). O assistente (`ferramentas/assistente.html`) passou a guardar o caso no armazenamento do navegador (`localStorage`), e **não vale mais** a afirmação de que ele "não guarda nada". Continua valendo que **nada sai do computador**: a página não faz conexões de rede (política de segurança de conteúdo com `connect-src 'none'`).
+
+- **O que fica guardado:** todas as respostas do caso, que incluem dados pessoais de sindicado, testemunhas e denunciante, sem criptografia, no perfil do navegador de quem usa o computador.
+- **Quem pode ver:** quem usar o mesmo perfil do navegador. Em alguns navegadores, qualquer página local aberta nesse perfil também poderia ler esse armazenamento.
+- **Transparência e controle:** aviso fixo na tela e botão "Apagar dados salvos neste navegador", com confirmação. A "cópia de segurança" em `.json` é baixada só quando o usuário pede e contém os mesmos dados: guarde-a conforme a política da OM.
+- **Pontos para o encarregado de dados:** definir retenção e descarte do navegador e das cópias de segurança nos equipamentos da OM, e vedar o uso em computador compartilhado sem apagar os dados ao terminar.

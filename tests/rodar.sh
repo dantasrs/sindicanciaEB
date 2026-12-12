@@ -10,6 +10,7 @@ etapa="${1:-tudo}"
 testes_node() {
   node tests/formulario-dados.test.js
   node tests/assistente.test.js
+  node tests/armazenamento.test.js
   node tests/anexos.test.js
   node tests/gravacao.test.js
 }

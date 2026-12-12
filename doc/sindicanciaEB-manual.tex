@@ -232,8 +232,8 @@ bash ~/Sindicancias/caso-01/sindicanciaEB/compilar.sh
 Quem prefere não editar o \LaTeX\ à mão pode usar o assistente, \arquivo{ferramentas/assistente.html}.
 Abra o arquivo no navegador, com dois cliques. Ele faz uma pergunta por tela, explica cada uma com o
 artigo da norma e segue a ordem do rito. No fim, gera um arquivo \arquivo{.zip} com o \arquivo{main.tex}
-e a pasta \arquivo{dados/} já preenchidos. O assistente funciona sem internet e não envia nem guarda
-nada: as respostas ficam só na tela até você salvar o rascunho.
+e a pasta \arquivo{dados/} já preenchidos. O assistente funciona sem internet e não envia nada: o
+caso é salvo sozinho, só neste navegador e neste computador.
 
 \paragraph{Quem vai preencher.} A primeira pergunta define o caminho.
 \begin{description}
@@ -293,9 +293,12 @@ campo, e nunca entram no documento.
 \verb|&|, \verb|#|, \verb|$|, \verb|_|) são escapados. Nas listas, cada linha vira um item. Nas
 perguntas e respostas das inquirições, escreva uma por linha, no formato \texttt{pergunta => resposta}.
 
-\paragraph{Rascunho.} \emph{Salvar rascunho} baixa um arquivo \arquivo{.json} com as respostas e a tela em
-que você parou; \emph{Abrir rascunho} retoma dali. Guarde o rascunho junto com a sua cópia privada do
-projeto: ele contém os dados do caso.
+\paragraph{Salvamento e cópia de segurança.} Ao fechar e reabrir a página, o caso volta como estava. Uma faixa
+fixa na tela avisa que os dados ficam neste navegador; \emph{Apagar dados salvos neste navegador} remove tudo
+(use em computador compartilhado). \emph{Baixar cópia de segurança} baixa um arquivo \arquivo{.json} com as
+respostas e a tela em que você parou; \emph{Abrir cópia de segurança} retoma dali, inclusive em outro computador
+ou ao trocar de pasta ou de navegador. Guarde a cópia junto com a sua cópia privada do projeto: ela contém os
+dados do caso.
 
 \paragraph{Gerar os arquivos.} \emph{Gerar arquivos} baixa \arquivo{sindicancia-dados.zip}. Extraia-o na
 pasta da sua cópia privada do projeto, substituindo os arquivos, coloque os PDFs das juntadas em
