@@ -28,13 +28,17 @@ assert.deepStrictEqual(M.postoParaTela("2º Sgt."), { opcao: "outro", texto: "2�
 assert.deepStrictEqual(M.postoParaTela(undefined), { opcao: undefined, texto: "" });
 for (const o of esperadas) assert.deepStrictEqual(M.postoParaTela(M.postoDaTela(o, "")), { opcao: o, texto: "" });
 
+// Sindicado e titular do termo exigem posto (\CampoObrigatorio): sem "Civil"; os demais mantêm.
+const SEM_CIVIL = new Set(["sindicadoPosto", "tcpPostoGraduacao"]);
+assert.ok(!R.OPCOES_POSTO_MILITAR.some((o) => o[0] === "civil") && R.OPCOES_POSTO_MILITAR.some((o) => o[0] === "outro"));
+
 // Todo campo de posto ou graduação de todos os papéis usa a lista.
 const nomes = new Set(Object.keys(R.PERGUNTAS).filter((n) => /Posto/.test(n)));
 for (const txt of Object.values(window.MODELOS_DADOS)) for (const m of txt.matchAll(/\\([A-Za-z]*Posto[A-Za-z]*)\{/g)) nomes.add(m[1]);
 assert.ok(nomes.size >= 8, "esperava ao menos 8 campos de posto: " + [...nomes]);
 for (const n of nomes) {
   const c = R.PERGUNTAS[n] || {};
-  assert.ok(c.tipo === "escolha" && c.posto && c.opcoes === R.OPCOES_POSTO, n + " deveria usar a lista de postos");
+  assert.ok(c.tipo === "escolha" && c.posto && c.opcoes === (SEM_CIVIL.has(n) ? R.OPCOES_POSTO_MILITAR : R.OPCOES_POSTO), n + " deveria usar a lista de postos certa");
 }
 for (const n of ["autoridadePosto", "sindicantePosto", "sindicadoPosto", "escrivaoPosto", "testemunhaPosto", "testemunhaInquiricaoPosto", "tcpPostoGraduacao", "responsavelPosto"])
   assert.ok(nomes.has(n), n);

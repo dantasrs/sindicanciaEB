@@ -488,13 +488,12 @@ function sind_seguro(s)
 end
 function sind_g(full, g)
   if full == "" or g == "" or not sind_seguro(full) or not sind_seguro(g) then return "" end
-  local set, o, n = {}, {}, 0
-  for w in g:gmatch("[^ ]+") do set[sind_norm(w)] = true end
-  for w in full:gmatch("[^ ]+") do
-    n = n + 1
-    o[n] = set[sind_norm(w)] and (string.char(92) .. "textbf{" .. w .. "}") or w
-  end
-  return string.char(92) .. "nomePessoa{" .. table.concat(o, " ") .. "}"
+  local set = {}
+  for w in g:gmatch("[^ -]+") do set[sind_norm(w)] = true end
+  local r = full:gsub("[^ -]+", function(w)
+    return set[sind_norm(w)] and (string.char(92) .. "textbf{" .. w .. "}") or w
+  end)
+  return string.char(92) .. "nomePessoa{" .. r .. "}"
 end
 }
 \newcommand{\nomeGuerra}[2]{%
@@ -1282,7 +1281,7 @@ end
 \newcommand{\getOficioNumero}{\sind@getNumeroOuProximoOficio{@oficioNumero}}
 \newcommand{\getOficioOrigem}{\@oficioOrigem}
 \newcommand{\getOficioRemetente}{\@oficioRemetente}
-\newcommand{\getOficioDestinatario}{\@oficioDestinatario}
+\newcommand{\getOficioDestinatario}{\nomePessoa{\@oficioDestinatario}}
 \newcommand{\getOficioCargoDestinatario}{\@oficioCargoDestinatario}
 \newcommand{\getOficioEnderecoDestinatario}{\@oficioEnderecoDestinatario}
 \newcommand{\getOficioAssunto}{\@oficioAssunto}
