@@ -7,6 +7,10 @@
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Cabeçalho institucional
+
+- novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).
+
 ### Pacote do usuário
 
 - o TeX portátil fica fixo no TeX Live 2026: quando o CTAN passar para o 2027, a montagem usa a versão final congelada do 2026 no arquivo histórico, e falha se o TeX instalado for de outro ano.

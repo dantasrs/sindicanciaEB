@@ -289,6 +289,14 @@ já repetem um dado geral (por exemplo, o nome do sindicado) vêm preenchidos; s
 continuam ligados ao dado geral. Os textos de exemplo dos modelos aparecem só como sugestão, abaixo do
 campo, e nunca entram no documento.
 
+\paragraph{Cabeçalho da OM.} Nos dados gerais, a tela \emph{Linhas do cabeçalho} tem duas listas: as
+linhas que ficam \emph{acima} do nome da OM (escalões superiores) e as que ficam \emph{abaixo} dele
+(complementos e denominações). Use \emph{Adicionar linha} para criar quantas precisar, \emph{Subir} e
+\emph{Descer} para mudar a ordem e \emph{Remover} para apagar; \emph{Enter} cria a linha seguinte. A
+prévia mostra como o cabeçalho vai sair. \emph{MINISTÉRIO DA DEFESA} e \emph{EXÉRCITO BRASILEIRO} são
+fixos. Rascunhos antigos continuam valendo: o escalão superior, o complemento e a denominação histórica
+já preenchidos aparecem nas listas (seção~\ref{sec:cabecalho}).
+
 \paragraph{Tipos de resposta.} Nos campos de texto, os caracteres especiais do \LaTeX\ (\verb|%|,
 \verb|&|, \verb|#|, \verb|$|, \verb|_|) são escapados. Nas listas, cada linha vira um item. Nas
 perguntas e respostas das inquirições, escreva uma por linha, no formato \texttt{pergunta => resposta}.
@@ -411,6 +419,22 @@ usa o \arquivo{main.pdf}.
   testes e a demonstração pública; \emph{nunca} a use em documentos reais.
 \item[\valor{ordinario}, \valor{sumario}] rito inicial (prefira \cs{ritoSindicancia}).
 \end{description}
+
+\subsection{Cabeçalho institucional}\label{sec:cabecalho}
+
+O cabeçalho de cada peça traz o brasão, \emph{MINISTÉRIO DA DEFESA} e \emph{EXÉRCITO BRASILEIRO}
+(fixos) e, entre eles e depois do nome da OM, as linhas que a OM precisar. Os comandos abaixo podem
+ser repetidos nos dados gerais, quantas vezes for preciso; cada um acrescenta uma linha em negrito,
+em texto simples, na ordem em que aparece. Linha vazia é ignorada.
+\comando{\linhaCabecalhoAcima}{\marg{texto}}
+Linha antes do nome da OM (depois de \cs{omSuperior}).
+\comando{\linhaCabecalhoAbaixo}{\marg{texto}}
+Linha depois do nome da OM (depois de \cs{omComplemento} e \cs{omNomeHistorico}).
+
+Os comandos \cs{omSuperior}, \cs{om}, \cs{omComplemento} e \cs{omNomeHistorico} continuam funcionando
+como antes, sem mudar os dados existentes. A ordem completa é: brasão, \emph{MINISTÉRIO DA DEFESA},
+\emph{EXÉRCITO BRASILEIRO}, \cs{omSuperior}, linhas acima, \cs{om}, \cs{omComplemento},
+\cs{omNomeHistorico} (entre aspas), linhas abaixo.
 
 % ====================================================================
 \section{Estado da sindicância}\label{sec:estado}
