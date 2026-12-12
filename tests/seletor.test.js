@@ -163,3 +163,24 @@ assert.deepStrictEqual(M.pecasAssinadas(["01_capa.pdf", "07_termo_encerramento_i
   assert.throws(() => M.novaPeca(c));
 }
 console.log("seletor #92: ok");
+
+// Revisão v3.1.0: NUP perguntado por peça, percurso completo com testemunha, desfazer a marcação.
+{
+  const md = window.MODELOS_DADOS, fs = require("fs");
+  // A lista de modelos que citam o NUP não envelhece.
+  const reais = fs.readdirSync("modelos").filter((f) => /nup/i.test(fs.readFileSync("modelos/" + f, "utf8"))).map((f) => f.replace(/\.tex$/, "")).sort();
+  assert.deepStrictEqual([...M.MODELOS_COM_NUP].sort(), reais);
+  const pergunta = (id, resp = {}) => { const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" }; M.escolher(c, id); return M.telasDaPeca(c, md, resp).some((t) => t.id === "gerais|nup|0"); };
+  for (const e of R.ETAPAS.filter((x) => x.modelo)) assert.strictEqual(pergunta(e.id), M.MODELOS_COM_NUP.includes(e.modelo), "NUP em " + e.id);
+  assert.strictEqual(pergunta("capa", { "gerais|nup|0": "64000.000123/2026-01" }), false, "respondido não volta");
+  // Percurso completo parte de ao menos uma testemunha.
+  const c = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" };
+  M.escolher(c, "testemunha"); M.escolher(c);
+  assert.ok(M.instancias(c).some((i) => i.etapa.id === "testemunha") && M.instancias(c).some((i) => i.etapa.id === "comparecimentoTestemunha"));
+  c.testemunhas = 3; M.escolher(c); assert.strictEqual(c.testemunhas, 3, "não reduz");
+  // marcarFeitas devolve o desfazer.
+  const d = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", feitas: ["capa"] }; M.escolher(d, "abertura");
+  const antes = JSON.stringify(d), desfazer = M.marcarFeitas(d, {}, md);
+  assert.ok(d.feitas.includes("abertura")); desfazer(); assert.strictEqual(JSON.stringify(d), antes);
+}
+console.log("seletor revisão: ok");

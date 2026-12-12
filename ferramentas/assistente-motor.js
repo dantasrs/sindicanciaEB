@@ -111,6 +111,13 @@
   const CAMPO_DO_DADO = { Om: "om", SindicanteOM: "om", SindicadoOM: "om" };
   const campoDoDado = (n) => CAMPO_DO_DADO[n] || n.charAt(0).toLowerCase() + n.slice(1);
 
+  // Modelos (modelos/*.tex) que citam o NUP; como o .tex não está no navegador, a lista vai aqui (o teste a confere).
+  const MODELOS_COM_NUP = ["acareacao", "capa", "carta-precatoria", "comparecimento-sindicado", "comparecimento-testemunha", "demonstrativo-debito",
+    "diex-remessa", "diex", "ficha-qualificacao-responsavel", "notificacao-debito", "notificacao-diligencias-complementares", "notificacao-novo-sindicado",
+    "notificacao-solucao", "oficio", "requerimento-parcelamento", "solicitacao-prorrogacao", "solucao-dano-erario", "solucao-sindicancia",
+    "substituicao-sindicante", "termo-consentimento-prontuario", "termo-inquiricao-sindicado", "termo-inquiricao-testemunha",
+    "termo-reconhecimento-divida", "vista-alegacoes-finais"];
+
   // Campos dos dados do caso (etapa "gerais") que a peça id cita.
   function dadosDaPeca(c, id, modelos) {
     const g = instancias(c).find((i) => i.etapa.id === "gerais");
@@ -118,6 +125,7 @@
     for (const i of instancias(c).filter((x) => x.etapa.id === id && x.etapa.arquivo)) {
       (modelos[i.etapa.arquivo] || "").replace(/\\get([A-Za-z]+)/g, (_, n) => usados.add(campoDoDado(n)));
       // O modelo (.tex) não está no navegador: peça com modelo usa os dados gerais do caso; os do sindicado só nas processuais.
+      if (MODELOS_COM_NUP.includes(i.etapa.modelo)) usados.add("nup");
       if (i.etapa.modelo) for (const n of DADOS_GERAIS) if (!/^Sindicado/.test(n) || i.etapa.natureza === "processual") usados.add(campoDoDado(n));
     }
     return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome)) : [];
@@ -125,6 +133,7 @@
 
   // Ao gerar os arquivos, passa a feita a peça escolhida (ou, sem escolha, todas as do percurso completo, M.telas); guarda os dados do caso que cada uma usou.
   function marcarFeitas(caso, respostas, modelos) {
+    const antes = JSON.stringify([caso.feitas, caso.valoresFeitos]);
     caso.feitas = caso.feitas || []; caso.valoresFeitos = caso.valoresFeitos || {};
     for (const i of instancias(caso)) {
       const id = i.etapa.id;
@@ -132,6 +141,7 @@
       if (!caso.feitas.includes(id)) caso.feitas.push(id);
       caso.valoresFeitos[id] = Object.fromEntries(dadosDaPeca(caso, id, modelos).map((f) => [f.id, respostas[f.id] === undefined ? "" : respostas[f.id]]));
     }
+    return () => { const [f, v] = JSON.parse(antes); if (f) caso.feitas = f; else delete caso.feitas; if (v) caso.valoresFeitos = v; else delete caso.valoresFeitos; };   // desfaz se a gravação falhar
   }
 
   // Peças feitas que usaram um dado do caso com valor diferente do atual: [{ id, titulo, dados: [rótulos] }].
@@ -182,7 +192,11 @@
 
   // Escolhe a peça do seletor; sem argumento, volta ao percurso completo (uma peça atrás da outra).
   function escolher(caso, id) {
-    if (!id) { delete caso.escolhida; delete caso.escolhidaK; return; }
+    if (!id) {   // percurso completo: parte de ao menos uma testemunha (a pergunta "quantas" não existe mais)
+      delete caso.escolhida; delete caso.escolhidaK;
+      caso.testemunhas = Math.max(1, +caso.testemunhas || 0);
+      return;
+    }
     forcar(caso, id);
     caso.escolhida = id;
     const rep = R.ETAPAS.find((e) => e.id === id).repetir;
@@ -603,7 +617,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, MODELOS_COM_NUP, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

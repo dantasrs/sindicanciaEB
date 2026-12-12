@@ -29,6 +29,12 @@ Versão do assistente por peça e do caso em pasta. **Incompatibilidade de pasta
 
 ### Correções
 
+- o arquivo do caso gravado na pasta e no `.zip` passa a trazer a peça da geração atual como feita (e os valores usados), pois a marca agora vem antes de montar o arquivo, e é desfeita se a gravação falhar; o botão "Criar a pasta do caso e gravar" deixa de tratar o clique como migração;
+- peças que usam o NUP (capa, comparecimentos, precatória, DIEx e outras) perguntam o NUP quando está em branco;
+- o percurso completo parte de ao menos uma testemunha;
+- o aviso de peça assinada é recalculado ao usar "Nova peça" e vale por tipo de peça;
+- o nome da pasta do caso é pedido num campo próprio (Criar/Cancelar), não mais numa caixa do navegador; texto da tela final corrigido (`geradas/`); "Abrir caso" aparece uma só vez na primeira tela.
+
 - o cabeçalho institucional sai sempre em caixa alta, também as linhas acima e abaixo do nome da OM, qualquer que seja a forma como foram escritas: o nome da OM pode ficar em caixa baixa nos dados e no assistente, para ser reaproveitado no corpo dos textos;
 - o pacote do Windows voltou a montar: a extração do instalador do TeX Live usa o PowerShell, porque o `unzip` deixou de existir no runner.
 

@@ -144,5 +144,20 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
     assert.deepStrictEqual({ caso: volta.caso, respostas: volta.respostas, tela: volta.tela }, { caso: v300.caso, respostas: v300.respostas, tela: v300.tela }, "igual ao original, sem perda");
     assert.strictEqual(JSON.parse(await G.lerCaso(pasta)).versaoMotor, "3.1.0");
   }
+  // Revisão v3.1.0: o arquivo do caso gravado traz a peça da geração atual como feita (marca antes de montar o texto; desfaz se falhar).
+  {
+    global.window = global; require("../ferramentas/modelos-dados.js");
+    const M = require("../ferramentas/assistente-motor.js"), A = require("../ferramentas/assistente-armazenamento.js");
+    const enc = (t) => new TextEncoder().encode(t);
+    const mae = dirFalso({ sindicanciaEB: { "sindicancia.cls": enc("c"), "VERSAO.txt": enc("3.1.0\n"), caso: { "compilar.sh": enc("sh"), "compilar.command": enc("cmd"), "compilar.bat": enc("bat") } } });
+    const caso = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" }, respostas = { "gerais|om|0": "1º Batalhão Fictício" };
+    M.escolher(caso, "abertura");
+    const desfazer = M.marcarFeitas(caso, respostas, window.MODELOS_DADOS);
+    const pasta = await G.criarCaso(mae, "sd-feita", [{ nome: "main.tex", texto: "m" }], A.textoCaso({ caso, respostas, tela: "fim" }, "3.1.0", "3.1.0"));
+    const gravado = A.restaurar(await G.lerCaso(pasta)).caso;
+    assert.deepStrictEqual(gravado.feitas, ["abertura"]);
+    assert.ok(gravado.valoresFeitos.abertura, "valores da geração atual no arquivo do caso");
+    desfazer(); assert.strictEqual(caso.feitas, undefined); assert.strictEqual(caso.valoresFeitos, undefined);
+  }
   console.log("gravacao: ok");
 })();
