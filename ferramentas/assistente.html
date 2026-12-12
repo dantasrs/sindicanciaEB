@@ -300,6 +300,12 @@ function mudarCaso(id, valor) {
 function telaSeletor() {
   const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
     el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." })];
+  const ficha = el("button", { type: "button", className: "botao secundario", textContent: "Dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto)" });
+  ficha.addEventListener("click", () => {
+    M.escolher(caso, "gerais"); alterado = true; reconstruir(null);
+    pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+  });
+  saida.push(el("p", { className: "ajuda", textContent: "Preencha os dados do caso uma só vez; as peças só perguntam o que ainda estiver em branco. Pode abri-los e corrigi-los quando quiser." }), ficha);
   for (const g of M.seletor(caso)) {
     const lista = el("ul", { className: "pecas" });
     for (const p of g.pecas) {

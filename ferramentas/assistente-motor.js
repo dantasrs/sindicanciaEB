@@ -281,6 +281,7 @@
   function reaproveitar(c, respostas, caso) {
     const tipo = c.cfg.tipo || "texto";
     if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
+    if (c.inst.etapa.id === "gerais") return null;   // dado do caso: vale o da ficha, nunca a sugestão de outra peça (#89)
     if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
     const ordem = {}, porChave = {};
     instancias(caso).forEach((i, n) => { porChave[i.chave] = i; ordem[i.chave] = n; });
