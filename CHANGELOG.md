@@ -7,6 +7,10 @@
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Assistente
+
+- os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado.
+
 ### Pacote do usuário
 
 - o TeX portátil fica fixo no TeX Live 2026: quando o CTAN passar para o 2027, a montagem usa a versão final congelada do 2026 no arquivo histórico, e falha se o TeX instalado for de outro ano.

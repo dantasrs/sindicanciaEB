@@ -212,6 +212,7 @@ function blocoAnexo(k) {
 
 function telaCampo(c) {
   const cfg = c.cfg, tipo = cfg.tipo || "texto";
+  const sug = M.numeracao(caso, respostas, modelos).sugestao;   // próximo número da série, só como valor inicial
   const rotulo = cfg.rotulo || c.nome.replace(/([A-Z])/g, " $1").toLowerCase();
   const titulo = el("label", {}, el("h2", { textContent: rotulo }));
   const partes = [el("p", { className: "etapa", textContent: c.inst.titulo + (c.inst.etapa.anexo ? " · Anexo " + c.inst.etapa.anexo : "") }), titulo];
@@ -224,7 +225,7 @@ function telaCampo(c) {
     inps.forEach((inp, i) => partes.push(el("label", { className: "argumento" }, el("span", { textContent: (cfg.argumentos || [])[i] || "Parte " + (i + 1) }), inp)));
     ler = () => guardar(c.id, Object.fromEntries(inps.map((x, i) => [i, x.value])));
   } else if (tipo === "escolha") {
-    const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const atual = M.valorInicial(c, respostas, sug) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
     for (const [valor, texto] of cfg.opcoes) {
       grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
@@ -234,7 +235,7 @@ function telaCampo(c) {
   } else {
     const longo = ["longo", "lista", "perguntas"].includes(tipo);
     const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
-    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas) });
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas, sug) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas, sug) });
     titulo.htmlFor = inp.id = "campo";
     partes.push(inp);
     const ex = M.exemplo(c);
