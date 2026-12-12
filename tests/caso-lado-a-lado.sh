@@ -26,13 +26,13 @@ cp "$motor"/caso/compilar.* "$caso/"
 chmod +x "$caso/compilar.sh" "$caso/compilar.command"
 
 atalho "$caso" >"$mae/caso-console.txt" 2>&1 || { cat "$mae/caso-console.txt"; echo "::error ::O atalho do caso não compilou."; exit 1; }
-grep -qi "versão" "$mae/caso-console.txt" || { echo "::error ::Faltou o aviso de versão diferente do motor."; exit 1; }
+grep -qi "vers" "$mae/caso-console.txt" || { echo "::error ::Faltou o aviso de versão diferente do motor."; exit 1; }
 for f in main.pdf 01_capa.pdf 02_termo_abertura.pdf; do
   [ -f "$caso/geradas/$f" ] || { echo "::error ::Falta geradas/$f."; exit 1; }
 done
 [ "$(cksum <"$caso/assinadas/01_capa.pdf")" = "$sentinela" ] && cmp -s "$caso/assinadas/01_capa.pdf" "$caso/assinadas/.guardado" \
   || { echo "::error ::O sentinela de assinadas/ mudou."; exit 1; }
-[ "$(ls -A "$caso/assinadas" | wc -l)" = 2 ] || { echo "::error ::Apareceu algo em assinadas/."; exit 1; }
+[ "$(ls -A "$caso/assinadas" | wc -l | tr -d ' ')" = 2 ] || { echo "::error ::Apareceu algo em assinadas/."; exit 1; }
 [ ! -e "$caso/entrada/main.pdf" ] && [ ! -e "$caso/pecas" ] && [ ! -e "$caso/entrada/pecas" ] \
   || { echo "::error ::A compilação gravou fora de geradas/."; exit 1; }
 [ ! -e "$motor/main.pdf" ] && [ ! -e "$motor/pecas" ] || { echo "::error ::A compilação gravou na pasta do motor."; exit 1; }

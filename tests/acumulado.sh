@@ -18,13 +18,14 @@ momento() { # $1 = 1 ou 2
   node "$raiz/tests/acumulado.test.js" --escrever "$caso/entrada" "$1" >/dev/null
   bash "$caso/compilar.sh" >"$caso/console.txt" 2>&1 || { cat "$caso/console.txt"; echo "::error ::O momento $1 não compilou."; exit 1; }
 }
-paginas() { pdfinfo "$caso/geradas/main.pdf" | awk '/^Pages:/ {print $2}'; }
+# shortcut: sem pdfinfo (pacote portátil), compara o tamanho do arquivo; trocar por contagem de páginas se o poppler entrar no pacote.
+paginas() { if command -v pdfinfo >/dev/null; then pdfinfo "$caso/geradas/main.pdf" | awk '/^Pages:/ {print $2}'; else wc -c <"$caso/geradas/main.pdf" | tr -d ' '; fi; }
 momento 1
 [ -f "$caso/geradas/01_capa.pdf" ] && [ ! -e "$caso/geradas/02_termo_abertura.pdf" ] || { echo "::error ::Primeiro momento: devia sair só a capa."; exit 1; }
 p1=$(paginas)
 momento 2
 for f in main.pdf 01_capa.pdf 02_termo_abertura.pdf; do [ -f "$caso/geradas/$f" ] || { echo "::error ::Falta geradas/$f no segundo momento."; exit 1; }; done
 [ "$(paginas)" -gt "$p1" ] || { echo "::error ::O main.pdf não reuniu a peça nova com a antiga."; exit 1; }
-[ "$(cat "$caso/assinadas/01_capa.pdf")" = sentinela ] && [ "$(ls -A "$caso/assinadas" | wc -l)" = 1 ] || { echo "::error ::assinadas/ mudou."; exit 1; }
+[ "$(cat "$caso/assinadas/01_capa.pdf")" = sentinela ] && [ "$(ls -A "$caso/assinadas" | wc -l | tr -d ' ')" = 1 ] || { echo "::error ::assinadas/ mudou."; exit 1; }
 rm -rf "$caso"
 echo "main.pdf acumulado confirmado."
