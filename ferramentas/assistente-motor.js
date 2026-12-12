@@ -25,6 +25,25 @@
   }
   const temAutomatico = (v) => /\\get[A-Z]/.test(v);
 
+  // Linhas extras do cabeçalho (acima e abaixo do nome da OM), guardadas numa só resposta.
+  const ID_CABECALHO = "gerais|cabecalhoLinhas|0";
+  const ESC_LINHA = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_" };
+  const escaparLinha = (s) => s.replace(/[\\{}~^%&#$_]/g, (ch) => ESC_LINHA[ch]);
+  const limpar = (l) => (Array.isArray(l) ? l : []).map((x) => String(x).replace(/\s+/g, " ").trim()).filter(Boolean);
+  // Sem resposta nova, aproveita as respostas dos três campos antigos (rascunhos anteriores).
+  function linhasCabecalho(respostas) {
+    const v = respostas[ID_CABECALHO];
+    if (v && typeof v === "object") return { acima: limpar(v.acima), abaixo: limpar(v.abaixo) };
+    const a = (n) => respostas["gerais|" + n + "|0"] || "";
+    const hist = a("omNomeHistorico").trim();
+    return { acima: limpar([a("omSuperior")]), abaixo: limpar([a("omComplemento"), hist && "\u201c" + hist + "\u201d"]) };
+  }
+  // Linhas da prévia, na ordem em que saem no PDF.
+  function previaCabecalho(om, linhas) {
+    return ["MINISTÉRIO DA DEFESA", "EXÉRCITO BRASILEIRO", ...limpar(linhas.acima), (om || "").trim() || "NOME DA ORGANIZAÇÃO MILITAR", ...limpar(linhas.abaixo)];
+  }
+
   function pergunta(nome) { return R.PERGUNTAS[nome] || {}; }
 
   // Peças do caso, na ordem do rito, com o arquivo de dados de cada uma.
@@ -55,6 +74,8 @@
       if (p.tipo !== "comando") continue;
       const nome = p.nome === "newcommand" ? p.args[0].replace(/^\\/, "") : p.nome;
       const occ = (ocorr[nome] = (ocorr[nome] || 0) + 1) - 1;
+      if (e.id === "gerais" && nome === "omNomeHistorico") out.push({ id: ID_CABECALHO, nome: "cabecalhoLinhas", args: [""], inst,
+        cfg: { tipo: "cabecalho", rotulo: "Linhas do cabeçalho", ajuda: "O cabeçalho já traz MINISTÉRIO DA DEFESA, EXÉRCITO BRASILEIRO e o nome da organização militar. Aqui você acrescenta as linhas que a sua OM usa: escalões superiores acima do nome da OM e complementos ou denominações abaixo dele. Cada linha sai centralizada e em negrito." } });
       if (e.campos && !e.campos.test(nome)) continue;
       if (e.dataNoMain && nome === "dataDocumento") continue;
       const cfg = pergunta(nome);
@@ -194,6 +215,8 @@
       if (nome === "horaInicioInquiricao") inicio = r(nome, occ);
       if (nome === "horaFimInquiricao") fim = r(nome, occ);
       if (nome === "inquiricaoHorarioMinutos" && minutos(inicio) && minutos(fim)) { p.args = [minutos(inicio), minutos(fim)]; continue; }
+      // Cabeçalho: com a resposta nova, os três campos antigos saem vazios; sem ela, valem os antigos.
+      if (/^om(Superior|Complemento|NomeHistorico)$/.test(nome) && (respostas[ID_CABECALHO] || r(nome, occ) === undefined)) { definir(""); continue; }
       // Respostas
       const v = r(nome, occ);
       const campo = { cfg, args: p.nome === "newcommand" ? [p.args[1]] : p.args };
@@ -205,6 +228,12 @@
         continue;
       }
       if (!cfg.oculto && p.args.length === 1 && ehMarcador(p.args[0]) && !temAutomatico(p.args[0])) definir("");
+    }
+    const novo = chaves.includes("gerais") && respostas[ID_CABECALHO];
+    if (novo) {
+      const l = linhasCabecalho(respostas), i = partes.findIndex((p) => p.tipo === "comando" && p.nome === "omNomeHistorico");
+      const cmds = [...l.acima.map((x) => "\\linhaCabecalhoAcima{" + escaparLinha(x) + "}"), ...l.abaixo.map((x) => "\\linhaCabecalhoAbaixo{" + escaparLinha(x) + "}")];
+      if (i >= 0 && cmds.length) partes.splice(i + 1, 0, { tipo: "texto", valor: "\n" + cmds.join("\n") });
     }
     return gravar(partes);
   }
@@ -247,7 +276,7 @@
     return saida;
   }
 
-  const api = { instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
+  const api = { instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

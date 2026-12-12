@@ -38,6 +38,7 @@ for (const t of M.telas(caso, modelos)) {
   const c = t.campo, nome = c.nome, tipo = c.cfg.tipo || "texto";
   let v;
   if (nome === "dataDocumento" || nome === "aberturaData") v = iso(dia++);
+  else if (tipo === "cabecalho") v = { acima: ["Comando Militar de Teste", "  ", "2ª Região & Cia_50%"], abaixo: ["Batalhão \\ {Histórico}"] };
   else if (c.args.length > 1) v = { 0: "Fulano de Teste", 1: "testemunha", 2: "manteve a declaração" };
   else if (nome in ESCOLHA) v = ESCOLHA[nome];
   else if (nome in NUMERO) v = NUMERO[nome];
@@ -60,6 +61,16 @@ assert.ok(main.indexOf("{termo-inquiricao-denunciante}") < main.indexOf("{termo-
 assert.ok(main.indexOf("{relatorio}") < main.indexOf("{solucao-dano-erario}"), "relatório antes da solução");
 const gerais = arquivos.find((a) => a.nome === "dados/dados-sindicancia.tex").texto;
 assert.ok(gerais.includes("\\sindicadoPosto{3º Sgt}") && gerais.includes("\\dia{02}") && gerais.includes("\\naturezaSindicancia{processual}"));
+const iAc = gerais.indexOf("\\linhaCabecalhoAcima{Comando Militar de Teste}");
+assert.ok(iAc > 0 && gerais.indexOf("\\linhaCabecalhoAcima{2ª Região \\& Cia\\_50\\%}") > iAc, "linhas acima, na ordem");
+assert.ok(gerais.includes("\\linhaCabecalhoAbaixo{Batalhão \\textbackslash{} \\{Histórico\\}}"), "linha abaixo escapada");
+assert.ok(gerais.includes("\\omSuperior{}") && gerais.includes("\\omNomeHistorico{}"), "campos antigos saem vazios com a resposta nova");
+assert.deepStrictEqual(M.previaCabecalho("OM X", { acima: ["A", " "], abaixo: ["B"] }), ["MINISTÉRIO DA DEFESA", "EXÉRCITO BRASILEIRO", "A", "OM X", "B"]);
+// Rascunho antigo, sem a resposta nova: os campos antigos continuam valendo e preenchem as listas.
+const antigas = { "gerais|omSuperior|0": "Comando X", "gerais|omComplemento|0": "Seção Y", "gerais|omNomeHistorico|0": "Hist" };
+assert.deepStrictEqual(M.linhasCabecalho(antigas), { acima: ["Comando X"], abaixo: ["Seção Y", "\u201cHist\u201d"] });
+const velho = M.gerar(caso, antigas, modelos).find((a) => a.nome === "dados/dados-sindicancia.tex").texto;
+assert.ok(velho.includes("\\omSuperior{Comando X}") && velho.includes("\\omComplemento{Seção Y}") && !/^\\linhaCabecalho/m.test(velho));
 const juntada = arquivos.find((a) => a.nome === "dados/dados-anexo-e-l-juntada2.tex").texto;
 assert.ok(juntada.includes("\\juntadaNumero{2}") && juntada.includes("\\item segundo item, com 50\\% \\& R\\$ 10"));
 for (const a of arquivos) assert.ok(ler(a.texto), a.nome);
