@@ -73,10 +73,12 @@
 <script src="assistente-motor.js"></script>
 <script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
+<script src="anexos.js"></script>
 <script>
 "use strict";
 const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
+const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 
 function reconstruir(idAtual) {
   telas = M.telas(caso, modelos);
@@ -177,7 +179,35 @@ function telaEtapa(t) {
   return [el("p", { className: "etapa", textContent: e.anexo ? "Anexo " + e.anexo : "Peça" }),
     el("h2", { textContent: t.inst.titulo }),
     el("p", { className: "ajuda", textContent: e.explicacao }),
+    ...(e.id === "juntada" ? [blocoAnexo(t.inst.k)] : []),
     el("p", { textContent: t.quantos ? t.quantos + (t.quantos === 1 ? " pergunta." : " perguntas.") : "Esta peça não precisa de dados: ela já sai pronta com os dados gerais." })];
+}
+
+// Anexar o PDF de uma juntada: o assistente dá o nome certo e o inclui no .zip.
+function blocoAnexo(k) {
+  const estado = el("p", { className: "aviso", role: "status" });
+  const escolher = el("button", { type: "button", className: "botao secundario" });
+  const remover = el("button", { type: "button", className: "botao discreto", textContent: "Remover arquivo" });
+  const atualizar = (aviso) => {
+    const a = anexos[k];
+    estado.textContent = aviso || (a ? "Arquivo escolhido: " + a.name : "Nenhum arquivo escolhido. Você também pode anexar depois.");
+    escolher.textContent = a ? "Trocar arquivo" : "Escolher arquivo";
+    remover.hidden = !a;
+  };
+  escolher.addEventListener("click", () => {
+    const inp = el("input", { type: "file", accept: ".pdf,application/pdf" });
+    inp.addEventListener("change", async () => {
+      const f = inp.files[0]; if (!f) return;
+      const novo = { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
+      const erro = Anexos.problema(novo);
+      if (erro) return atualizar(erro);
+      anexos[k] = novo; alterado = true; atualizar();
+    });
+    inp.click();
+  });
+  remover.addEventListener("click", () => { delete anexos[k]; alterado = true; atualizar(); escolher.focus(); });
+  atualizar();
+  return el("div", { className: "argumento" }, el("span", { textContent: "PDF do documento juntado" }), el("div", { className: "acoes", style: "margin-top:.3rem" }, escolher, remover), estado);
 }
 
 function telaCampo(c) {
@@ -228,11 +258,15 @@ function telaFim() {
   return [el("h2", { textContent: "Pronto para gerar os arquivos" }),
     el("p", { textContent: pendentes ? pendentes + " pergunta(s) ficaram sem resposta. Você pode gerar assim mesmo: a compilação aponta os campos obrigatórios que faltarem." : "Todas as perguntas foram respondidas." }),
     el("ol", { className: "passos" },
-      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com o main.tex e a pasta dados/." }),
-      el("li", { textContent: "Extraia o .zip na pasta da sua cópia privada do projeto, substituindo os arquivos." }),
-      el("li", { textContent: "Coloque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf..." }),
-      el("li", { textContent: "Compile na pasta do projeto: latexmk -lualatex main.tex" }),
-      el("li", { textContent: "Além do main.pdf com os autos completos, cada peça sai num PDF próprio na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
+      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso." }),
+      el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
+      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, com o nome certo." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." }),
+      el("li", { textContent: "Na pasta principal do pacote, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
+      el("ul", {},
+        el("li", { textContent: "Windows: compilar.bat" }),
+        el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
+        el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
+      el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
       el("li", { textContent: "O caso fica salvo neste navegador. Baixe também a cópia de segurança, para guardar um backup ou continuar em outro computador." })),
     el("div", { className: "acoes" }, gerar)];
 }
@@ -277,8 +311,8 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
 });
 document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
 function baixarZip() {
-  const arquivos = M.gerar(caso, respostas, modelos);
-  arquivos.push({ nome: "LEIA-ME.txt", texto: "Extraia este .zip na pasta do projeto sindicanciaEB (cópia privada), substituindo os arquivos.\nDepois compile: latexmk -lualatex main.tex\nOs PDFs das juntadas vão em documentos/docjuntada1.pdf, docjuntada2.pdf...\n" });
+  const arquivos = Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
+  arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
 }
 document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); baixarZip(); });
