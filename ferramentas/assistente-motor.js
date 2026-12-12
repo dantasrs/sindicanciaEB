@@ -68,6 +68,8 @@
     const out = [];
     if (e.id === "gerais") out.push({ id: "gerais|aberturaData|0", nome: "aberturaData", args: [""], inst,
       cfg: { tipo: "data", rotulo: "Data de abertura dos trabalhos", ajuda: "O dia em que o sindicante começa a apuração. Serve de data padrão das peças." } });
+    if (e.id === "notificacaoPrevia") out.push({ id: "notificacaoPrevia|marcoCienciaSindicado|0", nome: "marcoCienciaSindicado", args: [""], inst,
+      cfg: { tipo: "data", rotulo: "Data em que o sindicado deu ciência", ajuda: "Marco do caso: alimenta os prazos das peças seguintes." } });
     if (e.dataNoMain) out.push({ id: inst.chave + "|dataDocumento|0", nome: "dataDocumento", args: ["", "", "", ""], cfg: pergunta("dataDocumento"), inst });
     const partes = ler(modelos[e.arquivo]);
     const ocorr = {};
@@ -303,10 +305,41 @@
   // de vários argumentos, dados da pessoa ouvida (testemunha) e qualquer peça repetida como origem
   // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a peça mais adiante
   // no rito (ordem das telas do caso) que já tenha resposta.
+  // Marcos do caso (#90, emenda ao ADR 0008): datas que marcam o andamento. Ficam nas respostas da peça de origem
+  // (nome do campo + peça) e valem como sugestão nas peças seguintes. A data da própria peça segue sempre perguntada.
+  const MARCOS = [
+    { id: "portaria", rotulo: "Portaria", nome: "dataDocumento", chave: /^portaria[AB]$/ },
+    { id: "publicacaoBI", rotulo: "Publicação em BI", nome: "dataPublicacaoPortariaISO" },
+    { id: "cienciaSindicado", rotulo: "Ciência do sindicado", nome: "marcoCienciaSindicado" },
+    { id: "inquiricao", rotulo: "Inquirição", nome: "dataInquiricao" },
+    { id: "encerramentoInstrucao", rotulo: "Encerramento da instrução", nome: "dataDocumento", chave: /^encerramentoInstrucao$/ },
+  ];
+  function marcos(caso, respostas) {
+    const out = {};
+    for (const id of Object.keys(respostas || {})) {
+      const [chave, nome] = id.split("|"), v = respostas[id];
+      const m = MARCOS.find((x) => x.nome === nome && (!x.chave || x.chave.test(chave)));
+      if (m && partesData(v)) out[m.id] = v;
+    }
+    return MARCOS.reduce((o, m) => (out[m.id] ? { ...o, [m.id]: out[m.id] } : o), {});
+  }
+  const somarDias = (v, n) => { const d = new Date(v + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  // shortcut: só fim de semana, sem feriados; trocar por calendário se o prazo exigir (ADR 0001).
+  const primeiroDiaUtil = (v) => { let d = v; while ([0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay())) d = somarDias(d, 1); return d; };
+  // Campos sugeridos pelos marcos: o prazo da sindicância corre do primeiro dia útil do recebimento da portaria (ADR 0001).
+  const DO_MARCO = {
+    comparecimentoSindicadoData: (m) => m.inquiricao,
+    prorrogacaoTerminoPrazoAtual: (m, r) => {
+      const rec = r["gerais|dataRecebimentoPortariaISO|0"], ini = partesData(rec) ? rec : m.publicacaoBI || m.portaria;
+      return ini ? somarDias(primeiroDiaUtil(ini), +r["gerais|portariaPrazoDias|0"] || 30) : "";
+    },
+  };
   const PESSOAL = /^(testemunha|inquiricaoTestemunha|comparecimentoTestemunha|manifestacaoDefesaInquiricao)/;
   function reaproveitar(c, respostas, caso) {
     const tipo = c.cfg.tipo || "texto";
-    if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
+    if (respostas[c.id] !== undefined) return null;
+    if (c.nome in DO_MARCO) { const v = DO_MARCO[c.nome](marcos(caso, respostas), respostas); return v ? { valor: v, origem: "marcos do caso" } : null; }
+    if (!["texto", "escolha", "hora"].includes(tipo)) return null;
     if (c.inst.etapa.id === "gerais") return null;   // dado do caso: vale o da ficha, nunca a sugestão de outra peça (#89)
     if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
     const ordem = {}, porChave = {};
@@ -543,7 +576,7 @@
   }
 
   const VERSAO = "3.1.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, telasDaPeca, marcarFeitas, desatualizadas, escolher, seletor, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
