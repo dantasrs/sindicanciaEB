@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## 3.2.1 - 2026-12-12
+
+### O que mudou para você
+
+- A lista de peças agora mostra quantas juntadas, despachos e testemunhas já existem no caso e tem o botão "Adicionar outra" ao lado de cada uma, que cria a seguinte e abre as perguntas dela. Antes, só o caminho completo perguntava a quantidade.
+- Um texto na lista avisa que essas peças podem se repetir. Clicar no nome da peça continua reabrindo a última.
+- O manual explica como repetir uma peça, com imagem nova.
+
+### Detalhe técnico
+
+Spec #124, tickets #125 e #126.
+
+- #125: `seletor()` (`assistente-motor.js`) devolve `repete` e `quantas` nas peças repetíveis (mesma conta de `instancias`); `assistente.html` mostra "Feita · N no caso" e "Adicionar outra" (`escolher` + `novaPeca`); cobertura em `tests/seletor.test.js`;
+- #126: `ferramentas/capturar-telas.js` ganha `tela-adicionar-outra.png`; Parte I do manual (seção "Repetir uma peça") e Parte II; `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.2.1; imagens e `assistente.sha256` regerados.
+
 ## 3.2.0 - 2026-12-12
 
 ### O que mudou para você
