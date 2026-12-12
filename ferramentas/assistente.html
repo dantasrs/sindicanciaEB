@@ -59,6 +59,11 @@
   .salvamento { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .4rem 1.2rem; font-size: .85rem; color: var(--suave); background: var(--cartao); border-bottom: 1px solid var(--borda); }
   .salvamento span { margin-right: auto; }
   .salvamento #aviso-copia { flex: 1 1 100%; margin: 0; color: var(--texto); }
+  ul.pecas { list-style: none; padding: 0; margin: 0 0 1rem; }
+  ul.pecas li { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0 0 .4rem; }
+  .situacao-peca { font-size: .85rem; color: var(--suave); }
+  .situacao-peca.feita { color: var(--ok); font-weight: 600; }
+  main h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
   .aviso { font-size: .85rem; color: var(--suave); }
   ol.passos li { margin: .3rem 0; }
   .conferencia h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
@@ -131,7 +136,7 @@ function desenharRoteiro() {
     if (t.tipo === "etapa" && grupo === null) { grupo = 1; itens.push(el("h2", { textContent: "Peças, na ordem do rito" })); }
     const campos = telas.filter((x) => x.tipo === "campo" && x.inst === t.inst);
     const feito = t.tipo === "decisao" ? respondida(t) : t.tipo === "etapa" ? campos.length > 0 && campos.every(respondida) : false;
-    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Conferência e geração dos arquivos";
+    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : t.tipo === "seletor" ? "Escolher a peça" : "Conferência e geração dos arquivos";
     const atual = telas[pos] && (telas[pos] === t || (telas[pos].inst && telas[pos].inst === t.inst && t.tipo === "etapa"));
     const b = el("button", { type: "button", className: feito ? "feito" : "pendente", textContent: texto });
     if (atual) b.setAttribute("aria-current", "step");
@@ -234,9 +239,10 @@ function desenhar() {
   if (t.tipo === "decisao") [conteudo, ler] = telaDecisao(t.decisao);
   else if (t.tipo === "etapa") conteudo = telaEtapa(t);
   else if (t.tipo === "campo") [conteudo, ler] = telaCampo(t.campo);
+  else if (t.tipo === "seletor") conteudo = telaSeletor();
   else conteudo = telaFim();
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
-  const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
+  const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : t.tipo === "seletor" ? "Percorrer todas as peças em sequência →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
   avancar.addEventListener("click", () => { confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
@@ -284,6 +290,25 @@ function mudarCaso(id, valor) {
   if (JSON.stringify(caso[id]) === JSON.stringify(valor)) return;
   caso[id] = valor; alterado = true;
   reconstruir(telas[pos].id);
+}
+
+// Lista das peças por fase do rito, cada uma feita ou não; escolher uma leva às perguntas dela.
+function telaSeletor() {
+  const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
+    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." })];
+  for (const g of M.seletor(caso)) {
+    const lista = el("ul", { className: "pecas" });
+    for (const p of g.pecas) {
+      const b = el("button", { type: "button", className: "botao secundario", textContent: (p.anexo ? "Anexo " + p.anexo + " · " : "") + p.titulo });
+      b.addEventListener("click", () => {
+        if (!telas.some((x) => x.tipo === "etapa" && x.inst.etapa.id === p.id)) { M.forcar(caso, p.id); alterado = true; reconstruir(null); }
+        pos = telas.findIndex((x) => x.tipo === "etapa" && x.inst.etapa.id === p.id); desenhar();
+      });
+      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: p.feita ? "Feita" : "Não feita" })));
+    }
+    saida.push(el("h3", { textContent: g.titulo }), lista);
+  }
+  return saida;
 }
 
 function telaEtapa(t) {

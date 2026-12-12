@@ -18,9 +18,9 @@
     { id: "rito", pergunta: "Qual é o rito?", tipo: "escolha",
       ajuda: "O rito sumário cabe para provas emprestadas e matéria exclusivamente de direito (arts. 27 e 28). Nele, os pedidos de informação são urgentes ou urgentíssimos. Na dúvida, é o ordinário.",
       opcoes: [["ordinario", "Ordinário"], ["sumario", "Sumário"]] },
-    { id: "sindicado", pergunta: "Já existe sindicado identificado?", tipo: "escolha",
+    { id: "sindicado", pergunta: "Qual é a natureza da sindicância?", tipo: "escolha",
       ajuda: "Com sindicado, a sindicância é processual e exige contraditório: notificação prévia, inquirição e alegações finais (art. 2º, § 1º). Sem sindicado, é apenas investigatória. Se alguém passar a sindicado depois, use a notificação do Anexo J.",
-      opcoes: [["sim", "Sim, há sindicado"], ["nao", "Não, por enquanto a apuração é só investigatória"]] },
+      opcoes: [["sim", "Processual: já há sindicado identificado"], ["nao", "Investigatória: por enquanto, sem sindicado"]] },
     { id: "classificacao", pergunta: "A sindicância é ostensiva ou sigilosa?", tipo: "escolha",
       ajuda: "A regra é ostensiva. A classificação como sigilosa não restringe o acesso do sindicado e do advogado aos autos (art. 23).",
       opcoes: [["ostensiva", "Ostensiva"], ["sigilosa", "Sigilosa"]] },
@@ -85,9 +85,9 @@
     { id: "despacho", titulo: "Despacho", anexo: "H", arquivo: "dados-anexo-h-despacho1.tex", modelo: "despacho", repetir: "despachos",
       nomeRepeticao: (k) => "dados-anexo-h-despacho" + k + ".tex",
       explicacao: "O despacho registra as decisões do sindicante sobre o andamento da apuração (art. 24, IV)." },
-    { id: "notificacaoPrevia", titulo: "Notificação prévia do sindicado", anexo: "I", arquivo: "dados-anexo-i-notificacao-previa1.tex", modelo: "notificacao-previa", quando: sim("sindicado"),
+    { id: "notificacaoPrevia", natureza: "processual", titulo: "Notificação prévia do sindicado", anexo: "I", arquivo: "dados-anexo-i-notificacao-previa1.tex", modelo: "notificacao-previa", quando: sim("sindicado"),
       explicacao: "Comunica ao sindicado o fato, a data da inquirição e os direitos de defesa, com antecedência mínima de três dias úteis (arts. 32 e 33). O rol de direitos e o prazo de defesa prévia saem sempre no texto." },
-    { id: "comparecimentoSindicado", titulo: "Comparecimento do sindicado", anexo: "M", arquivo: "dados-anexo-m-comparecimento-sindicado.tex", modelo: "comparecimento-sindicado", quando: sim("sindicado"),
+    { id: "comparecimentoSindicado", natureza: "processual", titulo: "Comparecimento do sindicado", anexo: "M", arquivo: "dados-anexo-m-comparecimento-sindicado.tex", modelo: "comparecimento-sindicado", quando: sim("sindicado"),
       explicacao: "Pedido ao comandante do sindicado para que ele compareça à inquirição." },
     { id: "comparecimentoTestemunha", titulo: "Comparecimento de testemunha", anexo: "N", arquivo: "dados-anexo-n-comparecimento-testemunha.tex", modelo: "comparecimento-testemunha", repetir: "testemunhas",
       nomeRepeticao: (k) => "dados-anexo-n-comparecimento-testemunha" + k + ".tex",
@@ -100,7 +100,7 @@
     { id: "testemunha", titulo: "Inquirição de testemunha", anexo: "P", arquivo: "dados-anexo-p-inquiricao-testemunha1.tex", modelo: "termo-inquiricao-testemunha", repetir: "testemunhas",
       nomeRepeticao: (k) => "dados-anexo-p-inquiricao-testemunha" + k + ".tex",
       explicacao: "A testemunha é qualificada (art. 11), presta compromisso, salvo as exceções legais, e é alertada sobre o crime de falso testemunho (art. 346 do CPM)." },
-    { id: "inquiricaoSindicado", titulo: "Inquirição do sindicado", anexo: "Q", arquivo: "dados-anexo-q-inquiricao-sindicado1.tex", modelo: "termo-inquiricao-sindicado", quando: sim("sindicado"),
+    { id: "inquiricaoSindicado", natureza: "processual", titulo: "Inquirição do sindicado", anexo: "Q", arquivo: "dados-anexo-q-inquiricao-sindicado1.tex", modelo: "termo-inquiricao-sindicado", quando: sim("sindicado"),
       explicacao: "O sindicado é ouvido depois das testemunhas. A partir da inquirição, ele tem três dias úteis para a defesa prévia (art. 33)." },
     { id: "acareacao", titulo: "Acareação", anexo: "S", arquivo: "dados-anexo-s-acareacao.tex", modelo: "acareacao", quando: extra("acareacao"),
       explicacao: "Confronta depoentes com declarações divergentes sobre pontos relevantes (arts. 19 e 20)." },
@@ -132,7 +132,7 @@
       explicacao: "Mostra o valor original e atualizado do débito (art. 7º, IV). Anexe o demonstrativo do Sistema de Atualização de Débito do TCU." },
     { id: "encerramentoInstrucao", titulo: "Termo de encerramento da instrução", anexo: "T", arquivo: "dados-anexo-t-encerramento-instrucao.tex", modelo: "termo-encerramento-instrucao",
       explicacao: "Encerra a fase de coleta de provas (art. 24, IX)." },
-    { id: "vista", titulo: "Vista para alegações finais", anexo: "U", arquivo: "dados-anexo-u-vista-alegacoes-finais.tex", modelo: "vista-alegacoes-finais", quando: sim("sindicado"),
+    { id: "vista", natureza: "processual", titulo: "Vista para alegações finais", anexo: "U", arquivo: "dados-anexo-u-vista-alegacoes-finais.tex", modelo: "vista-alegacoes-finais", quando: sim("sindicado"),
       explicacao: "Notifica o sindicado para ver os autos e apresentar alegações finais em cinco dias corridos, contados do recebimento (art. 33, § 2º)." },
     { id: "manifestacoes", titulo: "Dano ao erário: manifestações do relatório", arquivo: "dados-dano-erario.tex", quando: sim("dano"),
       campos: /^manifestacao/,
@@ -153,7 +153,7 @@
     { id: "solucaoDano", titulo: "Solução da sindicância de dano ao erário", anexo: "G da 13.002", arquivo: "dados-dano-erario.tex", modelo: "solucao-dano-erario",
       quando: (c) => c.perfil === "saj" && c.dano === "sim", campos: /^(solucaoDano|debitoEnquadramento)/, dataNoMain: true,
       explicacao: "Em dano ao erário, a solução segue o Anexo G da 13.002: imputa o dano e determina as medidas de ressarcimento (ADR 0004)." },
-    { id: "notificacaoSolucao", titulo: "Notificação da solução", arquivo: "dados-notificacao-solucao.tex", modelo: "notificacao-solucao",
+    { id: "notificacaoSolucao", natureza: "processual", titulo: "Notificação da solução", arquivo: "dados-notificacao-solucao.tex", modelo: "notificacao-solucao",
       quando: (c) => c.perfil === "saj" && c.sindicado === "sim",
       explicacao: "Dá ciência da solução ao sindicado, com o prazo de recurso de cinco dias úteis (art. 40)." },
     { id: "notificacaoDebito", titulo: "Notificação do Débito", anexo: "H da 13.002", arquivo: "dados-dano-erario.tex", modelo: "notificacao-debito",
@@ -168,7 +168,7 @@
     { id: "decisaoParcelamento", titulo: "Decisão sobre o parcelamento", anexo: "J da 13.002", arquivo: "dados-dano-erario.tex", modelo: "decisao-parcelamento",
       quando: (c) => c.perfil === "saj" && c.dano === "sim", campos: /^parcelamento(?!Empresa)/, dataNoMain: true,
       explicacao: "O comandante defere ou indefere o parcelamento, observadas as condições do art. 35, § 5º." },
-    { id: "mudancaRito", titulo: "Certidão de modificação do rito", anexo: "AA", arquivo: "dados-anexo-aa-certidao-modificacao-rito.tex", modelo: "certidao-modificacao-rito",
+    { id: "mudancaRito", rito: "sumario", titulo: "Certidão de modificação do rito", anexo: "AA", arquivo: "dados-anexo-aa-certidao-modificacao-rito.tex", modelo: "certidao-modificacao-rito",
       quando: (c) => c.perfil === "saj" && extra("mudancaRito")(c),
       explicacao: "Registra a passagem do rito sumário para o ordinário (art. 28, § 3º)." },
   ];
@@ -486,7 +486,16 @@
     parcelamentoDiasNaOM: { rotulo: "Quantos dias o requerimento ficou na OM" },
   };
 
-  const api = { DECISOES, ETAPAS, PERGUNTAS: P };
+  // Fases do rito, para o seletor de peças. Cada peça do roteiro está em uma só fase.
+  // Uma peça com natureza/rito só é compatível com ele; as demais vão para "Outras peças".
+  const FASES = [
+    ["Instauração", "gerais expedientes portariaA portariaB capa abertura designacaoEscrivao compromissoEscrivao"],
+    ["Instrução", "juntada despacho comparecimentoTestemunha precatoria denunciante testemunha inquiricaoSindicado acareacao encerramentoInstrucao prontuario danoResponsavel matriz ficha demonstrativo substituicao prorrogacao certidao"],
+    ["Notificações", "notificacaoPrevia comparecimentoSindicado novoSindicado vista complementares notificacaoSolucao notificacaoDebito diex oficio"],
+    ["Relatório e solução", "manifestacoes relatorio relatorioComplementar encerramento remessa solucao solucaoDano reconhecimento requerimentoParcelamento decisaoParcelamento mudancaRito"],
+  ].map(([titulo, ids]) => ({ titulo, etapas: ids.split(" ") }));
+
+  const api = { DECISOES, ETAPAS, FASES, PERGUNTAS: P };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Roteiro = api;
 })(this);
