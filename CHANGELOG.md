@@ -1,5 +1,27 @@
 # Histórico de versões
 
+## 3.2.0 - 2026-12-12
+
+### O que mudou para você
+
+- O posto ou a graduação agora é escolhido numa lista, em vez de digitado. A lista vai de Gen Ex a 3º Sgt e inclui Cb EP, Cb EV, "Soldado" (que sai como Sd EP) e "Recruta" (que sai como Sd EV). Há também "Civil (sem posto)", que não imprime posto, e "Outro (digitar)", para o que a lista não prevê.
+- Um caso já feito continua abrindo: o posto que você tinha digitado aparece como "Outro", com o mesmo texto.
+- Todo nome de pessoa sai sempre em letras maiúsculas, em qualquer peça (assinaturas, remetente e destinatário, capa, tabelas e textos dos modelos), mesmo que você o digite em minúsculas. O que você escreve nos textos livres fica como digitou.
+- Cada pessoa ganha o campo opcional "Nome de guerra". Quando preenchido, essa parte sai em negrito dentro do nome completo; nas assinaturas, o nome inteiro sai em negrito. Em branco, o nome sai em maiúsculas, sem negrito.
+- Os postos Sd EP, Sd EV, Cb EP e Cb EV passam a valer na conferência de quem é mais antigo entre sindicante e sindicado.
+- O atalho que gera os PDFs, quando algo dá errado, mostra o erro em português numa janela que fica aberta; quando dá certo, não deixa janela aberta e abre a pasta dos PDFs.
+- O manual explica o posto em lista e o nome de guerra, com imagens novas.
+
+### Detalhe técnico
+
+Spec #117, tickets #118 a #122.
+
+- #118: campos de posto do roteiro viram `tipo: "escolha"` com `posto: true` e `OPCOES_POSTO` (`roteiro.js`); o texto gravado é o impresso; `M.postoParaTela`/`M.postoDaTela` (`assistente-motor.js`) abrem texto antigo como "Outro". `sindicancia-postos.lua` reconhece `sd ep`, `sd ev`, `cb ep`, `cb ev` com a força de `sd` e `cb`, com autoteste ampliado;
+- #119: `\nomePessoa` (`\MakeUppercase`) é o ponto único da caixa alta, usado por todo `\get...Nome` e `\ValorCampo` de campo de nome; texto livre do editor rico não passa por ele; assinaturas com o nome inteiro em negrito (`\assinaturaPessoa` e derivados, `\assinaturaCentral`); cobertura em `tests/assinatura-caixa-alta.sh`;
+- #120: dado opcional `<papel>NomeGuerra` e campo "Nome de guerra" no assistente; `\nomeGuerra{nome}{guerra}` (Lua, expansível) põe em negrito a palavra inteira, sem diferenciar maiúsculas nem acentos; `\get...Nome` com destaque e `\get...NomeSimples` sem, usado nas assinaturas;
+- #122: os atalhos de compilação passam o registro a `ferramentas/resumo-erro.lua` (resumo em português; janela fica aberta até o Enter; sem janela, caixa de mensagem ou `geradas/ERRO-na-compilacao.txt`); sucesso fecha a janela e abre `geradas`; `tests/atalho-erro.sh` com `lualatex` falso;
+- #121: `ferramentas/capturar-telas.js` ganha `tela-seletor-posto.png` e `tela-nome-de-guerra.png` (caso fictício); Parte I do manual (seção "Posto, nome e nome de guerra") e Parte II (`\nomePessoa`, `\nomeGuerra`, `resumo-erro.lua`), `docs/GLOSSARIO.md`; `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.2.0; imagens e `assistente.sha256` regerados.
+
 ## 3.1.2 - 2026-12-12
 
 ### O que mudou para você
