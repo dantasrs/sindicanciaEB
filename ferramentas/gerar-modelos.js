@@ -13,8 +13,17 @@ function conteudo() {
     "window.MODELOS_DADOS = " + JSON.stringify(modelos, null, 1) + ";\n";
 }
 
+// Atalhos de pacote/caso/, embutidos para o .zip do caso nos navegadores que não gravam em pasta.
+function conteudoAtalhos() {
+  const a = {};
+  for (const f of ["compilar.sh", "compilar.command", "compilar.bat"]) a[f] = fs.readFileSync(path.join("pacote/caso", f), "utf8");
+  return "// Gerado por ferramentas/gerar-modelos.js a partir de pacote/caso/. Não edite à mão.\n" +
+    "window.ATALHOS_CASO = " + JSON.stringify(a, null, 1) + ";\n";
+}
+
 if (require.main === module) {
   fs.writeFileSync("ferramentas/modelos-dados.js", conteudo());
-  console.log("ferramentas/modelos-dados.js atualizado");
+  fs.writeFileSync("ferramentas/atalhos-caso.js", conteudoAtalhos());
+  console.log("ferramentas/modelos-dados.js e atalhos-caso.js atualizados");
 }
-module.exports = { conteudo };
+module.exports = { conteudo, conteudoAtalhos };

@@ -54,6 +54,19 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 | **Conteúdo obrigatório** | Elementos que a norma exige no ato, independentemente da redação: direitos, prazos, advertências legais. | Sempre presente no modo `padrao`. |
 | **Modo padrão / adaptado / personalizado** | — | `\modoDocumento{padrao\|adaptado\|personalizado}`; `\textoComplementarDocumento` (adaptado) e `\textoDocumentoPersonalizado` (personalizado). |
 
+## Assistente
+
+| Termo | Definição | No projeto |
+|---|---|---|
+| **Caso** | A sindicância em andamento, com os dados, as respostas e as peças dela. Cada caso tem a sua pasta, ao lado do motor. | Pasta com `entrada/` (`main.tex`, `dados/`, `documentos/`), `geradas/`, `assinadas/` (nunca alterada), atalhos `compilar.*` e `caso.json` (ADR 0010). |
+| **Motor** | O programa: classe, modelos, TeX portátil e assistente. É a pasta `sindicanciaEB` do pacote, trocada a cada versão, e não guarda dados de sindicância. | `VERSAO.txt` no pacote; `versaoMotor` no `caso.json`; o atalho avisa se diferirem (ADR 0010). |
+| **Peça assinada** | Peça já impressa e assinada, guardada em `assinadas/`. O programa nunca cria, altera nem apaga nada ali; ao reabrir a peça, o assistente avisa e o que se fizer é outra versão. | Reconhecida pelo nome do arquivo (`pecasAssinadas`). |
+| **Dados do caso** | Ficha única com autoridade, sindicante, sindicado, OM, NUP, portaria e objeto. Preenchida uma só vez e corrigível a qualquer momento; cada peça pergunta só o que usa e ainda está em branco. | Substitui a sugestão por reaproveitamento (ADR 0008) para esses dados. Os dados da pessoa ouvida ficam fora. |
+| **Marco do caso** | Data que marca o andamento da sindicância: portaria, publicação em BI, ciência do sindicado, inquirição, encerramento da instrução. Guardada e reaproveitada nas peças seguintes. | A data da própria peça não é marco e é perguntada a cada vez. |
+| **Seletor de peças** | Tela do caso que lista as peças por fase do rito, cada uma feita ou não; qualquer uma pode ser escolhida, e as incompatíveis com o rito e a natureza ficam em "Outras peças". | `AssistenteMotor.seletor` / `escolher`. |
+| **Peça feita** | Peça cujos arquivos foram gerados. Fica marcada como feita, nunca é oferecida como pendente e conserva as respostas, podendo ser reaberta para correção. | `AssistenteMotor.marcarFeitas`; gerar marca só a peça escolhida, o percurso completo marca todas. |
+| **Peça repetida** | Peça que se repete no mesmo caso (inquirição, juntada, despacho, comparecimento). Cada ocorrência é uma peça nova, que não herda da anterior. | Botão "nova peça deste tipo". |
+
 ## Norma correlata
 
 | Termo | Definição (norma) | No projeto |
@@ -69,5 +82,5 @@ Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os arti
 | **Série de numeração** | Sequência própria de números de documento. O assistente sugere o próximo número de cada série, no formato do anterior; a série segue o número digitado (ADR 0009). | `SERIES` em `ferramentas/assistente-motor.js`: DIEx, Ofício, Carta precatória, Portaria e Documento. A certidão não tem série (cita o número do DIEx ou ofício que abriu o prazo). Número em branco usa `\proximoDiex` / `\proximoOficio`. |
 | **Notificação como DIEx ou Ofício** | A notificação a militar sai como DIEx; a pessoa ou órgão externo, como Ofício. | `\notificacaoTipo{diex\|oficio}` (e `\notificacaoDebitoTipo`); no assistente, a pergunta "Para quem vai esta notificação?" sugerida pela forma de entrega (ADR 0009). Cabeçalho: `\diex` ("DIEx nº") ou `\oficio` ("Ofício nº"), ambos com o NUP em "EB:". |
 | **Reaproveitamento** | — | Sugestão, num campo curto ainda sem resposta, da resposta mais recente do mesmo dado em outra peça; só vira resposta se o usuário avançar com ela (ADR 0008). |
-| **Cópia de segurança / salvamento automático** | — | Arquivo `.json` baixado pelo usuário e salvamento no `localStorage` do navegador, com o mesmo formato (versão 1: caso, respostas, tela). Nenhum dos dois guarda os PDFs anexados às juntadas, que ficam só na memória da página (ADR 0007). |
+| **Arquivo do caso / salvamento automático** | O arquivo do caso é o que o usuário baixa e abre para guardar o caso ou levá-lo a outro computador; o salvamento automático guarda o caso no navegador. Antes da 3.1.0, o arquivo se chamava cópia de segurança. | `caso-sindicancia.caso` (texto estruturado, mesmo formato do salvamento, mais a versão do assistente: caso, marcos, respostas, peças feitas, peça escolhida, tela) e `localStorage`; arquivos antigos abrem. Nenhum guarda os PDFs anexados às juntadas, que ficam só na memória da página (ADR 0007, ADR 0011). |
 | **Conferência** | — | Tela antes de gerar os arquivos: campos obrigatórios vazios, datas fora da ordem do rito, números repetidos na série, textos com `[colchetes]` de dado geral ainda sem resposta e juntadas sem PDF. Só avisa; as regras do rito são verificadas na compilação (`ferramentas/conferencia.js`). |

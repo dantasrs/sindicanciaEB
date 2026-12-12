@@ -133,7 +133,7 @@ assert.strictEqual(despachoCfg.editor, "bloco");
 const manual = fs.readFileSync("doc/sindicanciaEB-manual.tex", "utf8").replace(/\s+/g, " ");
 for (const e of require("../ferramentas/roteiro.js").ETAPAS) assert.ok(manual.includes(e.titulo), "o manual não cita a peça do assistente: " + e.titulo);
 const telaFim = fs.readFileSync("ferramentas/assistente.html", "utf8").match(/function telaFim\(\)[\s\S]*?\n\}/)[0];
-assert.ok(telaFim.includes("pecas/"), "a tela final do assistente não cita a pasta pecas/");
+assert.ok(telaFim.includes("geradas/") && !telaFim.includes("pecas/"), "a tela final deve citar a pasta geradas/ do caso, não pecas/");
 assert.ok(!/latexmk/.test(telaFim) && ["compilar.bat", "compilar.command", "compilar.sh", "main.pdf"].every((t) => telaFim.includes(t)), "a tela final deve citar os atalhos por sistema e o main.pdf, sem latexmk");
 assert.ok(fs.readFileSync("pacote/ABRIR-ASSISTENTE.html", "utf8").includes("ferramentas/assistente.html"), "o atalho do pacote não aponta para o assistente");
 assert.ok(fs.readFileSync("ferramentas/empacotar.sh", "utf8").includes("ABRIR-ASSISTENTE.html"), "o empacotar.sh não leva o atalho");
@@ -238,4 +238,24 @@ if (process.argv.includes("--compilar")) {
   fs.copyFileSync("documentos/docjuntada1.pdf", path.join(destino, "documentos", "docjuntada2.pdf"));
   execFileSync("latexmk", ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], { cwd: destino, stdio: ["ignore", "ignore", "inherit"] });
   console.log("assistente: main.tex gerado compilou em " + destino);
+}
+
+// Peça escolhida sozinha, num caso processual e sigiloso com tudo em branco: responde só o que ela pergunta e tem de compilar.
+if (process.argv.includes("--compilar")) {
+  for (const id of ["capa", "abertura", "notificacaoPrevia"]) {
+    const c = { rito: "ordinario", sindicado: "sim", classificacao: "sigilosa" }; M.escolher(c, id);
+    const resp = {};
+    for (const t of M.telasDaPeca(c, modelos, {})) if (t.tipo === "campo") {
+      const n = t.campo.nome, tp = t.campo.cfg.tipo;
+      resp[t.id] = ["data", "data-documento", "iso"].includes(tp) ? "2026-05-04" : tp === "hora" ? "09:00" : tp === "numero" ? "3" : tp === "escolha" ? t.campo.cfg.opcoes[0][0] : n === "nup" ? "64000.000123/2026-01" : "Dado Fictício " + n;
+    }
+    const destino = path.join("build", "assistente-peca-" + id);
+    fs.rmSync(destino, { recursive: true, force: true });
+    fs.mkdirSync(path.join(destino, "dados"), { recursive: true });
+    for (const a of M.gerar(c, { ...resp, "gerais|cidade|0": "Cidade Fictícia/UF" }, modelos)) fs.writeFileSync(path.join(destino, a.nome), a.texto);
+    for (const f of ["sindicancia.cls", "sindicancia-procedimento.tex", "sindicancia-dano-erario.tex", "sindicancia-postos.lua"]) fs.copyFileSync(f, path.join(destino, f));
+    for (const d of ["modelos", "figs", "documentos"]) fs.cpSync(d, path.join(destino, d), { recursive: true });
+    execFileSync("latexmk", ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], { cwd: destino, stdio: ["ignore", "ignore", "inherit"] });
+    console.log("assistente: só a peça " + id + " compilou");
+  }
 }

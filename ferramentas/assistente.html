@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; a cópia de segurança (.json) é baixada pelo próprio usuário. -->
+<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; o arquivo do caso é baixado pelo próprio usuário. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:">
 <title>sindicanciaEB · assistente da sindicância</title>
 <style>
@@ -59,6 +59,11 @@
   .salvamento { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .4rem 1.2rem; font-size: .85rem; color: var(--suave); background: var(--cartao); border-bottom: 1px solid var(--borda); }
   .salvamento span { margin-right: auto; }
   .salvamento #aviso-copia { flex: 1 1 100%; margin: 0; color: var(--texto); }
+  ul.pecas { list-style: none; padding: 0; margin: 0 0 1rem; }
+  ul.pecas li { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0 0 .4rem; }
+  .situacao-peca { font-size: .85rem; color: var(--suave); }
+  .situacao-peca.feita { color: var(--ok); font-weight: 600; }
+  main h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
   .aviso { font-size: .85rem; color: var(--suave); }
   ol.passos li { margin: .3rem 0; }
   .conferencia h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
@@ -66,6 +71,10 @@
   .conferencia li { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; padding: .35rem 0; border-bottom: 1px solid var(--borda); }
   .conferencia li span { flex: 1 1 18rem; }
   .sem-pendencias { border-left: 3px solid var(--ok); padding: .5rem .9rem; }
+  dialog { background: var(--cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; padding: 1rem 1.2rem; max-width: 32rem; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog label { display: block; margin-bottom: .4rem; }
+  dialog input { width: 100%; margin-bottom: .8rem; }
   code { background: var(--fundo); padding: 0 .25rem; border-radius: 3px; }
   @media (max-width: 800px) { .corpo { grid-template-columns: 1fr; } nav { position: static; max-height: none; } }
 </style>
@@ -73,9 +82,9 @@
 <body>
 <header>
   <h1>Assistente da sindicância</h1>
-  <button class="botao secundario" type="button" id="salvar">Baixar cópia de segurança</button>
-  <label class="botao secundario" for="abrir" tabindex="0" role="button">Abrir cópia de segurança</label>
-  <input type="file" id="abrir" accept=".json,application/json" hidden>
+  <button class="botao secundario" type="button" id="salvar">Baixar arquivo do caso</button>
+  <label class="botao secundario" for="abrir" tabindex="0" role="button">Abrir caso</label>
+  <input type="file" id="abrir" accept=".caso,.json,application/json" hidden>
   <button class="botao" type="button" id="gerar">Conferir e gerar arquivos</button>
 </header>
 <div class="salvamento" role="region" aria-label="Salvamento automático">
@@ -95,20 +104,29 @@
 <script src="conferencia.js"></script>
 <script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
+<script src="atalhos-caso.js"></script>
 <script src="anexos.js"></script>
 <script src="gravacao.js"></script>
 <script>
 "use strict";
 const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
+let inicio = true;   // primeira tela (continuar, abrir ou nova); enquanto durar, nada é salvo sozinho
 let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
 const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
 // Há PDFs anexados que ainda não foram entregues (.zip gerado ou pasta gravada). O salvamento automático não mexe nisto.
 let pdfsPendentes = false;
+let assinadas = [];   // ids das peças com versão assinada na pasta do caso (só leitura)
+let pastaCaso = null, versaoMotor = null;   // pasta do caso gravada ou aberta (Chrome e Edge) e versão do motor que a gravou
 const limparAnexos = () => { for (const k of Object.keys(anexos)) delete anexos[k]; pdfsPendentes = false; };
 
+// Põe um caso na tela (aberto de arquivo, de pasta, do navegador ou novo): zera anexos e, salvo indicação, a pasta do caso.
+function restaurarCaso(r, pasta = null, motor = null) {
+  caso = r.caso; respostas = r.respostas; limparAnexos(); pastaCaso = pasta; versaoMotor = motor; inicio = false; pos = 0;
+  reconstruir(r.tela); desenhar();
+}
 function reconstruir(idAtual) {
-  telas = M.telas(caso, modelos);
+  telas = caso.escolhida ? M.telasDaPeca(caso, modelos, respostas) : M.telas(caso, modelos);
   const i = telas.findIndex((t) => t.id === idAtual);
   pos = i >= 0 ? i : Math.min(pos, telas.length - 1);
 }
@@ -131,7 +149,7 @@ function desenharRoteiro() {
     if (t.tipo === "etapa" && grupo === null) { grupo = 1; itens.push(el("h2", { textContent: "Peças, na ordem do rito" })); }
     const campos = telas.filter((x) => x.tipo === "campo" && x.inst === t.inst);
     const feito = t.tipo === "decisao" ? respondida(t) : t.tipo === "etapa" ? campos.length > 0 && campos.every(respondida) : false;
-    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Conferência e geração dos arquivos";
+    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : t.tipo === "seletor" ? "Escolher a peça" : t.tipo === "aviso" ? "Aviso" : "Conferência e geração dos arquivos";
     const atual = telas[pos] && (telas[pos] === t || (telas[pos].inst && telas[pos].inst === t.inst && t.tipo === "etapa"));
     const b = el("button", { type: "button", className: feito ? "feito" : "pendente", textContent: texto });
     if (atual) b.setAttribute("aria-current", "step");
@@ -227,6 +245,7 @@ function criarEditor(valor, modo, idRotulo, contexto) {
 
 // ---------------- Telas ----------------
 function desenhar() {
+  if (inicio) return desenharInicio();
   salvarAuto();
   desenharRoteiro();
   const t = telas[pos], main = document.getElementById("tela");
@@ -234,11 +253,16 @@ function desenhar() {
   if (t.tipo === "decisao") [conteudo, ler] = telaDecisao(t.decisao);
   else if (t.tipo === "etapa") conteudo = telaEtapa(t);
   else if (t.tipo === "campo") [conteudo, ler] = telaCampo(t.campo);
+  else if (t.tipo === "seletor") conteudo = telaSeletor();
+  else if (t.tipo === "aviso") conteudo = [el("h2", { textContent: "Antes desta peça" }),
+    el("p", { className: "aviso", role: "status", textContent: "Estas peças anteriores ainda não foram feitas aqui: " + t.anteriores.join("; ") + "." }),
+    el("p", { textContent: "Você pode continuar mesmo assim. Vamos perguntar os dados que faltam para esta peça." })];
   else conteudo = telaFim();
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
-  const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
+  const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : t.tipo === "seletor" ? "Percorrer todas as peças em sequência →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
-  avancar.addEventListener("click", () => { confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
+  avancar.addEventListener("click", () => { if (t.tipo === "seletor") { M.escolher(caso); assinadas = []; alterado = true; reconstruir("seletor"); }
+    confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
   if (t.tipo === "campo") {
     const pular = el("button", { type: "button", className: "botao discreto", textContent: "Pular esta peça" });
@@ -286,11 +310,50 @@ function mudarCaso(id, valor) {
   reconstruir(telas[pos].id);
 }
 
+// Peças já feitas que ficaram com o valor antigo de um dado do caso (vazio se não houver).
+function avisoDesatualizadas() {
+  const l = M.desatualizadas(caso, respostas, modelos);
+  if (!l.length) return [];
+  return [el("p", { className: "aviso", role: "status", textContent: "Você corrigiu dados do caso depois de gerar estas peças, que ficaram com o valor antigo: " +
+    l.map((x) => x.titulo + " (" + x.dados.join(", ") + ")").join("; ") + ". Reabra a peça e gere os arquivos de novo se quiser atualizá-la." })];
+}
+
+// Lista das peças por fase do rito, cada uma feita ou não; escolher uma leva às perguntas dela.
+// Peças com versão assinada na pasta do caso. Shortcut: o nome do arquivo traz o número do DIEx/ofício, não o da repetição (testemunha 1 ou 2), então o aviso vale por tipo de peça (ADR 0010).
+async function lerAssinadas() {
+  try { assinadas = pastaCaso ? M.pecasAssinadas(await Gravacao.listarAssinadas(pastaCaso)) : []; } catch (e) { assinadas = []; }
+}
+function telaSeletor() {
+  const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
+    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }), ...avisoDesatualizadas()];
+  const ficha = el("button", { type: "button", className: "botao secundario", textContent: "Dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto)" });
+  ficha.addEventListener("click", () => {
+    M.escolher(caso, "gerais"); alterado = true; reconstruir(null);
+    pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+  });
+  saida.push(el("p", { className: "ajuda", textContent: "Preencha os dados do caso uma só vez; as peças só perguntam o que ainda estiver em branco. Pode abri-los e corrigi-los quando quiser." }), ficha);
+  for (const g of M.seletor(caso)) {
+    const lista = el("ul", { className: "pecas" });
+    for (const p of g.pecas) {
+      const b = el("button", { type: "button", className: "botao secundario", textContent: (p.anexo ? "Anexo " + p.anexo + " · " : "") + p.titulo + (p.feita ? " (reabrir para corrigir)" : "") });
+      b.addEventListener("click", async () => {
+        await lerAssinadas();
+        M.escolher(caso, p.id); alterado = true; reconstruir(null);
+        pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+      });
+      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: p.feita ? "Feita" : "Não feita" })));
+    }
+    saida.push(el("h3", { textContent: g.titulo }), lista);
+  }
+  return saida;
+}
+
 function telaEtapa(t) {
   const e = t.inst.etapa;
   return [el("p", { className: "etapa", textContent: e.anexo ? "Anexo " + e.anexo : "Peça" }),
     el("h2", { textContent: t.inst.titulo }),
     el("p", { className: "ajuda", textContent: e.explicacao }),
+    ...(assinadas.includes(e.id) ? [el("p", { className: "aviso", role: "status", textContent: (e.repetir ? "Já existe uma peça deste tipo assinada (o nome do arquivo não diz qual das repetições). " : "Esta peça já foi assinada. ") + "A versão assinada continua intacta na pasta assinadas. O que você fizer aqui será outra versão: imprima e assine de novo." })] : []),
     ...(e.id === "juntada" ? [blocoAnexo(t.inst.k)] : []),
     el("p", { textContent: t.quantos ? t.quantos + (t.quantos === 1 ? " pergunta." : " perguntas.") : "Esta peça não precisa de dados: ela já sai pronta com os dados gerais." })];
 }
@@ -320,7 +383,7 @@ function blocoAnexo(k) {
   remover.addEventListener("click", () => { delete anexos[k]; alterado = true; pdfsPendentes = Object.keys(anexos).length > 0; atualizar(); escolher.focus(); });
   atualizar();
   return el("div", { className: "argumento" }, el("span", { textContent: "PDF do documento juntado" }), el("div", { className: "acoes", style: "margin-top:.3rem" }, escolher, remover), estado,
-    el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem na cópia de segurança. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
+    el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem no arquivo do caso. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
 }
 
 function telaCampo(c) {
@@ -429,10 +492,17 @@ function telaFim() {
   const direto = !!window.showDirectoryPicker;   // Chrome e Edge
   const semPdf = Array.from({ length: Math.max(0, +caso.juntadas || 0) }, (_, i) => i + 1).filter((k) => !anexos[k]);
   const mesmoAssim = itens.length ? " mesmo assim" : "";
-  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
-  gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
+  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? (pastaCaso ? "Gravar na pasta do caso" : "Criar a pasta do caso e gravar") + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
+  gerar.addEventListener("click", direto ? () => gravarNaPasta() : baixarZip);   // sem argumento: o evento não pode virar "migrando"
   const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
   if (zip) zip.addEventListener("click", baixarZip);
+  // Nova peça do mesmo tipo (outra testemunha, juntada, despacho...): começa em branco; a anterior fica como está.
+  const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova peça deste tipo" });
+  nova.addEventListener("click", async () => {
+    await lerAssinadas();
+    M.novaPeca(caso); alterado = true; reconstruir(null);
+    pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+  });
   const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos", colchetes: "Textos com partes ainda por preencher" };
   const lista = [];
   for (const [tipo, titulo] of Object.entries(tipos)) {
@@ -451,26 +521,27 @@ function telaFim() {
     lista.push(ul);
   }
   return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
+    ...avisoDesatualizadas(),
     itens.length
       ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
       : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
     ...(semPdf.length ? [el("p", { className: "aviso", textContent: "Juntada" + (semPdf.length > 1 ? "s" : "") + " sem PDF anexado: " + semPdf.join(", ") + ". Sem o PDF no lugar certo (pasta documentos/, com o nome docjuntada1.pdf, docjuntada2.pdf...), o PDF final não é montado. Anexe agora, na etapa de cada juntada, ou coloque o arquivo na pasta depois." })] : []),
     el("ol", { className: "passos" },
       ...(direto ? [
-        el("li", { textContent: "Clique em \"Gravar na pasta do pacote\" e escolha a pasta principal do pacote (a mesma onde está o atalho de montar o PDF). O navegador vai pedir permissão para gravar nela." }),
-        el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los." : "Os arquivos do seu caso são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
+        el("li", { textContent: pastaCaso ? "Clique em \"Gravar na pasta do caso\": tudo é gravado de novo na pasta deste caso, que você já escolheu." : "Clique em \"Criar a pasta do caso e gravar\" e escolha a pasta onde estão o programa (a pasta sindicanciaEB) e onde ficarão os seus casos. Você dá um nome à pasta do caso, e o navegador pede permissão para gravar." }),
+        el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas." : "Os arquivos do seu caso são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
       : [
-      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
-      el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
-      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, com o nome certo." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]),
-      el("li", { textContent: "Na pasta principal do pacote, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
+      el("li", { textContent: "Clique em \"Gerar arquivos\" e dê um nome à pasta do caso. Você vai baixar um arquivo .zip com essa pasta pronta. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
+      el("li", { textContent: "Extraia o .zip na mesma pasta onde está a pasta sindicanciaEB (o programa). A pasta do caso fica ao lado dela." }),
+      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, nos lugares certos." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, dentro da pasta entrada/ do caso, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]),
+      el("li", { textContent: "Na pasta do caso, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
       el("ul", {},
         el("li", { textContent: "Windows: compilar.bat" }),
         el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
         el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
-      el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
-      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também a cópia de segurança, para guardar um backup ou continuar em outro computador." })),
-    el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : [])),
+      el("li", { textContent: "Ao terminar, os autos completos (main.pdf) e o PDF de cada peça (01_capa.pdf, 02_termo_abertura.pdf...) ficam na pasta geradas/ do caso." }),
+      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também o arquivo do caso, para guardar uma cópia ou continuar em outro computador." })),
+    el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : []), ...(M.podeRepetir(caso) ? [nova] : [])),
     el("p", { id: "resultado-gravacao", role: "status", tabIndex: -1 })];
 }
 
@@ -488,23 +559,24 @@ const armazem = (() => { try { return window.localStorage; } catch { return null
 const vazio = () => !Object.keys(caso).length && !Object.keys(respostas).length;
 function estado() { return { caso, respostas, tela: telas[pos] && telas[pos].id }; }
 function salvarAuto() {
+  if (inicio) return;   // o caso salvo ainda não foi aberto: não pode ser apagado por um caso vazio
   const ok = (vazio() ? Arm.apagar(armazem) : Arm.guardar(armazem, estado()));
   if (ok) alterado = false;
   document.getElementById("situacao").textContent = ok
     ? "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "."
-    : "Este navegador não permite salvar sozinho: baixe a cópia de segurança antes de fechar.";
+    : "Este navegador não permite salvar sozinho: baixe o arquivo do caso antes de fechar.";
 }
 document.getElementById("apagar").addEventListener("click", () => {
-  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado a cópia de segurança, elas serão perdidas.")) return;
+  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado o arquivo do caso, elas serão perdidas.")) return;
   Arm.apagar(armazem);
-  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos();
-  reconstruir(null); desenhar();
+  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos(); pastaCaso = null;
+  reconstruir(null); inicio = true; desenhar();
   document.getElementById("situacao").textContent = "Dados apagados."; avisoCopia("");
 });
 document.getElementById("salvar").addEventListener("click", () => {
   lerAtual();
-  baixar("copia-de-seguranca-sindicancia.json", Arm.serializar(estado(), 1), "application/json");
-  avisoCopia("Cópia de segurança baixada. Ela guarda as suas respostas, mas não os PDFs que você anexou às juntadas: ao continuar de uma cópia, anexe esses PDFs de novo.");
+  baixar("caso-sindicancia.caso", Arm.serializar(estado(), 1, M.VERSAO), "application/json");
+  avisoCopia("Arquivo do caso baixado. Ele guarda as suas respostas, mas não os PDFs que você anexou às juntadas: ao abrir o caso depois, anexe esses PDFs de novo.");
 });
 function avisoCopia(texto) { document.getElementById("aviso-copia").textContent = texto; }
 document.getElementById("abrir").addEventListener("change", async (e) => {
@@ -512,41 +584,117 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
   const r = Arm.restaurar(await f.text());
   if (r) {
     const tinha = Object.keys(anexos).length > 0;
-    caso = r.caso; respostas = r.respostas; limparAnexos(); reconstruir(r.tela); desenhar();
-    avisoCopia("Cópia de segurança aberta. Ela não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
-  } else avisoCopia("Este arquivo não é uma cópia de segurança do assistente. Nada foi alterado.");
+    restaurarCaso(r);
+    avisoCopia("Caso aberto. O arquivo não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
+  } else avisoCopia("Este arquivo não é um caso do assistente. Nada foi alterado.");
   e.target.value = "";
 });
+// A peça só conta como feita quando os arquivos saem (gravados na pasta ou baixados). Marca ANTES de montar o arquivo do caso,
+// para que ele traga as peças e os valores desta geração; devolve o que desfaz a marca se a gravação falhar.
+const marcarFeitas = () => { const desfazer = M.marcarFeitas(caso, respostas, modelos); alterado = true; return desfazer; };
 const arquivosGerados = () => Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
 function resultado(texto) {
-  const r = document.getElementById("resultado-gravacao");
+  const r = document.getElementById("resultado-gravacao") || document.getElementById("resultado-inicio");
   if (r) { r.textContent = texto; r.focus(); } else alert(texto);
 }
-// Chrome e Edge: grava direto na pasta do pacote, depois de avisar o que será substituído.
-async function gravarNaPasta() {
+const nomeSugerido = (pasta) => pasta ? pasta.name : "sd-caso-" + new Date().toISOString().slice(0, 10);
+// Pede o nome da pasta do caso num campo de texto (só teclado: Enter cria, Esc cancela). Devolve o nome ou null.
+function pedirNome(sugestao) {
+  return new Promise((fim) => {
+    let nome = null;
+    const campo = el("input", { type: "text", id: "nome-pasta", value: sugestao });
+    const cancelar = el("button", { type: "button", className: "botao secundario", textContent: "Cancelar" });
+    const form = el("form", {}, el("label", { htmlFor: "nome-pasta", textContent: "Nome da pasta deste caso (você pode mudar):" }), campo,
+      el("div", { className: "acoes" }, el("button", { type: "submit", className: "botao", textContent: "Criar" }), cancelar));
+    const dlg = el("dialog", {}, form);
+    form.addEventListener("submit", (e) => { e.preventDefault(); nome = campo.value; dlg.close(); });
+    cancelar.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("close", () => { dlg.remove(); fim(nome); });
+    document.body.append(dlg); dlg.showModal(); campo.select();
+  });
+}
+// Chrome e Edge: grava o caso na pasta dele (criada na primeira vez; depois, sempre a mesma).
+const textoDoCaso = () => Arm.textoCaso(estado(), M.VERSAO, versaoMotor);
+async function gravarNaPasta(migrando) {
   lerAtual();
+  let desfazer = () => {};
   try {
-    const raiz = await window.showDirectoryPicker({ mode: "readwrite" });
-    if (!(await Gravacao.pareceRaiz(raiz)) && !confirm("A pasta \"" + raiz.name + "\" não parece ser a pasta principal do pacote (não tem o arquivo sindicancia.cls). Gravar nela mesmo assim?")) return resultado("Nada foi gravado.");
-    const arquivos = arquivosGerados(), repetidos = await Gravacao.existentes(raiz, arquivos);
-    if (repetidos.length && !confirm("Estes arquivos já existem na pasta e serão substituídos:\n\n" + repetidos.join("\n") + "\n\nSubstituir?")) return resultado("Nada foi gravado. Os arquivos existentes continuam como estavam.");
-    await Gravacao.gravar(raiz, arquivos);
-    pdfsPendentes = false;
-    resultado(arquivos.length + " arquivo(s) gravado(s) na pasta \"" + raiz.name + "\". Agora siga o próximo passo: dois cliques no atalho que monta o PDF.");
-  } catch (e) { resultado(Gravacao.mensagemErro(e)); }
+    let n;
+    if (pastaCaso) {
+      n = arquivosGerados(); versaoMotor = versaoMotor || M.VERSAO;
+      if (!migrando) desfazer = marcarFeitas();   // migrar só muda o lugar do caso: nenhuma peça passa a feita
+      await Gravacao.gravarCaso(pastaCaso, n, textoDoCaso());
+    } else {
+      const mae = await window.showDirectoryPicker({ mode: "readwrite" });
+      versaoMotor = (await Gravacao.motorAoLado(mae)).versao;
+      const nome = await pedirNome(nomeSugerido());
+      if (nome === null) return resultado("Nada foi gravado.");
+      n = arquivosGerados();
+      if (!migrando) desfazer = marcarFeitas();
+      pastaCaso = await Gravacao.criarCaso(mae, nome, n, textoDoCaso());
+    }
+    pdfsPendentes = false; alterado = false;
+    resultado("Caso gravado na pasta \"" + pastaCaso.name + "\" (" + n.length + " arquivos). Agora dê dois cliques no atalho que monta o PDF, dentro dessa pasta.");
+  } catch (e) { desfazer(); resultado(Gravacao.mensagemErro(e)); }
 }
+// Abre um caso escolhendo a pasta dele; continua de onde parou.
+async function abrirPasta() {
+  try {
+    const pasta = await window.showDirectoryPicker({ mode: "readwrite" }), texto = await Gravacao.lerCaso(pasta), r = texto && Arm.restaurar(texto);
+    if (!r) return avisoCasoPasta("Esta pasta não tem um caso do assistente. Escolha a pasta do caso (a que tem o arquivo do caso). Nada foi alterado.");
+    restaurarCaso(r, pasta, JSON.parse(texto).versaoMotor || null);
+    avisoCopia("Caso aberto da pasta \"" + pasta.name + "\". Os PDFs das juntadas continuam na pasta do caso; anexe-os de novo só se for gravar outra vez.");
+  } catch (e) { if (e.name !== "AbortError") avisoCasoPasta(Gravacao.mensagemErro(e)); }
+}
+const avisoCasoPasta = (t) => { const r = document.getElementById("resultado-inicio"); if (r) { r.textContent = t; r.focus(); } };
 document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
-function baixarZip() {
-  const arquivos = arquivosGerados();
-  arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
-  baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
-  pdfsPendentes = false;
+// Navegadores sem acesso a pasta: o .zip traz a pasta do caso pronta, igual à gravada direto.
+async function baixarZip() {
+  lerAtual();
+  const nome = await pedirNome(nomeSugerido(pastaCaso));
+  if (nome === null) return resultado("Nada foi baixado.");
+  let desfazer = () => {};
+  try {
+    versaoMotor = versaoMotor || M.VERSAO;
+    const n = arquivosGerados();
+    desfazer = marcarFeitas();
+    const arquivos = Gravacao.arquivosDoCaso(nome, n, textoDoCaso(), window.ATALHOS_CASO);
+    baixar(nome.trim() + ".zip", ZipSimples.criarZip(arquivos), "application/zip");
+  } catch (e) { desfazer(); return resultado(Gravacao.mensagemErro(e)); }
+  pdfsPendentes = false; alterado = false;
+  resultado("Arquivo \"" + nome.trim() + ".zip\" baixado. Extraia-o na mesma pasta onde está a pasta sindicanciaEB.");
 }
-document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); });
+document.getElementById("gerar").addEventListener("click", () => { if (inicio) return; lerAtual(); pos = telas.length - 1; desenhar(); });
 window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado || pdfsPendentes) e.preventDefault(); });
 
-const salvo = Arm.carregar(armazem);
-if (salvo) { caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela); } else reconstruir(null);
+// ---------------- Primeira tela ----------------
+function desenharInicio() {
+  const salvo = Arm.carregar(armazem), main = document.getElementById("tela");
+  lerAtual = () => {}; document.getElementById("roteiro").replaceChildren();
+  const continuar = el("button", { type: "button", className: "botao", textContent: "Continuar o último caso", disabled: !salvo });
+  continuar.addEventListener("click", () => restaurarCaso(salvo));
+  const pastaBtn = el("button", { type: "button", className: "botao secundario", textContent: "Abrir pasta do caso" });
+  pastaBtn.addEventListener("click", abrirPasta);
+  // Caso da v3.0.0, salvo só no navegador: oferece gravá-lo numa pasta, sem redigitar nada.
+  const migrar = el("button", { type: "button", className: "botao", textContent: "Gravar este caso numa pasta" });
+  migrar.addEventListener("click", async () => {
+    caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela);
+    await gravarNaPasta(true);
+    if (pastaCaso) { inicio = false; reconstruir(salvo.tela); desenhar(); }
+  });
+  const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova sindicância" });
+  nova.addEventListener("click", () => {
+    if (salvo && !confirm("Uma nova sindicância substitui o caso salvo neste navegador. Se ainda não baixou o arquivo do caso, as respostas serão perdidas. Continuar?")) return;
+    restaurarCaso({ caso: {}, respostas: {}, tela: null });
+  });
+  main.onkeydown = main.oninput = main.onchange = null;
+  main.replaceChildren(el("h2", { textContent: "Por onde quer começar?" }),
+    el("p", { className: "ajuda", textContent: salvo ? "Há um caso salvo neste navegador. Você pode continuar de onde parou, gravá-lo numa pasta (Chrome e Edge; nada é redigitado), abrir um arquivo do caso baixado antes (botão \"Abrir caso\", no alto da página) ou começar outro." : "Não há caso salvo neste navegador. Abra um arquivo do caso baixado antes (botão \"Abrir caso\", no alto da página) ou comece uma nova sindicância." }),
+    el("div", { className: "acoes" }, continuar, ...(salvo && window.showDirectoryPicker ? [migrar] : []), ...(window.showDirectoryPicker ? [pastaBtn] : []), nova),
+    el("p", { id: "resultado-inicio", role: "status", tabIndex: -1 }));
+  (salvo ? continuar : nova).focus();
+}
+reconstruir(null);
 desenhar();
 </script>
 </body>
