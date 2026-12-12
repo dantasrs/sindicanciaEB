@@ -4,7 +4,7 @@
 const { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const I = require("./impressao-assistente.js");
 const raiz = path.join(__dirname, ".."), saida = path.join(raiz, "doc", "imagens");
-const LARGURA = 1100, ALTURA = 760, PORTA = 9333;
+const LARGURA = 1100, ALTURA = 760;
 
 const casoFicticio = { versao: 1, tela: "seletor", respostas: {}, caso: { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" } };
 // Dados do caso fictício, para as telas de perguntas, dados do caso e conferência.
@@ -17,12 +17,15 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 async function main() {
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "captura-"));
   const nav = spawn(process.argv[2] || "chromium-browser", ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-    `--remote-debugging-port=${PORTA}`, `--user-data-dir=${perfil}`, "--proxy-server=127.0.0.1:9", "about:blank"], { stdio: "ignore" });
+    "--remote-debugging-port=0", `--user-data-dir=${perfil}`, "--proxy-server=127.0.0.1:9", "about:blank"], { stdio: "ignore" });
   try {
-    let alvo;
+    let alvo, porta;
     for (let i = 0; i < 50 && !alvo; i++) {
       await pausa(200);
-      try { alvo = (await (await fetch(`http://127.0.0.1:${PORTA}/json`)).json()).find((t) => t.type === "page"); } catch {}
+      try {   // porta 0: o Chromium escolhe uma livre e a grava na primeira linha de DevToolsActivePort
+        porta = fs.readFileSync(path.join(perfil, "DevToolsActivePort"), "utf8").split("\n")[0];
+        alvo = (await (await fetch(`http://127.0.0.1:${porta}/json`)).json()).find((t) => t.type === "page");
+      } catch {}
     }
     if (!alvo) throw new Error("O Chromium não abriu o protocolo de depuração.");
     const ws = new WebSocket(alvo.webSocketDebuggerUrl);
@@ -50,31 +53,31 @@ async function main() {
     await abrir();
     await foto("tela-inicio.png");                     // 1. primeira tela, com o caso salvo para continuar
     await js(`document.querySelector("#tela button.botao").click(), 0`);   // "Continuar o último caso"
-    await foto("tela-seletor.png");                    // 3. seletor de peças
+    await foto("tela-seletor.png");                    // 2. seletor de peças
     await js(`restaurarCaso({ caso: {}, respostas: {}, tela: null }), 0`);
-    await foto("tela-abertura.png");                   // 2. abertura do caso: a primeira pergunta
+    await foto("tela-abertura.png");                   // 3. abertura do caso: a primeira pergunta
     // Pastas e respostas do caso fictício, montadas direto na página (sem janela e sem escolher pasta).
     const aberto = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", escrivao: "nao", denunciante: "nao" };
-    const tudo = JSON.stringify(Object.fromEntries(Object.entries(gerais).map(([k, v]) => ["gerais|" + k + "|0", v])));
-    const completo = JSON.stringify(Object.fromEntries(Object.entries({ ...gerais, sindicadoIdentidade: "000000000-0", sindicadoCPF: "000.000.000-00" }).map(([k, v]) => ["gerais|" + k + "|0", v])));
+    const geraisDoCaso = JSON.stringify(Object.fromEntries(Object.entries(gerais).map(([k, v]) => ["gerais|" + k + "|0", v])));
+    const geraisComIdentidade = JSON.stringify(Object.fromEntries(Object.entries({ ...gerais, sindicadoIdentidade: "000000000-0", sindicadoCPF: "000.000.000-00" }).map(([k, v]) => ["gerais|" + k + "|0", v])));
     const irPara = (id) => js(`pos = telas.findIndex((t) => t.id === ${JSON.stringify(id)}); desenhar(), pos`);
-    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${tudo}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${geraisDoCaso}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
     await irPara("despacho1|despachoTexto|0");
     await foto("tela-pergunta-editor.png");            // 4. pergunta com o editor de texto (negrito e lista)
-    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "gerais" })}, respostas: ${tudo}, tela: null }), 0`);
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "gerais" })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
     await irPara("gerais|sindicadoNome|0");
     await foto("tela-dados-do-caso.png");              // 5. dados do caso
-    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: ${tudo}, tela: null }), 0`);
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
     await irPara("fim");
     await foto("tela-conferencia.png");                // 6. conferência, com pontos a corrigir
-    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${completo}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${geraisComIdentidade}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
     await irPara("fim");
     await foto("tela-final.png");                      // 7. tela final, sem pendências
     // Pasta falsa, só com assinadas/02_termo_abertura.pdf: o assistente a lê como a pasta de um caso.
     await js(`(async () => { const nomes = ["02_termo_abertura.pdf"], falta = () => Object.assign(new Error("x"), { name: "NotFoundError" });
       const assinadasDir = { entries: async function* () { for (const n of nomes) yield [n, { kind: "file" }]; } };
       const fake = { getDirectoryHandle: async (n) => { if (n === "assinadas") return assinadasDir; throw falta(); } };
-      restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "abertura" })}, respostas: ${tudo}, tela: null }, fake); await lerAssinadas(); reconstruir(null); desenhar(); })()`);
+      restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "abertura" })}, respostas: ${geraisDoCaso}, tela: null }, fake); await lerAssinadas(); reconstruir(null); desenhar(); })()`);
     await irPara("etapa|abertura");
     await foto("tela-peca-assinada.png");              // 8. aviso de peça assinada
     ws.close();

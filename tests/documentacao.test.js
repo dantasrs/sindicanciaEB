@@ -21,9 +21,10 @@ grava(I.ARQUIVO, I.calcular(tmp));
 assert.strictEqual(msgs(), "");
 grava("ferramentas/a.js", "y");   // mexeu no assistente, sem regerar
 assert.match(msgs(), /assistente mudou/);
-grava("ferramentas/a.js", "x"); grava("ferramentas/a.js", "x");
+grava("ferramentas/a.js", "x");   // volta ao que foi impresso
 assert.strictEqual(msgs(), "");
-fs.writeFileSync(path.join(tmp, "ferramentas/a.js"), "x\r\n"); fs.writeFileSync(path.join(tmp, I.ARQUIVO), (I.calcular(tmp)));
+// O hash normaliza CRLF para LF, por isso é o mesmo no Windows, no macOS e no Linux (basta rodar este teste no job ubuntu).
+fs.writeFileSync(path.join(tmp, "ferramentas/a.js"), "x\r\n"); fs.writeFileSync(path.join(tmp, I.ARQUIVO), I.calcular(tmp));
 fs.writeFileSync(path.join(tmp, "ferramentas/a.js"), "x\n");
 assert.strictEqual(msgs(), "", "CRLF não pode contar como mudança");
 
@@ -33,6 +34,8 @@ assert.match(msgs(), /README cita a imagem "doc\/imagens\/falta.png"/);
 assert.doesNotMatch(msgs(), /tela\.png|shields/);
 grava("README.md", "![tela](doc/imagens/tela.png)");
 assert.strictEqual(msgs(), "");
+
+fs.rmSync(tmp, { recursive: true, force: true });
 
 // O repositório de verdade.
 const imgs = I.imagensDoReadme(raiz);
@@ -52,4 +55,12 @@ for (const [nome, txt] of [["README (parte do usuário)", topo], ["pacote/LEIA-M
   assert.ok(!m, nome + " cita termo técnico: " + (m && m[0]));
 }
 assert.match(fs.readFileSync(path.join(raiz, "pacote/LEIA-ME.txt"), "utf8"), /Parte II/);
+// Parte I do manual (do início de "Para quem usa" até "Para quem entende"): mesmo critério de jargão.
+// "compilar" só vale em nomes de arquivo; "terminal" só na frase "Executar no terminal", opção dos gerenciadores de arquivos.
+const manual = fs.readFileSync(path.join(raiz, "doc/sindicanciaEB-manual.tex"), "utf8");
+const ini = manual.indexOf("\\part{Para quem usa}"), fim = manual.indexOf("\\part{Para quem entende");
+assert.ok(ini >= 0 && fim > ini, "manual sem as duas partes");
+const parteI = manual.slice(ini, fim).replace(/compilar\.(bat|command|sh)/g, "ATALHO").replace(/Executar no terminal/g, "OPCAO");
+const jargaoManual = parteI.match(/latex|\.tex\b|json|markdown|compilar|terminal/i);
+assert.ok(!jargaoManual, "Parte I do manual cita termo técnico: " + (jargaoManual && jargaoManual[0]));
 console.log("documentacao.test.js ok");
