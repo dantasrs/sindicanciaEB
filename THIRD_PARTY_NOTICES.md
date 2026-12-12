@@ -1,6 +1,6 @@
 # Avisos sobre conteúdo de terceiros
 
-A licença do projeto (arquivo `LICENSE`) cobre o código, a classe LaTeX, os modelos e a documentação original, salvo indicação expressa em contrário. As versões até a 2.4.0, inclusive, foram publicadas sob a licença MIT.
+A licença do projeto (GNU AGPL, versão 3, arquivo `LICENSE`, com a permissão adicional de `PERMISSAO-ADICIONAL.md`) cobre o código, a classe LaTeX, os modelos, o assistente e a documentação original, salvo indicação expressa em contrário. As versões até a 2.4.0, inclusive, foram publicadas sob a licença MIT.
 
 A licença do projeto **não concede direitos** sobre materiais cuja autoria, titularidade ou regime jurídico pertençam a terceiros, especialmente os itens abaixo.
 
