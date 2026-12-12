@@ -99,6 +99,33 @@
     if (c.cfg.tipo === "escolha" || c.cfg.tipo === "numero" || !c.cfg.tipo || c.cfg.tipo === "texto") return v;
     return "";
   }
+  // Reaproveitamento (#74): sugere, para um campo curto ainda não respondido, a resposta mais recente do
+  // mesmo comando em outra peça. Devolve { valor, origem } (origem = título da peça) ou null.
+  // "Sugerido" não é "respondido": o motor nunca grava a sugestão em `respostas`; quem chama só a
+  // grava se o usuário avançar com ela. Assim gerar() e o rascunho (versão 1) não mudam.
+  // Fica de fora: datas, *Numero, textos longos/listas/perguntas, campos
+  // de vários argumentos, dados da pessoa ouvida (testemunha) e qualquer peça repetida como origem
+  // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a última respondida
+  // (ordem de gravação em `respostas`).
+  const PESSOAL = /^(testemunha|inquiricaoTestemunha|comparecimentoTestemunha|manifestacaoDefesaInquiricao)/;
+  function reaproveitar(c, respostas, caso) {
+    const tipo = c.cfg.tipo || "texto";
+    if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
+    if (c.args.length > 1 || /Numero$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
+    const porChave = {};
+    for (const i of instancias(caso)) porChave[i.chave] = i;
+    const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);
+    let achado = null;
+    for (const id of Object.keys(respostas)) {
+      const [chave, nome] = id.split("|");
+      const v = respostas[id];
+      if (nome !== c.nome || chave === c.inst.chave || typeof v !== "string" || !v.trim() || !ehEscolhaValida(v)) continue;
+      const origem = porChave[chave];
+      if (!origem || origem.etapa.repetir) continue;
+      achado = { valor: v, origem: origem.titulo };
+    }
+    return achado;
+  }
   function exemplo(c) {
     if (c.cfg.exemplo) return c.cfg.exemplo;
     const v = (c.args[0] || "").replace(/^\s*%\s?/gm, "").trim();
@@ -220,7 +247,7 @@
     return saida;
   }
 
-  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
+  const api = { instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
