@@ -478,15 +478,15 @@ ampla defesa%
 
 \newcommand{\AssinaturasRogoSeHouver}{%
   \ifcsempty{@assinaturaRogoNome}{}{%
-    \assinaturaCentral{\@assinaturaRogoNome}{Assinatura a rogo -- \@assinaturaRogoMotivo}%
-    \assinaturaCentral{\@assinaturaRogoTestemunhaA}{Testemunha da assinatura a rogo}%
-    \assinaturaCentral{\@assinaturaRogoTestemunhaB}{Testemunha da assinatura a rogo}%
+    \assinaturaCentral{\nomeAssinatura{\@assinaturaRogoNome}}{Assinatura a rogo -- \@assinaturaRogoMotivo}%
+    \assinaturaCentral{\nomeAssinatura{\@assinaturaRogoTestemunhaA}}{Testemunha da assinatura a rogo}%
+    \assinaturaCentral{\nomeAssinatura{\@assinaturaRogoTestemunhaB}}{Testemunha da assinatura a rogo}%
   }%
 }
 
 \newcommand{\ResponsavelMenorSeHouver}{%
   \ifdefstring{\@sindicadoMenor}{sim}{%
-    \assinaturaCentral{\@responsavelMenorNome}{\@responsavelMenorQualificacao -- responsável legal}%
+    \assinaturaCentral{\nomeAssinatura{\@responsavelMenorNome}}{\@responsavelMenorQualificacao -- responsável legal}%
   }{}%
 }
 \newcommand{\TextoResponsavelMenorSeHouver}{%
@@ -610,7 +610,7 @@ ampla defesa%
 \newcommand{\adicionarParticipanteAcareacao}[3]{%
   \stepcounter{sindAcareados}%
   \g@addto@macro\@acareacaoDeclaracoesDinamicas{\par\textbf{#1 (#2):} #3}%
-  \g@addto@macro\@acareacaoAssinaturasDinamicas{\assinaturaCentral{#1}{#2}}%
+  \g@addto@macro\@acareacaoAssinaturasDinamicas{\assinaturaCentral{\nomeAssinatura{#1}}{#2}}%
 }
 \newcommand{\ValidarAcareacaoDinamica}{%
   \ifnum\value{sindAcareados}<2\relax

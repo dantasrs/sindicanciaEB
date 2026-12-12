@@ -8,6 +8,7 @@
 - Se o lugar onde a pasta está não permitir esse conserto (por exemplo, um pen drive de certos tipos), o atalho explica o que fazer: extrair o pacote de novo no disco do computador ou com outro programa de extração.
 - O PDF que você anexa a uma juntada agora é sempre gravado na pasta do caso, mesmo quando você escolheu a peça pela lista, e o aviso de juntada sem PDF mostra as juntadas certas.
 - O programa nunca mais usa o documento de exemplo no lugar do seu: se faltar o PDF de uma juntada, a montagem para e avisa qual arquivo falta.
+- O nome de quem assina agora sai sempre em letras maiúsculas, como no modelo, mesmo que você o digite em minúsculas. O posto, a graduação e a função continuam como você digitou.
 - O assistente e as peças funcionam como na versão 3.1.1. No Windows nada muda.
 
 ### Detalhe técnico
@@ -19,6 +20,7 @@ Correção do pacote de Linux e macOS: certos extratores gravam cada link simbó
 - `tests/reparar-atalhos.sh` (em `tests/rodar.sh latex`) cobre atalho de texto, atalho relativo, arquivo pequeno que não é atalho, idempotência e falha do link; `tests/pacote-portatil.sh` troca os links do `bin` por texto e compila o caso fictício;
 - `Anexos.incluir` grava todo PDF anexado (antes só 1..`caso.juntadas`, indefinido com a peça escolhida pelo seletor) e `Anexos.semPdf` calcula o aviso pelas juntadas que entram nas peças geradas; `tests/anexos.test.js` cobre;
 - `\juntadaNumero` aponta para `./documentos/docjuntadaN.pdf`: caminho explícito, sem busca em `TEXINPUTS`, então o `docjuntada1.pdf` de demonstração do motor não substitui o do caso; sem o PDF, `modelos/juntada.tex` dá erro claro. `tests/caso-juntada-sem-pdf.sh` (em `tests/rodar.sh latex`) cobre com e sem PDF;
+- Assinaturas em caixa alta: a macro `\nomeAssinatura{...}` (`\MakeUppercase`, como `\sind@cabLinha`) cobre só o nome em `\assinaturaPessoa`, `\assinaturaAdvogado*`, `\assinaturaCentral` (aplicada ao nome nos modelos, sem tocar no posto), `\reciboCienciaSindicado`, `\CarimboJunteSe`, rogo, responsável do menor e acareação dinâmica, e às linhas de assinatura próprias de `certidao`, `notificacao-previa`, `solicitacao-prorrogacao` e `termo-consentimento-prontuario`; `tests/assinatura-caixa-alta.sh` (em `rodar.sh latex`) compila nomes fictícios em minúsculas e acentuados e confere o PDF (#116);
 - `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.1.2; imagens e `assistente.sha256` regerados.
 
 ## 3.1.1 - 2026-12-12
