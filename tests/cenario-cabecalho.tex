@@ -1,6 +1,7 @@
 % Várias linhas acima e abaixo do nome da OM, e os campos antigos juntos (compatibilidade).
 \documentclass[permitir-placeholders]{sindicancia}
 \input{tests/fixture-sem-sindicado.tex}
+\om{batalhão de teste em caixa baixa}
 \omSuperior{Escalão antigo}
 \omComplemento{Complemento antigo}
 \linhaCabecalhoAcima{Comando Militar de Teste}
@@ -9,8 +10,8 @@
 \linhaCabecalhoAbaixo{Seção de Teste}
 \linhaCabecalhoAbaixo{Batalhão Histórico}
 \makeatletter
-\ifdefstring{\sind@cabAcima}{\textbf{Comando Militar de Teste}\\\textbf{2ª Região Militar}\\}{}{\ClassError{sindicancia}{linhas acima fora de ordem}{}}
-\ifdefstring{\sind@cabAbaixo}{\textbf{Seção de Teste}\\\textbf{Batalhão Histórico}\\}{}{\ClassError{sindicancia}{linhas abaixo fora de ordem}{}}
+\ifdefstring{\sind@cabAcima}{\sind@cabLinha{Comando Militar de Teste}\sind@cabLinha{2ª Região Militar}}{}{\ClassError{sindicancia}{linhas acima fora de ordem}{}}
+\ifdefstring{\sind@cabAbaixo}{\sind@cabLinha{Seção de Teste}\sind@cabLinha{Batalhão Histórico}}{}{\ClassError{sindicancia}{linhas abaixo fora de ordem}{}}
 \makeatother
 \begin{document}
 \input{dados/dados-anexo-a-portaria-instauracao.tex}
