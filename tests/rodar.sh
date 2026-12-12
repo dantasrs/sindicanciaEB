@@ -11,6 +11,7 @@ testes_node() {
   node tests/formulario-dados.test.js
   node tests/assistente.test.js
   node tests/seletor.test.js
+  node tests/posto.test.js
   node tests/marcos.test.js
   node tests/armazenamento.test.js
   node tests/numeracao.test.js
@@ -38,7 +39,7 @@ compilar() {
     tests/cenario-sumario.tex tests/cenario-sumario-ordinario.tex \
     tests/cenario-sigiloso.tex tests/cenario-inquiricao-especial.tex \
     tests/cenario-flexibilidade.tex tests/cenario-editor-rico.tex tests/cenario-editor-todos.tex tests/cenario-foliacao-manual.tex \
-    tests/cenario-certidoes.tex tests/cenario-dano-erario.tex tests/cenario-cabecalho.tex \
+    tests/cenario-postos-novos.tex tests/cenario-certidoes.tex tests/cenario-dano-erario.tex tests/cenario-cabecalho.tex \
     examples/demo.tex doc/sindicanciaEB-manual.tex; do
     latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build "$f" >/dev/null \
       || { echo "::error ::Falha ao compilar $f (veja build/$(basename "${f%.tex}").log)"; return 1; }
@@ -75,6 +76,7 @@ testes_latex() {
   rejeitado tests/falha-notificacao-outra-om.tex "Error: Notificacao direta"
   rejeitado tests/falha-alegacoes-prazo.tex "Error: Prazo de alega"
   rejeitado tests/falha-precedencia-sindicante.tex "Error: Sindicante"
+  rejeitado tests/falha-precedencia-posto-novo.tex "Error: Sindicante" "grau minimo"
   rejeitado tests/falha-ordem-oitiva.tex "Error: Denuncian"
   rejeitado tests/falha-dano-sem-matriz.tex "sem Matriz de Respons"
   rejeitado tests/falha-dano-solucao-comum.tex "Error: Solucao comum"
@@ -84,6 +86,11 @@ testes_latex() {
   texlua tests/resumo-erro.test.lua
   bash tests/atalho-erro.sh
   bash tests/assinatura-caixa-alta.sh
+  # Civil (sem posto): a assinatura não deixa " –" solto. Só confere onde há pdftotext (o contêiner de CI não tem).
+  if command -v pdftotext >/dev/null; then
+    pdftotext -layout build/cenario-postos-novos.pdf - | grep -Fq "ANA CIVIL" || { echo "::error ::Assinatura civil ausente"; return 1; }
+    ! pdftotext -layout build/cenario-postos-novos.pdf - | grep -E "ANA CIVIL *[–-]" || { echo "::error ::Assinatura civil com traço solto"; return 1; }
+  fi
   bash tests/reparar-atalhos.sh
   testar_pacote
 }

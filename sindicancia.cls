@@ -693,7 +693,7 @@
 \newcommand{\assinaturaPessoa}[3]{%
   \vspace{3em}
   \begin{center}
-    \textbf{\nomeAssinatura{#1}} -- #2\\
+    \textbf{\nomeAssinatura{#1}}\edef\sind@postoAssin{#2}\ifdefempty{\sind@postoAssin}{}{ -- #2}\\
     #3
   \end{center}%
 }

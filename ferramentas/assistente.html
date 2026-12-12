@@ -403,6 +403,21 @@ function telaCampo(c) {
   } else if (tipo === "cabecalho") {
     partes[1] = el("h2", { textContent: rotulo });
     ler = telaCabecalho(partes, c);
+  } else if (tipo === "escolha" && cfg.posto) {
+    // Posto em lista: o texto gravado é o impresso; "Outro" abre um campo de texto (caso antigo com texto digitado abre assim).
+    const sug = M.reaproveitar(c, respostas, caso);
+    const ini = M.valorInicial(c, respostas, sugNum);
+    const { opcao, texto } = M.postoParaTela(sug ? sug.valor : respostas[c.id] !== undefined ? respostas[c.id] : ini || undefined);
+    const lista = el("select", { id: "campo" }, el("option", { value: "", textContent: "Escolha…" }),
+      ...cfg.opcoes.map(([valor, rot]) => el("option", { value: valor, textContent: rot, selected: opcao === valor })));
+    const outro = el("input", { type: "text", value: texto, placeholder: "Digite o posto ou a graduação", hidden: opcao !== "outro" });
+    titulo.htmlFor = "campo";
+    lista.addEventListener("change", () => { outro.hidden = lista.value !== "outro"; if (!outro.hidden) outro.focus(); tocou = true; });
+    outro.addEventListener("input", () => { tocou = true; });
+    partes.push(lista, outro);
+    let tocou = false;
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; if (lista.value && (lista.value !== "outro" || outro.value.trim())) guardar(c.id, M.postoDaTela(lista.value, outro.value)); };
   } else if (tipo === "escolha") {
     const sug = M.reaproveitar(c, respostas, caso);
     const atual = (sug && sug.valor) || M.valorInicial(c, respostas, sugNum) || cfg.opcoes[0][0];
