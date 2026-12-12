@@ -102,6 +102,33 @@ const arquivos = [{ nome: "main.tex", texto: "ola é" }, { nome: "documentos/doc
     assert.strictEqual(JSON.stringify(c.assinadas), antes);
     assert.deepStrictEqual(await G.listarAssinadas(dirFalso()), [], "sem assinadas/ a lista é vazia");
   }
+  // ---- .zip do caso: mesma estrutura da gravação direta, com permissões Unix nos atalhos ----
+  {
+    const Z = require("../ferramentas/zip.js");
+    const atalhos = { "compilar.sh": "sh", "compilar.command": "cmd", "compilar.bat": "bat" };
+    const entrada = [{ nome: "main.tex", texto: "m" }, { nome: "documentos/docjuntada1.pdf", bytes: new Uint8Array([37, 80]) }];
+    const lista = G.arquivosDoCaso(" sd-z ", entrada, '{"versaoMotor":"3.1.0"}', atalhos);
+    const z = Z.criarZip(lista), dv = new DataView(z.buffer, z.byteOffset), dec = new TextDecoder();
+    // lê o diretório central: nome -> { modo, texto }
+    const fim = z.length - 22, n = dv.getUint16(fim + 10, true), saida = {};
+    for (let p = dv.getUint32(fim + 16, true), i = 0; i < n; i++) {
+      const tn = dv.getUint16(p + 28, true), nome = dec.decode(z.subarray(p + 46, p + 46 + tn)), lo = dv.getUint32(p + 42, true);
+      const tam = dv.getUint32(p + 24, true), ini = lo + 30 + dv.getUint16(lo + 26, true);
+      saida[nome] = { modo: dv.getUint32(p + 38, true) >>> 16, texto: dec.decode(z.subarray(ini, ini + tam)) };
+      p += 46 + tn;
+    }
+    assert.deepStrictEqual(Object.keys(saida).sort(), ["sd-z/assinadas/", "sd-z/assinadas/antigos/", "sd-z/caso.json", "sd-z/compilar.bat", "sd-z/compilar.command", "sd-z/compilar.sh", "sd-z/entrada/documentos/docjuntada1.pdf", "sd-z/entrada/main.tex", "sd-z/geradas/"]);
+    assert.strictEqual(saida["sd-z/entrada/main.tex"].texto, "m");
+    assert.strictEqual(saida["sd-z/caso.json"].texto, '{"versaoMotor":"3.1.0"}');
+    assert.strictEqual(saida["sd-z/compilar.sh"].modo, 0o100755);
+    assert.strictEqual(saida["sd-z/compilar.command"].modo, 0o100755);
+    assert.strictEqual(saida["sd-z/compilar.bat"].modo, 0o100644);
+    assert.strictEqual(saida["sd-z/geradas/"].modo, 0o40755);
+    assert.throws(() => G.arquivosDoCaso("a/b", entrada, "{}", atalhos), (e) => e.name === "NomeInvalido");
+    // os atalhos embutidos na página são os do pacote
+    const { conteudoAtalhos } = require("../ferramentas/gerar-modelos.js");
+    assert.strictEqual(require("fs").readFileSync("ferramentas/atalhos-caso.js", "utf8"), conteudoAtalhos(), "atalhos-caso.js desatualizado: rode node ferramentas/gerar-modelos.js");
+  }
   // ---- migração (ticket #97): caso salvo só no navegador na v3.0.0 (dados fictícios), gravado numa pasta ----
   {
     const A = require("../ferramentas/assistente-armazenamento.js");

@@ -100,6 +100,7 @@
 <script src="conferencia.js"></script>
 <script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
+<script src="atalhos-caso.js"></script>
 <script src="anexos.js"></script>
 <script src="gravacao.js"></script>
 <script>
@@ -516,10 +517,10 @@ function telaFim() {
         el("li", { textContent: pastaCaso ? "Clique em \"Gravar na pasta do caso\": tudo é gravado de novo na pasta deste caso, que você já escolheu." : "Clique em \"Criar a pasta do caso e gravar\" e escolha a pasta onde estão o programa (a pasta sindicanciaEB) e onde ficarão os seus casos. Você dá um nome à pasta do caso, e o navegador pede permissão para gravar." }),
         el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas." : "Os arquivos do seu caso são gravados nos lugares certos. As peças que você já assinou, guardadas na pasta assinadas, nunca são alteradas. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
       : [
-      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
-      el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
-      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, com o nome certo." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]),
-      el("li", { textContent: "Na pasta principal do pacote, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
+      el("li", { textContent: "Clique em \"Gerar arquivos\" e dê um nome à pasta do caso. Você vai baixar um arquivo .zip com essa pasta pronta. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
+      el("li", { textContent: "Extraia o .zip na mesma pasta onde está a pasta sindicanciaEB (o programa). A pasta do caso fica ao lado dela." }),
+      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, nos lugares certos." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, dentro da pasta entrada/ do caso, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]),
+      el("li", { textContent: "Na pasta do caso, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
       el("ul", {},
         el("li", { textContent: "Windows: compilar.bat" }),
         el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
@@ -614,12 +615,19 @@ async function abrirPasta() {
 }
 const avisoCasoPasta = (t) => { const r = document.getElementById("resultado-inicio"); if (r) { r.textContent = t; r.focus(); } };
 document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
+// Navegadores sem acesso a pasta: o .zip traz a pasta do caso pronta, igual à gravada direto.
 function baixarZip() {
-  const arquivos = arquivosGerados();
-  arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
-  baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+  lerAtual();
+  const nome = prompt("Nome da pasta deste caso (você pode mudar):", pastaCaso ? pastaCaso.name : "sd-caso-" + new Date().toISOString().slice(0, 10));
+  if (nome === null) return resultado("Nada foi baixado.");
+  try {
+    versaoMotor = versaoMotor || M.VERSAO;
+    const n = arquivosGerados(), arquivos = Gravacao.arquivosDoCaso(nome, n, textoDoCaso(), window.ATALHOS_CASO);
+    baixar(nome.trim() + ".zip", ZipSimples.criarZip(arquivos), "application/zip");
+  } catch (e) { return resultado(Gravacao.mensagemErro(e)); }
   marcarFeitas();
-  pdfsPendentes = false;
+  pdfsPendentes = false; alterado = false;
+  resultado("Arquivo \"" + nome.trim() + ".zip\" baixado. Extraia-o na mesma pasta onde está a pasta sindicanciaEB.");
 }
 document.getElementById("gerar").addEventListener("click", () => { if (inicio) return; lerAtual(); pos = telas.length - 1; desenhar(); });
 window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado || pdfsPendentes) e.preventDefault(); });
