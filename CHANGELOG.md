@@ -17,6 +17,8 @@
 - atenção: nos campos com editor, LaTeX digitado à mão passa a aparecer como texto comum; a classe passa a usar o pacote `ulem`.
 - os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado (#76, ADR 0009).
 
+- cada notificação (prévia, novo sindicado, diligências complementares, vista para alegações, solução e débito) ganha a pergunta "Para quem vai esta notificação?": militar (DIEx) ou pessoa ou órgão externo (Ofício). A resposta já vem sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício), define o cabeçalho do documento e a série do número sugerido; a Conferência aponta números repetidos na série certa. Novo comando `\notificacaoTipo{diex|oficio}` (e `\notificacaoDebitoTipo`); sem ele, tudo sai como antes (DIEx).
+
 ### Pacote do usuário
 
 - o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;

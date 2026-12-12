@@ -115,9 +115,9 @@
   // só valor inicial; o campo continua texto livre. Na classe, número em branco usa \proximoDiex/\proximoOficio.
   const SERIES = { diex: "DIEx", oficio: "Ofício", precatoria: "Carta precatória", portaria: "Portaria", documento: "Documento" };
   // Campo do roteiro -> série. Substituição, comparecimento, remessa e prorrogação já saem como DIEx; a carta
-  // precatória e a portaria têm série própria. As notificações entram em DIEx por ora: o ticket #79 troca a
-  // série (DIEx ou Ofício) conforme a escolha do usuário, mudando só serieDoCampo. A certidão não tem número
-  // próprio (cita o do DIEx/ofício que abriu o prazo) e fica fora.
+  // precatória e a portaria têm série própria. As notificações entram em DIEx, salvo se a resposta da pergunta
+  // "Para quem vai esta notificação?" (TIPO_DO_NUMERO) disser Ofício; a Notificação do Débito, sem resposta,
+  // fica na série Documento. A certidão não tem número próprio (cita o do DIEx/ofício que abriu o prazo) e fica fora.
   const SERIE_DO_CAMPO = {
     diexNumero: "diex", comparecimentoSindicadoNumero: "diex", comparecimentoTestemunhaNumero: "diex", diexRemessaNumero: "diex",
     substituicaoSindicanteNumero: "diex", prorrogacaoNumero: "diex",
@@ -125,7 +125,20 @@
     vistaAlegacoesNumero: "diex", notificacaoSolucaoNumero: "diex",
     oficioNumero: "oficio", cartaPrecatoriaNumero: "precatoria", portariaNumero: "portaria",
     notificacaoDebitoNumero: "documento", parcelamentoInfoNumero: "documento" };
-  const serieDoCampo = (nome) => SERIE_DO_CAMPO[nome] || null;
+  const TIPO_DO_NUMERO = { notificacaoNumero: "notificacaoTipo", notificacaoNovoSindicadoNumero: "notificacaoTipo", notificacaoDiligenciasNumero: "notificacaoTipo",
+    vistaAlegacoesNumero: "notificacaoTipo", notificacaoSolucaoNumero: "notificacaoTipo", notificacaoDebitoNumero: "notificacaoDebitoTipo" };
+  // chave: a peça do campo (inst.chave), para achar a resposta dela. Sem resposta, vale o padrão antigo.
+  function serieDoCampo(nome, respostas, chave) {
+    const tipo = TIPO_DO_NUMERO[nome] && respostas && respostas[chave + "|" + TIPO_DO_NUMERO[nome] + "|0"];
+    return tipo === "diex" || tipo === "oficio" ? tipo : SERIE_DO_CAMPO[nome] || null;
+  }
+  // Sugestão da pergunta DIEx ou Ofício, pela forma de entrega: postal, e-mail e edital -> Ofício. Peças sem a
+  // pergunta de entrega (vista, solução, débito) seguem a da notificação prévia ou de qualquer outra respondida.
+  function tipoSugerido(chave, respostas) {
+    const ids = Object.keys(respostas).filter((id) => id.endsWith("|notificacaoCanal|0"));
+    const canal = respostas[chave + "|notificacaoCanal|0"] || respostas["notificacaoPrevia|notificacaoCanal|0"] || respostas[ids[0]];
+    return ["ar", "email", "edital-dou"].includes(canal) ? "oficio" : "diex";
+  }
 
   // Soma 1 ao primeiro grupo de dígitos, mantendo zeros à esquerda, prefixo e sufixo: 001 -> 002; 012/2026 -> 013/2026.
   // Sem dígitos, não há sugestão (""). Sem reinício na virada do ano.
@@ -140,7 +153,8 @@
     const registro = {}, sugestao = {};
     for (const t of telas(caso, modelos)) {
       if (t.tipo !== "campo") continue;
-      const serie = serieDoCampo(t.campo.nome);
+      if (/^notificacao(Debito)?Tipo$/.test(t.campo.nome) && respostas[t.id] === undefined) sugestao[t.id] = tipoSugerido(t.inst.chave, respostas);
+      const serie = serieDoCampo(t.campo.nome, respostas, t.inst.chave);
       if (!serie) continue;
       const dado = respostas[t.id];
       let v = dado;
@@ -177,7 +191,7 @@
   function reaproveitar(c, respostas, caso) {
     const tipo = c.cfg.tipo || "texto";
     if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
-    if (c.args.length > 1 || /Numero$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
+    if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
     const porChave = {};
     for (const i of instancias(caso)) porChave[i.chave] = i;
     const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);

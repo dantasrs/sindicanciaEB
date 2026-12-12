@@ -413,7 +413,7 @@ function guardar(id, valor) {
 }
 
 function telaFim() {
-  const itens = Conferencia.conferir(caso, respostas, modelos, { serieDoCampo: (c) => M.SERIES[M.serieDoCampo(c.nome)] || null });
+  const itens = Conferencia.conferir(caso, respostas, modelos, { serieDoCampo: (c, r) => M.SERIES[M.serieDoCampo(c.nome, r, c.inst.chave)] || null });
   const direto = !!window.showDirectoryPicker;   // Chrome e Edge
   const mesmoAssim = itens.length ? " mesmo assim" : "";
   const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });

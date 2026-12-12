@@ -825,6 +825,7 @@
     \ClassWarning{sindicancia}{Peca '#1' sem marcador de PDF (\string\pdfbookmark); ela nao entra no mapa de pecas nem sai em PDF separado}%
   \fi
   \limparDataDocumento
+  \gdef\@notificacaoTipo{diex}%
 }
 
 % ============================================================
@@ -1069,7 +1070,7 @@
 
 \sind@limparNotificacaoPrevia
 
-\newcommand{\getNotificacaoNumero}{\sind@getNumeroOuProximoDiex{@notificacaoNumero}}
+\newcommand{\getNotificacaoNumero}{\sind@getNumeroNotificacao{@notificacaoNumero}}
 \newcommand{\getNotificacaoLocalData}{\@notificacaoLocalData}
 \newcommand{\getNotificacaoLocalVista}{\@notificacaoLocalVista}
 \newcommand{\getNotificacaoAnexos}{\@notificacaoAnexos}
@@ -1092,7 +1093,7 @@
   \CampoObrigatorioRaw{notificacaoLocalVista}{local de vista dos autos}%
   \CampoObrigatorio{dataInquiricao}{data da inquirição do sindicado}%
   \CampoObrigatorio{horaInquiricao}{hora da inquirição do sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notificacaoNumero}{número da notificação/DIEx}%
+  \sind@NumeroNotificacaoObrigatorio{notificacaoNumero}{número da notificação/DIEx}%
   \CampoObrigatorioRaw{notificacaoAnexos}{anexos da notificação}%
 }
 
@@ -1966,7 +1967,7 @@
 
 \sind@limparNotificacaoNovoSindicado
 
-\newcommand{\getNotificacaoNovoSindicadoNumero}{\sind@getNumeroOuProximoDiex{@notNovoSindNumero}}
+\newcommand{\getNotificacaoNovoSindicadoNumero}{\sind@getNumeroNotificacao{@notNovoSindNumero}}
 \newcommand{\getNotificacaoNovoSindicadoOrigem}{\@notNovoSindOrigem}
 \newcommand{\getNotificacaoNovoSindicadoLocalData}{\@notNovoSindLocalData}
 \newcommand{\getNotificacaoNovoSindicadoDestinatario}{\@notNovoSindDestinatario}
@@ -1983,7 +1984,7 @@
   \CampoObrigatorio{sindicantePosto}{posto/graduação do sindicante}%
   \CampoObrigatorio{sindicadoNome}{nome do novo sindicado}%
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do novo sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notNovoSindNumero}{número do DIEx de notificação de novo sindicado}%
+  \sind@NumeroNotificacaoObrigatorio{notNovoSindNumero}{número do DIEx de notificação de novo sindicado}%
   \CampoObrigatorioRaw{notNovoSindDestinatario}{destinatário da notificação de novo sindicado}%
   \CampoObrigatorioRaw{notNovoSindLocalVista}{local de vista dos autos}%
 }
@@ -2020,7 +2021,7 @@
 
 \sind@limparNotificacaoDiligencias
 
-\newcommand{\getNotificacaoDiligenciasNumero}{\sind@getNumeroOuProximoDiex{@notDilNumero}}
+\newcommand{\getNotificacaoDiligenciasNumero}{\sind@getNumeroNotificacao{@notDilNumero}}
 \newcommand{\getNotificacaoDiligenciasOrigem}{\@notDilOrigem}
 \newcommand{\getNotificacaoDiligenciasLocalData}{\@notDilLocalData}
 \newcommand{\getNotificacaoDiligenciasDestinatario}{\@notDilDestinatario}
@@ -2041,7 +2042,7 @@
   \CampoObrigatorio{sindicantePosto}{posto/graduação do sindicante}%
   \CampoObrigatorio{sindicadoNome}{nome do sindicado}%
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notDilNumero}{número do DIEx de notificação de diligências complementares}%
+  \sind@NumeroNotificacaoObrigatorio{notDilNumero}{número do DIEx de notificação de diligências complementares}%
   \CampoObrigatorioRaw{notDilDestinatario}{destinatário da notificação de diligências complementares}%
   \CampoObrigatorioRaw{notDilLocalVista}{local de vista dos autos}%
   \CampoObrigatorioRaw{notDilDescricao}{descrição ou referência das diligências complementares}%

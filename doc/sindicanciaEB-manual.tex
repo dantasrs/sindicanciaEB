@@ -571,6 +571,16 @@ intermédio do comandante (art. 32, § 2º), e o canal \valor{direta} é recusad
 \valor{ar}, \valor{email} e \valor{edital-dou} só valem em dano ao erário
 (EB10-IG-13.002, art. 8º, §§ 2º e 3º).
 
+\comando{\notificacaoTipo}{\marg{diex\textbar oficio}}
+Para quem vai a notificação: \valor{diex}, para um militar (o padrão), ou \valor{oficio}, para pessoa
+ou órgão externo. Define o cabeçalho da notificação prévia, de novo sindicado, de diligências
+complementares, de vista para alegações finais e da solução, e qual contador usa o número em branco
+(\verb|\proximoDiex| ou \verb|\proximoOficio|). Vale só para a peça seguinte: depois dela volta a
+\valor{diex}. Na Notificação do Débito o comando é \cs{notificacaoDebitoTipo}; vazio, mantém o título
+antigo \og NOTIFICAÇÃO Nº\fg. No assistente, a pergunta \og Para quem vai esta notificação?\fg{} já vem
+sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício; entrega direta e por
+intermédio do comandante sugerem DIEx), e o número sugerido segue a sequência de DIEx ou de Ofícios.
+
 \comando{\notificacaoAntecedenciaDiasUteis}{\marg{dias}}
 Antecedência da notificação para diligências; no mínimo três dias úteis (art. 32).
 

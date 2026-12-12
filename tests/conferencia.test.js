@@ -48,6 +48,16 @@ assert.ok(d1 && d2 && of, "faltam campos de série nos modelos");
 const rs = { [d1.id]: "7/2026", [d2.id]: "7/2026", [of.id]: "7/2026" };
 assert.deepStrictEqual(C.conferir(todos, rs, modelos, serieM).filter((i) => i.tipo === "numero").map((i) => i.campoId).sort(), [d1.id, d2.id].sort());
 
+// #79: a série da notificação depende da resposta; o mesmo número em DIEx e em Ofício deixa de ser repetição.
+const serieR = { serieDoCampo: (c, r) => M.SERIES[M.serieDoCampo(c.nome, r, c.inst.chave)] || null };
+const nPrev = M.telas(todos, modelos).filter((t) => t.tipo === "campo");
+const idDe = (chave, nome) => nPrev.find((t) => t.inst.chave === chave && t.campo.nome === nome).id;
+const [nP, nS, tP, tS] = [idDe("notificacaoPrevia", "notificacaoNumero"), idDe("notificacaoSolucao", "notificacaoSolucaoNumero"), idDe("notificacaoPrevia", "notificacaoTipo"), idDe("notificacaoSolucao", "notificacaoTipo")];
+const repetidos = (r) => C.conferir(todos, r, modelos, serieR).filter((i) => i.tipo === "numero").map((i) => i.campoId).sort();
+assert.deepStrictEqual(repetidos({ [nP]: "9/2026", [nS]: "9/2026" }), [nP, nS].sort());
+assert.deepStrictEqual(repetidos({ [nP]: "9/2026", [nS]: "9/2026", [tS]: "oficio" }), []);
+assert.deepStrictEqual(repetidos({ [nP]: "9/2026", [nS]: "9/2026", [tP]: "oficio", [tS]: "oficio" }), [nP, nS].sort());
+
 // A lista de obrigatórios cobre tudo que os modelos exigem e o assistente pergunta.
 const nomes = new Set();
 for (const t of M.telas(todos, modelos)) if (t.tipo === "campo") nomes.add(t.campo.nome);

@@ -45,4 +45,51 @@ r = { [t1.id]: "012/2026", [t2.id]: "" };
 assert.strictEqual(M.numeracao(caso, r, modelos).sugestao[da("prorrogacaoNumero").id].startsWith("013"), true);
 r = { [t1.id]: "s/n", [t2.id]: "s/n" };
 assert.strictEqual(M.numeracao(caso, r, modelos).sugestao[da("prorrogacaoNumero").id], undefined);
+
+// Notificação como DIEx ou Ofício (ticket #79): a série do número segue a resposta; a sugestão da resposta vem do canal.
+const todos = { ...caso, escrivao: "sim", denunciante: "sim", despachos: 1, dano: "sim", extras: [...caso.extras, "complementares", "novoSindicado"] };
+const nt = M.telas(todos, modelos).filter((t) => t.tipo === "campo");
+const NUMS = { notificacaoPrevia: ["notificacaoTipo", "notificacaoNumero"], novoSindicado: ["notificacaoTipo", "notificacaoNovoSindicadoNumero"],
+  complementares: ["notificacaoTipo", "notificacaoDiligenciasNumero"], vista: ["notificacaoTipo", "vistaAlegacoesNumero"],
+  notificacaoSolucao: ["notificacaoTipo", "notificacaoSolucaoNumero"], notificacaoDebito: ["notificacaoDebitoTipo", "notificacaoDebitoNumero"] };
+const campoDe = (chave, nome) => nt.find((t) => t.inst.chave === chave && t.campo.nome === nome);
+for (const [chave, [tipo, numero]] of Object.entries(NUMS)) {
+  const tp = campoDe(chave, tipo), nu = campoDe(chave, numero);
+  assert.ok(tp && nu, chave + ": faltam a pergunta ou o número");
+  assert.ok(nt.indexOf(tp) < nt.indexOf(nu), chave + ": a pergunta vem antes do número");
+  assert.strictEqual(tp.campo.cfg.tipo, "escolha");
+  assert.ok(/Para quem/.test(tp.campo.cfg.rotulo) && !/canal/i.test(JSON.stringify(tp.campo.cfg)), chave + ": rótulo em português simples");
+  assert.deepStrictEqual(tp.campo.cfg.opcoes.map((o) => o[0]), ["diex", "oficio"]);
+  // Sem resposta, vale o padrão antigo (DIEx; Notificação do Débito, série Documento).
+  assert.strictEqual(M.serieDoCampo(numero, {}, chave), chave === "notificacaoDebito" ? "documento" : "diex", chave);
+  assert.strictEqual(M.serieDoCampo(numero, { [tp.id]: "oficio" }, chave), "oficio", chave);
+  assert.strictEqual(M.serieDoCampo(numero, { [tp.id]: "diex" }, chave), "diex", chave);
+  // Sugestão da resposta, pelo canal de entrega.
+  const canal = (k) => ({ [chave + "|notificacaoCanal|0"]: k, "notificacaoPrevia|notificacaoCanal|0": k });
+  for (const [k, esperado] of [["direta", "diex"], ["comandante", "diex"], ["ar", "oficio"], ["email", "oficio"], ["edital-dou", "oficio"]])
+    assert.strictEqual(M.numeracao(todos, canal(k), modelos).sugestao[tp.id], esperado, chave + " " + k);
+  assert.strictEqual(M.valorInicial(tp.campo, {}, M.numeracao(todos, {}, modelos).sugestao), "diex");
+  // Resposta do usuário nunca é trocada pela sugestão.
+  assert.strictEqual(M.numeracao(todos, { ...canal("ar"), [tp.id]: "diex" }, modelos).sugestao[tp.id], undefined);
+}
+// A série do número sugerido segue a resposta: Ofício herda o último ofício, DIEx o último DIEx.
+const pv = campoDe("notificacaoPrevia", "notificacaoNumero"), pvT = campoDe("notificacaoPrevia", "notificacaoTipo");
+const sl = campoDe("notificacaoSolucao", "notificacaoSolucaoNumero"), slT = campoDe("notificacaoSolucao", "notificacaoTipo");
+assert.ok(nt.indexOf(pv) < nt.indexOf(sl));
+const of1 = campoDe("oficio", "oficioNumero");
+assert.ok(nt.indexOf(pv) < nt.indexOf(of1) && nt.indexOf(of1) < nt.indexOf(sl));
+let rr = { [pv.id]: "20/2026", [pvT.id]: "oficio", [of1.id]: "30/2026", [slT.id]: "oficio" };
+assert.strictEqual(M.numeracao(todos, rr, modelos).sugestao[sl.id], "31/2026");
+rr = { ...rr, [slT.id]: "diex" };
+assert.notStrictEqual(M.numeracao(todos, rr, modelos).sugestao[sl.id], "31/2026");
+// O mesmo número em DIEx e em Ofício não é repetição; o campo da pergunta não é número.
+assert.strictEqual(M.serieDoCampo("notificacaoTipo", {}, "notificacaoPrevia"), null);
+// Rascunho antigo, sem a resposta nova, gera o que gerava: DIEx (e título antigo na Notificação do Débito), mesmo com canal por Ofício.
+const gerado = (r) => Object.fromEntries(M.gerar(todos, r, modelos).map((a) => [a.nome, a.texto]));
+const antigo = gerado({ "notificacaoPrevia|notificacaoCanal|0": "comandante" });
+assert.ok(/\\notificacaoTipo\{diex\}/.test(antigo["dados/dados-anexo-i-notificacao-previa1.tex"]));
+assert.ok(/\\notificacaoDebitoTipo\{\}/.test(antigo["dados/dados-dano-erario.tex"]));
+const novo = gerado({ [pvT.id]: "oficio", [campoDe("notificacaoDebito", "notificacaoDebitoTipo").id]: "oficio" });
+assert.ok(/\\notificacaoTipo\{oficio\}/.test(novo["dados/dados-anexo-i-notificacao-previa1.tex"]));
+assert.ok(/\\notificacaoDebitoTipo\{oficio\}/.test(novo["dados/dados-dano-erario.tex"]));
 console.log("numeracao.test.js: ok");

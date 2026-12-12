@@ -29,7 +29,7 @@ compilar() {
   mkdir -p build
   for f in \
     tests/all-models.tex \
-    tests/cenario-sem-sindicado.tex tests/cenario-conversao-sindicado.tex \
+    tests/cenario-sem-sindicado.tex tests/cenario-conversao-sindicado.tex tests/cenario-notificacao-oficio.tex \
     tests/cenario-sumario.tex tests/cenario-sumario-ordinario.tex \
     tests/cenario-sigiloso.tex tests/cenario-inquiricao-especial.tex \
     tests/cenario-flexibilidade.tex tests/cenario-editor-rico.tex tests/cenario-foliacao-manual.tex \
