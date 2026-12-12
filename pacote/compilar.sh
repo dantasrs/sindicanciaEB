@@ -13,6 +13,7 @@ if [ "${1:-}" = --caso ]; then
   trab=$caso/entrada saida=../geradas pasta=geradas
   mkdir -p "$caso/geradas"
 fi
+source "$motor/reparar-atalhos.sh"
 pausar() { [ -n "${SEM_ABRIR:-}" ] || read -r -p "Tecle Enter para fechar." _; }
 
 if [ -n "${USAR_TEX_DO_SISTEMA:-}" ]; then
@@ -24,6 +25,7 @@ else
     *) echo "Sistema sem TeX portátil neste pacote: $(uname -s) $(uname -m)."; pausar; exit 1 ;;
   esac
   bin="$PWD/texlive/bin/$plataforma"
+  [ -d "$bin" ] && { reparar_atalhos "$bin" || { pausar; exit 1; }; }
   if [ ! -x "$bin/lualatex" ]; then
     echo "O TeX portátil não está em texlive/bin/$plataforma. Baixe de novo o pacote do seu sistema."
     pausar; exit 1
