@@ -60,7 +60,8 @@ export TEXLIVE_INSTALL_ENV_NOCHECK=1
 cd "$trabalho"
 if [ $windows = 1 ]; then
   curl -fsSL -o install-tl.zip "$espelho/install-tl.zip"
-  unzip -q install-tl.zip
+  # O Git Bash do runner do Windows não traz unzip; o PowerShell sempre está lá.
+  powershell -NoProfile -Command "Expand-Archive -Force -Path install-tl.zip -DestinationPath ."
   cmd //c "$(cygpath -w install-tl-*/install-tl-windows.bat)" -no-gui -no-interaction \
     -repository "$espelho" -profile "$(cygpath -w perfil)"
   tlmgr() { cmd //c "$(cygpath -w "$destino/bin/windows/tlmgr.bat")" "$@"; }
