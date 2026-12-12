@@ -198,7 +198,7 @@
     m.push("% ============================================================",
       "% MAIN DA SINDICÂNCIA, gerado pelo assistente (ferramentas/assistente.html)",
       "% As peças estão na ordem do rito. Para não gerar uma peça, comente as linhas dela com %.",
-      "% Compile na raiz do projeto: latexmk -lualatex main.tex",
+      "% Para gerar o PDF, dê dois cliques no atalho de compilação do pacote.",
       "% ============================================================", "",
       "\\documentclass{sindicancia}", "\\input{dados/dados-sindicancia.tex}", "\\InputIfFileExists{dados/controle-expedientes.tex}{}{}");
     if (caso.dano === "sim") m.push("\\input{dados/dados-dano-erario.tex}");

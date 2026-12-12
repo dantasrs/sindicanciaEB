@@ -219,11 +219,15 @@ function telaFim() {
   return [el("h2", { textContent: "Pronto para gerar os arquivos" }),
     el("p", { textContent: pendentes ? pendentes + " pergunta(s) ficaram sem resposta. Você pode gerar assim mesmo: a compilação aponta os campos obrigatórios que faltarem." : "Todas as perguntas foram respondidas." }),
     el("ol", { className: "passos" },
-      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com o main.tex e a pasta dados/." }),
-      el("li", { textContent: "Extraia o .zip na pasta da sua cópia privada do projeto, substituindo os arquivos." }),
-      el("li", { textContent: "Coloque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf..." }),
-      el("li", { textContent: "Compile na pasta do projeto: latexmk -lualatex main.tex" }),
-      el("li", { textContent: "Além do main.pdf com os autos completos, cada peça sai num PDF próprio na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
+      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso." }),
+      el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
+      el("li", { textContent: "Coloque os PDFs das juntadas na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." }),
+      el("li", { textContent: "Na pasta principal do pacote, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
+      el("ul", {},
+        el("li", { textContent: "Windows: compilar.bat" }),
+        el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
+        el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
+      el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
       el("li", { textContent: "Salve também o rascunho, para continuar depois sem perder as respostas." })),
     el("div", { className: "acoes" }, gerar)];
 }
@@ -252,7 +256,7 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
 });
 function baixarZip() {
   const arquivos = M.gerar(caso, respostas, modelos);
-  arquivos.push({ nome: "LEIA-ME.txt", texto: "Extraia este .zip na pasta do projeto sindicanciaEB (cópia privada), substituindo os arquivos.\nDepois compile: latexmk -lualatex main.tex\nOs PDFs das juntadas vão em documentos/docjuntada1.pdf, docjuntada2.pdf...\n" });
+  arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
   baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
 }
 document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); baixarZip(); });
