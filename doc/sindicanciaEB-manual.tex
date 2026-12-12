@@ -36,7 +36,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 3.2.0.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 3.2.1.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -156,14 +156,36 @@ sozinha; se der errado, uma janela explica o erro em português e fica aberta (v
 \item Pronto: os PDFs ficam na pasta \texttt{geradas} do caso. \texttt{main.pdf} reúne os autos
 completos e há um PDF para cada peça, como \texttt{01\_capa.pdf}.
 \item Para a peça seguinte, volte ao assistente e clique em \textbf{Escolher a peça}, no roteiro
-à esquerda. Se a peça se repete (outra testemunha, outra juntada), use \textbf{Nova peça deste
-tipo}, na tela de conferência.
+à esquerda. Se a peça se repete (outra testemunha, outra juntada), veja a seção~\ref{sec:outra}.
 \end{enumerate}
 
 Se a juntada pedir um documento, escolha o PDF dele na própria etapa da juntada. Ele não fica
 guardado no salvamento automático: se fechar a página antes de gravar, escolha o arquivo de novo.
 
 % ====================================================================
+\section{Repetir uma peça: juntada, despacho e testemunha}\label{sec:outra}
+
+Juntada de documentos, despacho e testemunha podem aparecer mais de uma vez na mesma sindicância.
+Na tela \textbf{Qual peça você vai fazer agora?}, ao lado dessas peças aparece quantas já existem
+no caso (por exemplo, \textbf{2 no caso}).
+
+\begin{enumerate}
+\item Ache a peça na lista e olhe o botão \textbf{Adicionar outra} ao lado dela. Ele só aparece
+quando já existe ao menos uma.
+\item Clique em \textbf{Adicionar outra}. O assistente cria a seguinte e já abre as perguntas dela;
+as anteriores ficam como estavam.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{imagens/tela-adicionar-outra.png}\\[2pt]
+{\small A lista com a quantidade de cada peça e o botão \textbf{Adicionar outra}.}
+\end{minipage}\par\medskip
+\item Se você escolher o caminho completo (\textbf{Percorrer todas as peças em sequência}), o
+assistente pergunta de antemão quantas juntadas e quantos despachos você prevê. Depois, a lista
+mostra esses números.
+\end{enumerate}
+
+Ao clicar no nome de uma peça que se repete, o assistente reabre sempre a última delas. Para mexer
+numa anterior, por enquanto, é preciso refazê-la pela última.
+
 \section{Posto, nome e nome de guerra}\label{sec:posto-nome}
 
 O assistente pergunta o posto e o nome de cada pessoa: autoridade, sindicante, sindicado, escrivão,
@@ -612,7 +634,9 @@ Pode ser usado só com o teclado (\texttt{Tab}, \texttt{Enter}) e tem cores pró
 Dentro do caso, a tela \emph{Qual peça você vai fazer agora?} lista as peças por fase do rito, cada uma
 marcada \emph{Feita} ou \emph{Não feita}. Escolha qualquer uma: não é preciso ter feito as anteriores aqui (se
 faltarem, o assistente avisa e continua). Quem prefere o caminho completo usa o botão no fim da página, que
-segue o rito do começo ao fim.
+segue o rito do começo ao fim. Nas peças que se repetem, \texttt{seletor()} devolve também
+\texttt{repete} e \texttt{quantas} (a mesma conta de \texttt{instancias}); o botão \emph{Adicionar outra}
+chama \texttt{escolher} e \texttt{novaPeca}, sem tocar nas repetições anteriores.
 
 \paragraph{Dados e marcos do caso.} Os dados que quase toda peça usa (autoridade, sindicante, sindicado, OM,
 NUP, portaria e objeto) ficam numa ficha única, \emph{Dados do caso}: preencha uma vez e corrija quando quiser;

@@ -619,7 +619,7 @@
   const postoDaTela = (opcao, texto) => (opcao === "civil" ? "" : opcao === "outro" ? String(texto || "").trim() : opcao);
   const postoParaTela = (v) => (v === undefined ? { opcao: undefined, texto: "" } : v === "" ? { opcao: "civil", texto: "" } : POSTOS.includes(v) ? { opcao: v, texto: "" } : { opcao: "outro", texto: v });
 
-  const VERSAO = "3.2.0";   // gravada no arquivo do caso
+  const VERSAO = "3.2.1";   // gravada no arquivo do caso
   const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
