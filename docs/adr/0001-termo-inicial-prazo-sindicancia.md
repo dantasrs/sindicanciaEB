@@ -1,5 +1,7 @@
 # ADR 0001 — Termo inicial do prazo da sindicância
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 02/12/2026
 - **Status:** aceito
 - **Issues:** #8, #9

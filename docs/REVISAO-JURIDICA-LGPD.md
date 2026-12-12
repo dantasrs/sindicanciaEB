@@ -1,5 +1,7 @@
 # Revisão técnica do termo médico sob a perspectiva da LGPD
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 ## Status da revisão
 
 Esta é uma revisão técnica e documental. **Não constitui parecer jurídico nem aprovação institucional.** Antes do uso real, o texto deve ser validado pelo setor jurídico, pelo encarregado de dados e, quando aplicável, pela autoridade de saúde competente da organização militar.

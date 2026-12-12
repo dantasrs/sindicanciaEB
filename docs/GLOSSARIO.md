@@ -1,5 +1,7 @@
 # Glossário
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 Termos da EB10-IG-09.001 (2ª ed., 2024) e como o projeto os representa. Os artigos são das EB10-IG-09.001, salvo indicação. Para a regra completa, leia a norma em `bases/`.
 
 ## Participantes

@@ -1,19 +1,40 @@
-# Sindicância EB em LaTeX
+# sindicanciaEB
 
-[![Compilação LaTeX](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml/badge.svg)](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml)
 [![Licença AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue.svg)](LICENSE)
 [![Última versão](https://img.shields.io/github/v/release/dantasrs/sindicanciaEB)](https://github.com/dantasrs/sindicanciaEB/releases/latest)
 
-Modelos em LaTeX para produzir e padronizar peças de sindicância no âmbito do Exército Brasileiro, com base nos anexos da **EB10-IG-09.001 (2ª edição, 2024)**.
-
-O projeto separa o conteúdo da formatação: o usuário preenche arquivos simples na pasta `dados/`, escolhe as peças no `main.tex` e compila um PDF. Não é necessário alterar os modelos nem a classe LaTeX para o uso normal.
-
-[Consultar o PDF demonstrativo completo](https://github.com/dantasrs/sindicanciaEB/releases/latest/download/sindicanciaEB-demo.pdf), produzido somente com dados fictícios e com um exemplo de cada anexo, do A ao AA.
+Programa para preparar as peças de uma sindicância do Exército Brasileiro (anexos A a AA da EB10-IG-09.001, 2ª edição, 2024, e a EB10-IG-13.002). Você responde a perguntas, uma por vez, e ele monta os documentos prontos para conferir, imprimir e assinar. Funciona sem internet, e nada do que você digita sai do seu computador.
 
 > [!IMPORTANT]
 > Este é um projeto independente e não oficial. Ele auxilia na preparação material dos documentos, mas não substitui a norma vigente, a orientação da autoridade competente nem a revisão jurídica e administrativa de cada caso.
 
-O **manual do usuário** (`sindicanciaEB-manual.pdf`, anexado a cada [release](https://github.com/dantasrs/sindicanciaEB/releases/latest); fonte em `doc/sindicanciaEB-manual.tex`) documenta cada comando, os valores aceitos, o artigo da norma correspondente e as mensagens de erro.
+![Tela do assistente com a escolha da próxima peça](doc/imagens/tela-seletor.png)
+
+## Para quem vai usar
+
+### Onde baixar
+
+Na página de [versões](https://github.com/dantasrs/sindicanciaEB/releases/latest), baixe o arquivo do seu sistema: `sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` ou `sindicanciaEB-linux.zip`. Não é preciso instalar nada. Nessa mesma página há um PDF de exemplo, só com dados fictícios, e o manual.
+
+### Três passos para começar
+
+1. Extraia o arquivo numa pasta sua, fora de pastas compartilhadas: ela vai guardar os dados do caso.
+2. Dê dois cliques em `ABRIR-ASSISTENTE.html` e responda às perguntas. No fim, no Chrome ou no Edge, ele cria a pasta do caso ao lado da pasta do programa e grava os arquivos nela; em outros navegadores, baixa um arquivo .zip para você extrair ao lado da pasta do programa.
+3. Dê dois cliques no atalho do seu sistema (`compilar.bat`, `compilar.command` ou `compilar.sh`), dentro da pasta do caso. O PDF dos autos aparece na pasta `geradas` do caso, com um PDF para cada peça.
+
+Os detalhes, tarefa por tarefa, estão no manual (`sindicanciaEB-manual.pdf`). O `LEIA-ME.txt`, dentro do pacote, resume o começo.
+
+### Cuidado com os dados
+
+Use dados reais só numa cópia sua e privada. Não publique nomes, documentos, depoimentos nem PDFs do caso, e confira o PDF final antes de imprimir, assinar ou encaminhar. A responsabilidade pela conferência é sua.
+
+## Parte técnica
+
+Daqui em diante o texto é para quem mantém ou adapta o projeto: estrutura, testes, integração contínua e licença. Quem só vai usar o programa pode parar aqui.
+
+[![Testes automáticos](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml/badge.svg)](https://github.com/dantasrs/sindicanciaEB/actions/workflows/latex.yml)
+
+O projeto separa o conteúdo da formatação: arquivos simples em `dados/`, peças escolhidas em `main.tex` e um PDF compilado com LuaLaTeX. O **manual** (`sindicanciaEB-manual.pdf`, anexado a cada [release](https://github.com/dantasrs/sindicanciaEB/releases/latest); fonte em `doc/sindicanciaEB-manual.tex`) tem a Parte I, para o usuário, e a Parte II, técnica: cada comando, os valores aceitos, o artigo da norma e as mensagens de erro. O [PDF demonstrativo completo](https://github.com/dantasrs/sindicanciaEB/releases/latest/download/sindicanciaEB-demo.pdf) traz um exemplo de cada anexo, do A ao AA.
 
 Consulte também o [mapa de conformidade e aplicabilidade](docs/CONFORMIDADE-EB10-IG-09.001.md), o [glossário](docs/GLOSSARIO.md) e as [decisões de interpretação da norma](docs/adr/).
 As incompatibilidades e orientações de migração de cada versão estão no [histórico de versões](CHANGELOG.md).
