@@ -17,6 +17,7 @@
   }
 
   // arquivos: [{nome: "dados/x.tex", texto: "..."} ou {nome, bytes: Uint8Array}] -> Uint8Array do .zip
+  // Permissões Unix em modo (padrão 0o100644; 0o100755 executável; 0o40755 para pasta "x/"): o macOS e o Linux respeitam ao extrair.
   function criarZip(arquivos, data = new Date()) {
     const enc = new TextEncoder();
     const hora = (data.getHours() << 11) | (data.getMinutes() << 5) | (data.getSeconds() >> 1);
@@ -24,7 +25,7 @@
     const locais = [], centrais = [];
     let deslocamento = 0;
     for (const a of arquivos) {
-      const nome = enc.encode(a.nome), dados = a.bytes || enc.encode(a.texto), crc = crc32(dados);
+      const nome = enc.encode(a.nome), dados = a.bytes || enc.encode(a.texto || ""), crc = crc32(dados);
       const loc = new DataView(new ArrayBuffer(30));
       loc.setUint32(0, 0x04034b50, true); loc.setUint16(4, 20, true); loc.setUint16(6, 0x0800, true);
       loc.setUint16(10, hora, true); loc.setUint16(12, dia, true); loc.setUint32(14, crc, true);
@@ -33,6 +34,7 @@
       cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
       cen.setUint16(12, hora, true); cen.setUint16(14, dia, true); cen.setUint32(16, crc, true);
       cen.setUint32(20, dados.length, true); cen.setUint32(24, dados.length, true); cen.setUint16(28, nome.length, true);
+      cen.setUint16(4, (3 << 8) | 20, true); cen.setUint32(38, ((a.modo || 0o100644) << 16) >>> 0, true);
       cen.setUint32(42, deslocamento, true);
       locais.push(new Uint8Array(loc.buffer), nome, dados);
       centrais.push(new Uint8Array(cen.buffer), nome);

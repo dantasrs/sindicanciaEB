@@ -65,6 +65,13 @@
     return b && new TextDecoder().decode(b);
   }
 
+  // Nomes dos arquivos em assinadas/ (só leitura; sem a pasta, lista vazia).
+  async function listarAssinadas(pastaCaso) {
+    const d = await pasta(pastaCaso, ["assinadas"], false), nomes = [];
+    if (d) for await (const [n, h] of d.entries()) if (h.kind !== "directory") nomes.push(n);
+    return nomes;
+  }
+
   // Grava a entrada, os atalhos (extras) e, por último, o caso.json. Só cria e substitui; nunca apaga,
   // e recusa qualquer nome que caia em assinadas/ (o motor nunca grava ali).
   async function gravarCaso(pastaCaso, entrada, textoCaso, extras = []) {
@@ -74,10 +81,26 @@
     await gravar(pastaCaso, [...todos, { nome: "caso.json", texto: textoCaso }]);
   }
 
-  // Cria a pasta do caso dentro da pasta mãe (que precisa ter o motor). Nunca reaproveita uma pasta que já tem caso.
-  async function criarCaso(mae, nome, entrada, textoCaso) {
+  function nomeDoCaso(nome) {
     nome = String(nome || "").trim();
     if (!nome || nome === "." || nome === ".." || /[\\/:*?"<>|]/.test(nome)) throw falha("NomeInvalido", "Escolha outro nome para a pasta do caso: não use barras nem os sinais : * ? \" < > |.");
+    return nome;
+  }
+
+  // Mesma estrutura de criarCaso, como lista de arquivos para o .zip (navegadores sem acesso a pasta).
+  // atalhos: {"compilar.sh": texto, ...}. Pastas vazias entram como "x/"; .sh e .command levam o bit de execução.
+  function arquivosDoCaso(nome, entrada, textoCaso, atalhos) {
+    nome = nomeDoCaso(nome);
+    const dir = (n) => ({ nome: nome + "/" + n + "/", texto: "", modo: 0o40755 });
+    return [dir("geradas"), dir("assinadas"), dir("assinadas/antigos"),
+      ...entrada.map((a) => ({ ...a, nome: nome + "/entrada/" + a.nome })),
+      ...Object.entries(atalhos).map(([n, texto]) => ({ nome: nome + "/" + n, texto, modo: /\.(sh|command)$/.test(n) ? 0o100755 : 0o100644 })),
+      { nome: nome + "/caso.json", texto: textoCaso }];
+  }
+
+  // Cria a pasta do caso dentro da pasta mãe (que precisa ter o motor). Nunca reaproveita uma pasta que já tem caso.
+  async function criarCaso(mae, nome, entrada, textoCaso) {
+    nome = nomeDoCaso(nome);
     const { atalhos } = await motorAoLado(mae);
     if (await existe(mae, "getDirectoryHandle", nome)) throw falha("CasoExistente", "Já existe uma pasta chamada \"" + nome + "\" aí. Escolha outro nome para este caso, ou abra a pasta existente. Nada foi gravado.");
     const pastaCaso = await mae.getDirectoryHandle(nome, { create: true });
@@ -98,7 +121,7 @@
     return "Não foi possível gravar os arquivos nesta pasta (o disco pode estar cheio, ou algum arquivo estar aberto em outro programa). Feche os outros programas e tente de novo, ou baixe o .zip.";
   }
 
-  const api = { pareceRaiz, existentes, gravar, motorAoLado, lerCaso, gravarCaso, criarCaso, mensagemErro };
+  const api = { pareceRaiz, existentes, gravar, motorAoLado, lerCaso, listarAssinadas, gravarCaso, criarCaso, arquivosDoCaso, mensagemErro };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Gravacao = api;
 })(this);
