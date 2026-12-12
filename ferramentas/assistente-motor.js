@@ -378,7 +378,7 @@
     if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
     const ordem = {}, porChave = {};
     instancias(caso).forEach((i, n) => { porChave[i.chave] = i; ordem[i.chave] = n; });
-    const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);
+    const ehEscolhaValida = (v) => tipo !== "escolha" || c.cfg.posto || (c.cfg.opcoes || []).some((o) => o[0] === v);
     let achado = null, rank = -1;
     for (const id of Object.keys(respostas)) {
       const [chave, nome] = id.split("|");
@@ -612,8 +612,13 @@
     return saida;
   }
 
+  // Posto na tela <-> texto gravado (que é o impresso). "" = civil; o que não coincide com uma opção (caso antigo) abre como "outro".
+  const POSTOS = R.OPCOES_POSTO.map((o) => o[0]).filter((v) => v !== "civil" && v !== "outro");
+  const postoDaTela = (opcao, texto) => (opcao === "civil" ? "" : opcao === "outro" ? String(texto || "").trim() : opcao);
+  const postoParaTela = (v) => (v === undefined ? { opcao: undefined, texto: "" } : v === "" ? { opcao: "civil", texto: "" } : POSTOS.includes(v) ? { opcao: v, texto: "" } : { opcao: "outro", texto: v });
+
   const VERSAO = "3.1.2";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
