@@ -67,6 +67,14 @@ async function main() {
     await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "gerais" })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
     await irPara("gerais|sindicadoNome|0");
     await foto("tela-dados-do-caso.png");              // 5. dados do caso
+    // 5b. posto em lista (a lista nativa não aparece em captura sem janela: mostra-se como caixa de seleção aberta) e nome de guerra.
+    const comGuerra = JSON.stringify(Object.fromEntries(Object.entries({ ...gerais, sindicanteNome: "Beltrano Cicrano Exemplo", sindicantePosto: "Cap", sindicanteNomeGuerra: "Cicrano" }).map(([k, v]) => ["gerais|" + k + "|0", v])));
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "gerais" })}, respostas: ${comGuerra}, tela: null }), 0`);
+    await irPara("gerais|sindicantePosto|0");
+    await js(`(() => { const l = document.getElementById("campo"); l.size = 21; l.scrollTop = 0; })(), 0`);
+    await foto("tela-seletor-posto.png");              // posto escolhido numa lista
+    await irPara("gerais|sindicanteNomeGuerra|0");
+    await foto("tela-nome-de-guerra.png");             // campo opcional "Nome de guerra"
     await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
     await irPara("fim");
     await foto("tela-conferencia.png");                // 6. conferência, com pontos a corrigir
