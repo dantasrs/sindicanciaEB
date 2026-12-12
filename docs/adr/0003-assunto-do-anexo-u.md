@@ -1,5 +1,7 @@
 # ADR 0003 — Assunto do Anexo U (vista para alegações finais)
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 02/12/2026
 - **Status:** aceito
 - **Issue:** #13

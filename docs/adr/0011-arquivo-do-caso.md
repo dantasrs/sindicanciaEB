@@ -1,5 +1,7 @@
 # ADR 0011 — Arquivo do caso, e não planilha nem programa com interface gráfica
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 12/12/2026
 - **Status:** aceito
 - **Issue:** #94 (spec #86)

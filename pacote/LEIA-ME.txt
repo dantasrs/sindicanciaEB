@@ -6,38 +6,41 @@ Baixe o pacote do seu sistema: sindicanciaEB-windows.zip, sindicanciaEB-macos.zi
 
 COMO USAR
 
-1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela vai guardar os dados reais do caso.
+1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela é o programa, e o caso fica numa
+   pasta ao lado dela.
 
-2. Dê dois cliques em ABRIR-ASSISTENTE.html e responda às perguntas, uma por vez.
-   No Chrome ou no Edge, no fim ele grava os arquivos direto nesta pasta (e avisa antes de substituir).
-   Em outros navegadores, baixa um arquivo .zip: extraia-o aqui, substituindo os arquivos.
+2. Dê dois cliques em ABRIR-ASSISTENTE.html e responda às perguntas, uma peça por vez.
+   No Chrome ou no Edge, no fim ele cria a pasta do caso ao lado desta e grava os arquivos nela
+   (e avisa antes de substituir). Em outros navegadores, baixa um arquivo .zip: extraia-o ao lado
+   desta pasta.
    O assistente guarda o caso sozinho, só neste navegador e neste computador, mas não guarda os PDFs
    que você anexa. Para continuar em outro computador, use "Baixar arquivo do caso" e, depois, "Abrir caso".
 
-3. Se não anexou os PDFs no assistente, coloque-os na pasta documentos/ com os nomes
-   docjuntada1.pdf, docjuntada2.pdf...
+3. Se não anexou os PDFs no assistente, coloque-os na pasta documentos/, dentro da pasta entrada/ do caso,
+   com os nomes docjuntada1.pdf, docjuntada2.pdf...
 
-4. Gere o PDF:
-   - Windows: dois cliques em compilar.bat
-   - macOS:   dois cliques em compilar.command. Na primeira vez o macOS bloqueia, porque o
+4. Gere o PDF: abra a pasta do caso e dê dois cliques no atalho do seu sistema.
+   - Windows: compilar.bat
+   - macOS:   compilar.command. Na primeira vez o macOS bloqueia, porque o
               arquivo não é assinado pela Apple: clique com o botão direito no arquivo,
               escolha Abrir e confirme (no macOS 15 ou mais novo: Ajustes do Sistema >
               Privacidade e Segurança > Abrir Mesmo Assim). Depois disso, dois cliques bastam.
-   - Linux:   dois cliques em compilar.sh e escolha Executar (se o seu gerenciador de arquivos
+   - Linux:   compilar.sh e escolha Executar (se o seu gerenciador de arquivos
               não executar, veja "Linux" na Parte I do manual).
-   A primeira vez demora um ou dois minutos a mais.
+   A primeira vez demora um ou dois minutos a mais. Quando terminar, a pasta geradas/ abre sozinha.
 
-5. Resultado: main.pdf com os autos completos e, na pasta pecas/, um PDF para cada peça
-   (01-capa.pdf, 02-termo-abertura.pdf...). Confira tudo antes de imprimir e assinar.
+5. Resultado: na pasta geradas/ do caso ficam o main.pdf com os autos completos e um PDF para cada peça
+   (01_capa.pdf, 02_termo_abertura.pdf...). Confira tudo antes de imprimir e assinar. Guarde a peça
+   assinada na pasta assinadas/, com o mesmo nome; o programa nunca altera essa pasta.
+
+6. Para a peça seguinte, volte ao assistente e escolha a peça. A pasta do caso guarda tudo.
 
 MANUAL
 
 Leia o sindicanciaEB-manual.pdf, que vem nesta pasta. A Parte I explica cada tarefa passo a passo.
 A Parte II é a referência técnica: só precisa dela quem for adaptar o programa ou investigar um erro.
 
-SINDICÂNCIA EM PASTA PRÓPRIA (opcional)
+JEITO ANTIGO (ainda funciona)
 
-   Em vez de usar esta pasta como caso, deixe-a como está (troque-a a cada versão) e guarde cada
-   sindicância numa pasta ao lado dela. O assistente cria essa pasta quando você escolhe gravar nela,
-   e o atalho da pasta do caso acha esta sozinho. Os PDFs gerados ficam na pasta geradas/, e a pasta
-   assinadas/ nunca é alterada.
+   Se preferir, use esta própria pasta como caso: os arquivos do assistente vão para ela, o atalho
+   fica nela e os PDFs saem em main.pdf e na pasta pecas/.

@@ -1,5 +1,7 @@
 # Conformidade com a EB10-IG-09.001
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 Este documento descreve como o projeto representa as situações identificadas na Portaria C Ex nº 2.394/2024 e nas EB10-IG-09.001 (2ª edição, 2024). Ele é um mapa técnico de aplicabilidade, não um parecer jurídico.
 
 ## Regime atendido

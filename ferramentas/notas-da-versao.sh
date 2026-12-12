@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Imprime só a seção de uma versão do CHANGELOG (usada pelo fluxo de publicação como texto do release).
-#   bash ferramentas/notas-da-versao.sh <versão ou tag> [arquivo]     ex.: v3.1.0 ou 3.1.0
+#   bash ferramentas/notas-da-versao.sh <versão ou tag> [arquivo]     ex.: v3.1.1 ou 3.1.1
 # A seção vai do título "## X.Y.Z - AAAA-MM-DD" até o título seguinte. Versão ausente ou seção vazia: erro, sem saída.
 set -euo pipefail
 versao="${1:?Uso: notas-da-versao.sh <versão> [arquivo]}"

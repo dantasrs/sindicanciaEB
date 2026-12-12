@@ -1,5 +1,7 @@
 # ADR 0006 — Formato do texto das respostas com editor
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 11/12/2026
 - **Status:** aceito
 - **Issue:** #63 (ticket #69)
