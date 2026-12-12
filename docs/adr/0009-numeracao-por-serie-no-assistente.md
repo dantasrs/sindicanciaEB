@@ -1,5 +1,7 @@
 # ADR 0009 — Numeração por série no assistente
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 11/12/2026
 - **Status:** aceito
 - **Issue:** #76 (spec #63)

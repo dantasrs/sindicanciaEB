@@ -1,5 +1,7 @@
 # ADR 0002 — Texto exemplificativo e conteúdo obrigatório
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 02/12/2026
 - **Status:** aceito
 

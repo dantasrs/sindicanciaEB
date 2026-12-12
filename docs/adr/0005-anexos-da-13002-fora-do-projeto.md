@@ -1,5 +1,7 @@
 # ADR 0005 — Anexos da EB10-IG-13.002 fora do projeto
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 03/12/2026
 - **Status:** aceito
 - **Issue:** #7 (complemento)

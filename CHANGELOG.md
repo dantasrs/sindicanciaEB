@@ -1,5 +1,26 @@
 # Histórico de versões
 
+## 3.1.1 - 2026-12-12
+
+### O que mudou para você
+
+- O manual agora tem duas partes. A Parte I é para quem só vai usar o programa: passo a passo, com imagens das telas do assistente, para começar uma sindicância, fazer cada peça, continuar no dia seguinte, imprimir e assinar, atualizar o programa e saber o que fazer se der erro.
+- A Parte II reúne a referência técnica, só para quem for adaptar o programa ou investigar um problema.
+- O README e o LEIA-ME ficaram mais simples e descrevem o mesmo caminho da Parte I do manual.
+- O texto que acompanha cada versão publicada passa a trazer só as novidades daquela versão.
+- Os documentos técnicos (glossário, conformidade com a norma, revisão de proteção de dados e decisões de projeto) agora avisam, logo na abertura, que são para quem conhece o projeto.
+- O programa em si não mudou: o assistente e as peças funcionam como na versão 3.1.0.
+
+### Detalhe técnico
+
+Versão só de documentação, imagens e testes de documentação; o comportamento do assistente e da classe não muda (`AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.1.1).
+
+- `ferramentas/capturar-telas.sh` refaz as imagens das telas do assistente em `doc/imagens/` com o Chromium, sem janela, e grava a impressão digital dos arquivos do assistente; `tests/documentacao.test.js` falha se o assistente mudou sem regerar as imagens ou se o manual ou o README citam imagem inexistente (#103, #104);
+- manual em duas partes (Parte I do usuário, Parte II técnica) e README e `LEIA-ME.txt` em duas camadas, com teste de jargão na parte do usuário (#105 a #108);
+- `ferramentas/notas-da-versao.sh` extrai do `CHANGELOG.md` só a seção da versão da tag, e o fluxo de publicação a usa como texto do release; `tests/changelog.test.js` confere o formato em duas camadas (#109);
+- `pacote/LEIA-ME.txt` passa a descrever o caso em pasta (PDFs em `geradas/`, nomes `01_capa.pdf`...) e menciona o fluxo antigo em uma frase;
+- frase de abertura nos documentos técnicos de `docs/` e em cada ADR (#110).
+
 ## 3.1.0 - 2026-12-12
 
 ### O que mudou para você

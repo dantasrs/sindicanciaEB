@@ -1,5 +1,7 @@
 # ADR 0004 — Relatório e solução em sindicância de dano ao erário
 
+_Documento técnico, para quem conhece o projeto. Quem vai só usar o programa deve começar pela Parte I do manual._
+
 - **Data:** 02/12/2026
 - **Status:** aceito
 - **Issue:** #7
