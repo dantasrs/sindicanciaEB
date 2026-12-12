@@ -27,6 +27,14 @@ fi
 for n in 'JOÃO ÂNTUNES LOPES' 'ÉRICA MÜLLER SOUZA' "ANA ÇELINA D'ÁVILA" 'ÚRSULA ÇOSTA RAMOS'; do
   grep -aFxq -- "ASSINATURA[\\textbf {$n}]" "$log" || { echo "::error ::Assinatura sem o nome inteiro em negrito: $n"; ok=1; }
 done
+# Termo de prontuário (titular = sindicado, com nome de guerra): o corpo destaca só o nome de guerra e a assinatura traz o nome inteiro em um \textbf.
+# O negrito externo no modelo apagaria o destaque, então o fonte também não pode ter \textbf em volta de \nomeGuerra.
+trecho=$(awk -v m='MODELO[termo-consentimento-prontuario]' '$0==m{f=1;next} /^MODELO\[/{f=0} f' build/cenario-nome-guerra.log)
+echo "$trecho" | grep -aFxq -- 'NOME[ÉRICA \textbf {MÜLLER} SOUZA]' || { echo "::error ::Termo de prontuário sem o destaque só no nome de guerra no corpo"; ok=1; }
+echo "$trecho" | grep -aFxq -- 'ASSINATURA[\textbf {ÉRICA MÜLLER SOUZA}]' || { echo "::error ::Termo de prontuário sem o nome inteiro em um \\textbf na assinatura"; ok=1; }
+if grep -n 'textbf{[^}]*nomeGuerra' modelos/termo-consentimento-prontuario.tex; then
+  echo "::error ::Negrito externo em volta de \\nomeGuerra no termo de prontuário (linha acima)."; ok=1
+fi
 # Casos de borda: \nomeGuerra{nome}{guerra}.
 b=build/cenario-nome-guerra-borda.log
 borda() { grep -aFxq -- "BORDA[$1][$2]" "$b" || { echo "::error ::Borda '$1' diferente do esperado: $2"; grep -a "^BORDA\[$1\]" "$b"; ok=1; }; }
