@@ -569,12 +569,12 @@ document.getElementById("abrir").addEventListener("change", async (e) => {
 const marcarFeitas = () => { M.marcarFeitas(caso, respostas, modelos); alterado = true; };
 const arquivosGerados = () => Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
 function resultado(texto) {
-  const r = document.getElementById("resultado-gravacao");
+  const r = document.getElementById("resultado-gravacao") || document.getElementById("resultado-inicio");
   if (r) { r.textContent = texto; r.focus(); } else alert(texto);
 }
 // Chrome e Edge: grava o caso na pasta dele (criada na primeira vez; depois, sempre a mesma).
-const textoDoCaso = () => JSON.stringify({ ...JSON.parse(Arm.serializar(estado(), 1, M.VERSAO)), versaoMotor }, null, 1);
-async function gravarNaPasta() {
+const textoDoCaso = () => Arm.textoCaso(estado(), M.VERSAO, versaoMotor);
+async function gravarNaPasta(migrando) {
   lerAtual();
   try {
     let n;
@@ -589,7 +589,7 @@ async function gravarNaPasta() {
       n = arquivosGerados();
       pastaCaso = await Gravacao.criarCaso(mae, nome, n, textoDoCaso());
     }
-    marcarFeitas();
+    if (!migrando) marcarFeitas();   // migrar só muda o lugar do caso: nenhuma peça passa a feita
     pdfsPendentes = false; alterado = false;
     resultado("Caso gravado na pasta \"" + pastaCaso.name + "\" (" + n.length + " arquivos). Agora dê dois cliques no atalho que monta o PDF, dentro dessa pasta.");
   } catch (e) { resultado(Gravacao.mensagemErro(e)); }
@@ -625,6 +625,13 @@ function desenharInicio() {
   abrir.addEventListener("click", () => document.getElementById("abrir").click());
   const pastaBtn = el("button", { type: "button", className: "botao secundario", textContent: "Abrir pasta do caso" });
   pastaBtn.addEventListener("click", abrirPasta);
+  // Caso da v3.0.0, salvo só no navegador: oferece gravá-lo numa pasta, sem redigitar nada.
+  const migrar = el("button", { type: "button", className: "botao", textContent: "Gravar este caso numa pasta" });
+  migrar.addEventListener("click", async () => {
+    caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela);
+    await gravarNaPasta(true);
+    if (pastaCaso) { inicio = false; reconstruir(salvo.tela); desenhar(); }
+  });
   const nova = el("button", { type: "button", className: "botao secundario", textContent: "Nova sindicância" });
   nova.addEventListener("click", () => {
     if (salvo && !confirm("Uma nova sindicância substitui o caso salvo neste navegador. Se ainda não baixou o arquivo do caso, as respostas serão perdidas. Continuar?")) return;
@@ -632,8 +639,8 @@ function desenharInicio() {
   });
   main.onkeydown = main.oninput = main.onchange = null;
   main.replaceChildren(el("h2", { textContent: "Por onde quer começar?" }),
-    el("p", { className: "ajuda", textContent: salvo ? "Há um caso salvo neste navegador. Você pode continuar de onde parou, abrir um arquivo do caso baixado antes ou começar outro." : "Não há caso salvo neste navegador. Abra um arquivo do caso baixado antes ou comece uma nova sindicância." }),
-    el("div", { className: "acoes" }, continuar, ...(window.showDirectoryPicker ? [pastaBtn] : []), abrir, nova),
+    el("p", { className: "ajuda", textContent: salvo ? "Há um caso salvo neste navegador. Você pode continuar de onde parou, gravá-lo numa pasta (Chrome e Edge; nada é redigitado), abrir um arquivo do caso baixado antes ou começar outro." : "Não há caso salvo neste navegador. Abra um arquivo do caso baixado antes ou comece uma nova sindicância." }),
+    el("div", { className: "acoes" }, continuar, ...(salvo && window.showDirectoryPicker ? [migrar] : []), ...(window.showDirectoryPicker ? [pastaBtn] : []), abrir, nova),
     el("p", { id: "resultado-inicio", role: "status", tabIndex: -1 }));
   (salvo ? continuar : nova).focus();
 }
