@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Nada sai do computador: a página não acessa a rede nem guarda dados no navegador. -->
+<!-- Nada sai do computador: a página não acessa a rede. O caso é salvo só no armazenamento deste navegador (localStorage) e some quando o usuário clica em "Apagar dados salvos neste navegador" ou limpa os dados do navegador; a cópia de segurança (.json) é baixada pelo próprio usuário. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:">
 <title>sindicanciaEB · assistente da sindicância</title>
 <style>
-  :root { --borda: #c9ced6; --fundo: #f4f6f8; --cartao: #fff; --texto: #1d2430; --suave: #5b6575; --destaque: #1f5fbf; --ok: #2e7d32; }
+  :root { --borda: #c9ced6; --fundo: #f4f6f8; --cartao: #fff; --texto: #1d2430; --suave: #5b6575; --destaque: #1f5fbf; --ok: #2e7d32; --sobre: #fff; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) {
-    :root { --borda: #39414e; --fundo: #12161b; --cartao: #1a1f26; --texto: #e6e9ee; --suave: #9aa4b3; --destaque: #7fb0ff; --ok: #7cc47f; }
+    :root { --borda: #39414e; --fundo: #12161b; --cartao: #1a1f26; --texto: #e6e9ee; --suave: #9aa4b3; --destaque: #7fb0ff; --ok: #7cc47f; --sobre: #0d1420; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
@@ -22,9 +22,9 @@
   nav h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 1rem 0 .3rem; }
   nav button { display: flex; gap: .4rem; width: 100%; text-align: left; padding: .3rem .5rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
   nav button:hover { background: var(--cartao); }
-  nav button[aria-current="step"] { background: var(--destaque); color: #fff; }
+  nav button[aria-current="step"] { background: var(--destaque); color: var(--sobre); }
   nav .feito::before { content: "✓"; color: var(--ok); } nav .pendente::before { content: "○"; color: var(--suave); }
-  nav button[aria-current="step"]::before { color: #fff; }
+  nav button[aria-current="step"]::before { color: var(--sobre); }
   main { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 1.6rem 2rem; min-height: 60vh; }
   .etapa { font-size: .85rem; color: var(--suave); margin: 0 0 .3rem; }
   main h2 { font-size: 1.35rem; margin: 0 0 .6rem; line-height: 1.3; }
@@ -33,17 +33,39 @@
   input[type=text], input[type=number], input[type=date], input[type=time], textarea { width: 100%; padding: .55rem .65rem; border: 1px solid var(--borda); border-radius: 6px; font: inherit; background: var(--cartao); color: var(--texto); }
   input[type=number], input[type=date], input[type=time] { max-width: 14rem; }
   textarea { min-height: 10rem; resize: vertical; }
+  .barra-editor { display: flex; gap: .3rem; flex-wrap: wrap; margin: 0 0 .4rem; }
+  .barra-editor button { padding: .3rem .6rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--cartao); color: var(--texto); font: inherit; font-size: .88rem; cursor: pointer; }
+  .barra-editor button[aria-pressed="true"] { border-color: var(--destaque); background: var(--fundo); outline: 1px solid var(--destaque); }
+  .contexto { margin: .5rem 0; padding: .5rem .65rem; border-left: 3px solid var(--borda); color: var(--suave); font-size: .92em; }
+.barra-editor button:disabled { opacity: .5; cursor: not-allowed; }
+  .editor { min-height: 10rem; padding: .55rem .65rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--cartao); color: var(--texto); overflow: auto; }
+  .editor p { margin: 0 0 .6rem; } .editor ul, .editor ol { margin: 0 0 .6rem; padding-left: 1.6rem; }
   .opcao { display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .8rem; border: 1px solid var(--borda); border-radius: 6px; margin: 0 0 .5rem; cursor: pointer; }
   .opcao:has(input:checked) { border-color: var(--destaque); outline: 1px solid var(--destaque); }
   .opcao input { margin-top: .3rem; }
   .argumento { margin: 0 0 .7rem; } .argumento span { display: block; font-size: .85rem; color: var(--suave); }
   .acoes { display: flex; gap: .6rem; margin-top: 1.6rem; flex-wrap: wrap; }
-  .botao { padding: .5rem 1rem; border-radius: 6px; border: 1px solid var(--destaque); background: var(--destaque); color: #fff; font: inherit; cursor: pointer; }
+  .botao { padding: .5rem 1rem; border-radius: 6px; border: 1px solid var(--destaque); background: var(--destaque); color: var(--sobre); font: inherit; cursor: pointer; }
   .botao.secundario { background: none; color: var(--destaque); }
   .botao.discreto { border-color: transparent; background: none; color: var(--suave); }
+  fieldset.linhas { border: 1px solid var(--borda); border-radius: 6px; margin: 0 0 1rem; padding: .6rem .8rem; }
+  fieldset.linhas legend { font-weight: 600; padding: 0 .3rem; }
+  .linha-cab { display: flex; gap: .4rem; align-items: center; margin: 0 0 .4rem; flex-wrap: wrap; }
+  .linha-cab input { flex: 1 1 14rem; width: auto; }
+  .botao.pequeno { padding: .3rem .6rem; font-size: .85rem; }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .previa-cabecalho { border: 1px dashed var(--borda); border-radius: 6px; padding: .8rem; text-align: center; font-weight: 700; background: var(--fundo); }
   :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .salvamento { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .4rem 1.2rem; font-size: .85rem; color: var(--suave); background: var(--cartao); border-bottom: 1px solid var(--borda); }
+  .salvamento span { margin-right: auto; }
+  .salvamento #aviso-copia { flex: 1 1 100%; margin: 0; color: var(--texto); }
   .aviso { font-size: .85rem; color: var(--suave); }
   ol.passos li { margin: .3rem 0; }
+  .conferencia h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+  .conferencia ul { list-style: none; padding: 0; margin: 0; }
+  .conferencia li { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; padding: .35rem 0; border-bottom: 1px solid var(--borda); }
+  .conferencia li span { flex: 1 1 18rem; }
+  .sem-pendencias { border-left: 3px solid var(--ok); padding: .5rem .9rem; }
   code { background: var(--fundo); padding: 0 .25rem; border-radius: 3px; }
   @media (max-width: 800px) { .corpo { grid-template-columns: 1fr; } nav { position: static; max-height: none; } }
 </style>
@@ -51,11 +73,16 @@
 <body>
 <header>
   <h1>Assistente da sindicância</h1>
-  <button class="botao secundario" type="button" id="salvar">Salvar rascunho</button>
-  <label class="botao secundario" for="abrir">Abrir rascunho</label>
+  <button class="botao secundario" type="button" id="salvar">Baixar cópia de segurança</button>
+  <label class="botao secundario" for="abrir" tabindex="0" role="button">Abrir cópia de segurança</label>
   <input type="file" id="abrir" accept=".json,application/json" hidden>
-  <button class="botao" type="button" id="gerar">Gerar arquivos (.zip)</button>
+  <button class="botao" type="button" id="gerar">Conferir e gerar arquivos</button>
 </header>
+<div class="salvamento" role="region" aria-label="Salvamento automático">
+  <span>Seu caso é salvo sozinho, só neste navegador e neste computador. Nada é enviado pela internet. <strong id="situacao"></strong></span>
+  <button class="botao discreto" type="button" id="apagar">Apagar dados salvos neste navegador</button>
+  <span id="aviso-copia" role="status"></span>
+</div>
 <div class="progresso" aria-hidden="true"><div id="barra" style="width:0"></div></div>
 <div class="corpo">
   <nav id="roteiro" aria-label="Roteiro da sindicância"></nav>
@@ -65,11 +92,20 @@
 <script src="roteiro.js"></script>
 <script src="modelos-dados.js"></script>
 <script src="assistente-motor.js"></script>
+<script src="conferencia.js"></script>
+<script src="assistente-armazenamento.js"></script>
 <script src="zip.js"></script>
+<script src="anexos.js"></script>
+<script src="gravacao.js"></script>
 <script>
 "use strict";
-const M = AssistenteMotor, modelos = window.MODELOS_DADOS;
+const M = AssistenteMotor, Arm = AssistenteArmazenamento, modelos = window.MODELOS_DADOS;
+let confirmando = false;   // true só enquanto o usuário avança: é aí que um valor sugerido vira resposta
 let caso = {}, respostas = {}, telas = [], pos = 0, alterado = false, lerAtual = () => {};
+const anexos = {};   // PDFs das juntadas, por número: {name, bytes}; ficam só na memória desta página
+// Há PDFs anexados que ainda não foram entregues (.zip gerado ou pasta gravada). O salvamento automático não mexe nisto.
+let pdfsPendentes = false;
+const limparAnexos = () => { for (const k of Object.keys(anexos)) delete anexos[k]; pdfsPendentes = false; };
 
 function reconstruir(idAtual) {
   telas = M.telas(caso, modelos);
@@ -95,7 +131,7 @@ function desenharRoteiro() {
     if (t.tipo === "etapa" && grupo === null) { grupo = 1; itens.push(el("h2", { textContent: "Peças, na ordem do rito" })); }
     const campos = telas.filter((x) => x.tipo === "campo" && x.inst === t.inst);
     const feito = t.tipo === "decisao" ? respondida(t) : t.tipo === "etapa" ? campos.length > 0 && campos.every(respondida) : false;
-    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Gerar os arquivos";
+    const texto = t.tipo === "decisao" ? t.decisao.pergunta : t.tipo === "etapa" ? (t.inst.etapa.anexo ? t.inst.etapa.anexo + " · " : "") + t.inst.titulo : "Conferência e geração dos arquivos";
     const atual = telas[pos] && (telas[pos] === t || (telas[pos].inst && telas[pos].inst === t.inst && t.tipo === "etapa"));
     const b = el("button", { type: "button", className: feito ? "feito" : "pendente", textContent: texto });
     if (atual) b.setAttribute("aria-current", "step");
@@ -106,8 +142,92 @@ function desenharRoteiro() {
   document.getElementById("barra").style.width = Math.round(100 * pos / Math.max(1, telas.length - 1)) + "%";
 }
 
+// ---------------- Editor de texto (campos de texto longo) ----------------
+function criarEditor(valor, modo, idRotulo, contexto) {
+  const bloco = modo === "bloco";
+  const ed = el("div", { className: "editor", contentEditable: "true", tabIndex: 0 });
+  ed.setAttribute("role", "textbox"); ed.setAttribute("aria-multiline", "true"); ed.setAttribute("aria-labelledby", idRotulo);
+  const runsDom = (runs, pai) => runs.forEach((r) => {
+    let n = document.createTextNode(r.s);
+    for (const [on, tag] of [[r.u, "u"], [r.i, "i"], [r.b, "b"]]) if (on) { const x = document.createElement(tag); x.append(n); n = x; }
+    pai.append(n);
+  });
+  const arvoreDom = (blocos) => {
+    const out = blocos.map((b) => {
+      if (b.t === "p") { const p = el("p"); runsDom(b.runs, p); return p; }
+      const l = el(b.t);
+      b.itens.forEach((it) => { const li = el("li"); runsDom(it, li); l.append(li); });
+      return l;
+    });
+    return out.length ? out : [el("p", {}, document.createElement("br"))];
+  };
+  ed.replaceChildren(...arvoreDom(M.markdownParaArvore(valor || "", modo)));
+  const estilo = (n, e) => {
+    const st = n.style || {}, tag = n.nodeName;
+    return { b: e.b || tag === "B" || tag === "STRONG" || +st.fontWeight >= 600 || st.fontWeight === "bold",
+      i: e.i || tag === "I" || tag === "EM" || st.fontStyle === "italic",
+      u: e.u || tag === "U" || /underline/.test(st.textDecorationLine || st.textDecoration || "") };
+  };
+  const colher = (n, e, runs) => {
+    for (const f of n.childNodes) {
+      if (f.nodeType === 3) { if (f.data) runs.push({ s: f.data.replace(/[\u00a0\n]/g, " "), ...e }); }
+      else if (f.nodeType === 1 && f.nodeName !== "BR") colher(f, estilo(f, e), runs);
+    }
+    return runs;
+  };
+  const lerArvore = () => {
+    const blocos = [], solto = [], nulo = { b: false, i: false, u: false };
+    const fechar = () => { if (solto.length) blocos.push({ t: "p", runs: solto.splice(0) }); };
+    const varrer = (pai) => {
+      for (const f of pai.childNodes) {
+        if (f.nodeName === "UL" || f.nodeName === "OL") {
+          fechar();
+          blocos.push({ t: f.nodeName.toLowerCase(), itens: [...f.children].map((li) => colher(li, estilo(li, nulo), [])) });
+        } else if (f.nodeType === 1 && /^(P|DIV)$/.test(f.nodeName)) {
+          fechar();
+          if (f.querySelector("ul,ol,p,div")) varrer(f); else blocos.push({ t: "p", runs: colher(f, estilo(f, nulo), []) });
+          fechar();
+        } else if (f.nodeType === 3) solto.push({ s: f.data.replace(/[\u00a0\n]/g, " "), ...nulo });
+        else if (f.nodeType === 1 && f.nodeName !== "BR") solto.push(...colher(f, estilo(f, nulo), []));
+      }
+    };
+    varrer(ed); fechar();
+    return blocos;
+  };
+  const comandos = [["Negrito", "bold", "N", "Negrito (Ctrl+B)"], ["Itálico", "italic", "I", "Itálico (Ctrl+I)"], ["Sublinhado", "underline", "S", "Sublinhado (Ctrl+U)"]];
+  comandos.push(["Novo parágrafo", "insertParagraph", "¶", "Novo parágrafo (Enter)"], ["Lista com marcadores", "insertUnorderedList", "•", "Lista com marcadores"], ["Lista numerada", "insertOrderedList", "1.", "Lista numerada"]);
+  comandos.push(["Desfazer", "undo", "↶", "Desfazer (Ctrl+Z)"], ["Refazer", "redo", "↷", "Refazer (Ctrl+Y)"]);
+  const barra = el("div", { className: "barra-editor", role: "toolbar" });
+  barra.setAttribute("aria-label", "Formatação do texto");
+  const botoes = [];
+  for (const [nome, cmd, icone, dica] of comandos) {
+    const b = el("button", { type: "button", textContent: icone + " " + nome, title: dica });
+    b.setAttribute("aria-label", dica);
+    if (!bloco && /^insert/.test(cmd)) { b.disabled = true; b.title = nome + ": este texto entra no meio de uma frase"; b.setAttribute("aria-label", b.title); }
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    b.addEventListener("click", () => { ed.focus(); document.execCommand(cmd); atualizar(); });
+    botoes.push([b, cmd]); barra.append(b);
+  }
+  const colar = el("button", { type: "button", textContent: "Colar como texto", title: "Cola o texto copiado sem fontes, cores ou tamanhos (Ctrl+V já faz isso)" });
+  colar.addEventListener("mousedown", (e) => e.preventDefault());
+  colar.addEventListener("click", async () => {
+    ed.focus();
+    try { inserir(await navigator.clipboard.readText()); } catch { alert("O navegador não deixou colar por este botão. Use Ctrl+V, que cola só o texto."); }
+  });
+  barra.append(colar);
+  const nota = bloco ? [] : [el("p", { className: "aviso", textContent: "Os botões de parágrafo e de lista estão desativados: este texto entra no meio de uma frase." })];
+  const trecho = contexto ? [el("p", { className: "contexto" }, el("span", { textContent: "No documento fica assim: " }), el("em", { textContent: contexto[0] + " " }), el("strong", { textContent: "[seu texto]" }), el("em", { textContent: (/^[,.;:)]/.test(contexto[1]) ? "" : " ") + contexto[1] }))] : [];
+  const inserir = (t) => document.execCommand("insertText", false, bloco ? t : t.replace(/\s*\n\s*/g, " "));
+  const atualizar = () => { for (const [b, cmd] of botoes) if (/^(bold|italic|underline|insertUn|insertOr)/.test(cmd)) b.setAttribute("aria-pressed", String(document.queryCommandState(cmd))); };
+  ed.addEventListener("paste", (e) => { e.preventDefault(); inserir(e.clipboardData.getData("text/plain")); });
+  ed.addEventListener("keydown", (e) => { if (e.key === "Enter" && !bloco) e.preventDefault(); });
+  ed.addEventListener("keyup", atualizar); ed.addEventListener("mouseup", atualizar);
+  return { elementos: [barra, ...nota, ed, ...trecho], ler: () => M.arvoreParaMarkdown(lerArvore()) };
+}
+
 // ---------------- Telas ----------------
 function desenhar() {
+  salvarAuto();
   desenharRoteiro();
   const t = telas[pos], main = document.getElementById("tela");
   let conteudo, ler = () => {};
@@ -118,7 +238,7 @@ function desenhar() {
   const voltar = el("button", { type: "button", className: "botao secundario", textContent: "← Voltar", disabled: pos === 0 });
   const avancar = el("button", { type: "button", className: "botao", textContent: t.tipo === "etapa" ? "Começar →" : "Avançar →" });
   voltar.addEventListener("click", () => { ler(); pos = Math.max(0, pos - 1); desenhar(); });
-  avancar.addEventListener("click", () => { ler(); pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
+  avancar.addEventListener("click", () => { confirmando = true; ler(); confirmando = false; pos = Math.min(telas.length - 1, pos + 1); desenhar(); });
   const acoes = t.tipo === "fim" ? el("div", { className: "acoes" }, voltar) : el("div", { className: "acoes" }, voltar, avancar);
   if (t.tipo === "campo") {
     const pular = el("button", { type: "button", className: "botao discreto", textContent: "Pular esta peça" });
@@ -128,10 +248,13 @@ function desenhar() {
   lerAtual = ler;
   main.replaceChildren(...conteudo, acoes);
   main.onkeydown = (e) => {
-    if (e.key === "Enter" && (e.target.tagName === "INPUT" || (e.ctrlKey && e.target.tagName === "TEXTAREA"))) { e.preventDefault(); avancar.click(); }
+    if (e.key === "Enter" && (e.target.tagName === "INPUT" || (e.ctrlKey && (e.target.tagName === "TEXTAREA" || e.target.isContentEditable)))) { e.preventDefault(); avancar.click(); }
   };
-  const foco = main.querySelector("input:not([type=hidden]), textarea");
-  if (foco) foco.focus(); else avancar.focus();
+  main.oninput = main.onchange = () => { ler(); salvarAuto(); };
+  const foco = main.querySelector("input:not([type=hidden]), textarea, .editor");
+  if (foco) foco.focus();
+  else if (t.tipo === "fim") { const h = main.querySelector("h2"); h.tabIndex = -1; h.focus(); }   // a tela final não tem "Avançar"
+  else avancar.focus();
 }
 
 function telaDecisao(d) {
@@ -168,13 +291,43 @@ function telaEtapa(t) {
   return [el("p", { className: "etapa", textContent: e.anexo ? "Anexo " + e.anexo : "Peça" }),
     el("h2", { textContent: t.inst.titulo }),
     el("p", { className: "ajuda", textContent: e.explicacao }),
+    ...(e.id === "juntada" ? [blocoAnexo(t.inst.k)] : []),
     el("p", { textContent: t.quantos ? t.quantos + (t.quantos === 1 ? " pergunta." : " perguntas.") : "Esta peça não precisa de dados: ela já sai pronta com os dados gerais." })];
+}
+
+// Anexar o PDF de uma juntada: o assistente dá o nome certo e o inclui no .zip.
+function blocoAnexo(k) {
+  const estado = el("p", { className: "aviso", role: "status" });
+  const escolher = el("button", { type: "button", className: "botao secundario" });
+  const remover = el("button", { type: "button", className: "botao discreto", textContent: "Remover arquivo" });
+  const atualizar = (aviso) => {
+    const a = anexos[k];
+    estado.textContent = aviso || (a ? "Arquivo escolhido: " + a.name : "Nenhum arquivo escolhido. Você também pode anexar depois.");
+    escolher.textContent = a ? "Trocar arquivo" : "Escolher arquivo";
+    remover.hidden = !a;
+  };
+  escolher.addEventListener("click", () => {
+    const inp = el("input", { type: "file", accept: ".pdf,application/pdf" });
+    inp.addEventListener("change", async () => {
+      const f = inp.files[0]; if (!f) return;
+      const novo = { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
+      const erro = Anexos.problema(novo);
+      if (erro) return atualizar(erro);
+      anexos[k] = novo; alterado = true; pdfsPendentes = true; atualizar();
+    });
+    inp.click();
+  });
+  remover.addEventListener("click", () => { delete anexos[k]; alterado = true; pdfsPendentes = Object.keys(anexos).length > 0; atualizar(); escolher.focus(); });
+  atualizar();
+  return el("div", { className: "argumento" }, el("span", { textContent: "PDF do documento juntado" }), el("div", { className: "acoes", style: "margin-top:.3rem" }, escolher, remover), estado,
+    el("p", { className: "aviso", textContent: "O PDF fica só nesta página: não entra no salvamento automático nem na cópia de segurança. Se fechar ou recarregar a página, escolha o arquivo de novo antes de gerar os arquivos." }));
 }
 
 function telaCampo(c) {
   const cfg = c.cfg, tipo = cfg.tipo || "texto";
+  const sugNum = M.numeracao(caso, respostas, modelos).sugestao;   // próximo número da série, só como valor inicial
   const rotulo = cfg.rotulo || c.nome.replace(/([A-Z])/g, " $1").toLowerCase();
-  const titulo = el("label", {}, el("h2", { textContent: rotulo }));
+  const titulo = el("label", {}, el("h2", { textContent: rotulo, id: "rotulo-campo" }));
   const partes = [el("p", { className: "etapa", textContent: c.inst.titulo + (c.inst.etapa.anexo ? " · Anexo " + c.inst.etapa.anexo : "") }), titulo];
   const ajuda = cfg.ajuda || c.ajudaArquivo;
   if (ajuda) partes.push(el("p", { className: "ajuda", textContent: ajuda }));
@@ -184,27 +337,86 @@ function telaCampo(c) {
     const inps = c.args.map((a, i) => el("input", { type: "text", value: atual[i] ?? "", placeholder: M.ehMarcador(a) ? a : "" }));
     inps.forEach((inp, i) => partes.push(el("label", { className: "argumento" }, el("span", { textContent: (cfg.argumentos || [])[i] || "Parte " + (i + 1) }), inp)));
     ler = () => guardar(c.id, Object.fromEntries(inps.map((x, i) => [i, x.value])));
+  } else if (tipo === "cabecalho") {
+    partes[1] = el("h2", { textContent: rotulo });
+    ler = telaCabecalho(partes, c);
   } else if (tipo === "escolha") {
-    const atual = M.valorInicial(c, respostas) || cfg.opcoes[0][0];
+    const sug = M.reaproveitar(c, respostas, caso);
+    const atual = (sug && sug.valor) || M.valorInicial(c, respostas, sugNum) || cfg.opcoes[0][0];
     const grupo = el("div", { role: "radiogroup" });
     for (const [valor, texto] of cfg.opcoes) {
       grupo.append(el("label", { className: "opcao" }, el("input", { type: "radio", name: c.id, value: valor, checked: atual === valor }), el("span", { textContent: texto })));
     }
     partes.push(grupo);
-    ler = () => guardar(c.id, (grupo.querySelector("input:checked") || {}).value);
+    let tocou = false;
+    grupo.addEventListener("change", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, (grupo.querySelector("input:checked") || {}).value); };
   } else {
+    if (cfg.editor) {
+      const ed = criarEditor(M.valorInicial(c, respostas), cfg.editor, "rotulo-campo", cfg.contexto);
+      partes.push(...ed.elementos);
+      const ex = M.exemplo(c);
+      if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
+      partes.push(el("p", { className: "aviso", textContent: "Selecione um trecho e use os botões ou Ctrl+B, Ctrl+I e Ctrl+U. Ctrl+Enter avança." }));
+      return [partes, () => guardar(c.id, ed.ler())];
+    }
     const longo = ["longo", "lista", "perguntas"].includes(tipo);
     const tipoInput = { data: "date", "data-documento": "date", iso: "date", hora: "time", numero: "number" }[tipo] || "text";
-    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas) }) : el("input", { type: tipoInput, value: M.valorInicial(c, respostas) });
+    const sug = longo ? null : M.reaproveitar(c, respostas, caso);
+    const inp = longo ? el("textarea", { value: M.valorInicial(c, respostas, sugNum) }) : el("input", { type: tipoInput, value: sug ? sug.valor : M.valorInicial(c, respostas, sugNum) });
     titulo.htmlFor = inp.id = "campo";
     partes.push(inp);
     const ex = M.exemplo(c);
     if (ex) partes.push(el("p", { className: "exemplo", textContent: "Exemplo: " + ex }));
     if (longo) partes.push(el("p", { className: "aviso", textContent: tipo === "lista" ? "Um item por linha." : tipo === "perguntas" ? "Uma pergunta por linha, no formato: pergunta => resposta." : "Linha em branco separa parágrafos. Ctrl+Enter avança." }));
     if (tipo === "data-documento") partes.push(el("p", { className: "aviso", textContent: "A cidade é a dos dados gerais. A ordem cronológica das peças é conferida na compilação." }));
-    ler = () => guardar(c.id, inp.value);
+    let tocou = false;
+    inp.addEventListener("input", () => { tocou = true; });
+    if (sug) partes.push(avisoSugestao(sug));
+    ler = () => { if (sug && !tocou && !confirmando) return; guardar(c.id, inp.value); };
   }
   return [partes, ler];
+}
+
+// Valor trazido de outra peça: só vira resposta se o usuário avançar com ele (ou o editar).
+function avisoSugestao(sug) {
+  return el("p", { className: "aviso", role: "status", textContent: "Já preenchido com a resposta de \"" + sug.origem + "\". Confira: se estiver certo, é só avançar; se não, corrija." });
+}
+
+// Duas listas de linhas do cabeçalho (acima e abaixo do nome da OM) com prévia.
+function telaCabecalho(partes, c) {
+  const dados = M.linhasCabecalho(respostas);
+  const listas = [["acima", "Linhas acima do nome da OM"], ["abaixo", "Linhas abaixo do nome da OM"]];
+  const previa = el("div", { className: "previa-cabecalho" });
+  const atualizarPrevia = () => previa.replaceChildren(...M.previaCabecalho(respostas["gerais|om|0"], dados).map((l) => el("div", { textContent: l })));
+  const caixas = {};
+  function desenharLista(ch, titulo, focoEm) {
+    if (!dados[ch].length) dados[ch].push("");
+    const linhas = dados[ch];
+    const ir = (i, j) => { linhas.splice(j, 0, ...linhas.splice(i, 1)); desenharLista(ch, titulo, j); };
+    const itens = linhas.map((texto, i) => {
+      const n = " " + (i + 1) + " de " + titulo.toLowerCase();
+      const inp = el("input", { type: "text", value: texto });
+      inp.setAttribute("aria-label", "Linha" + n);
+      inp.addEventListener("input", () => { linhas[i] = inp.value; atualizarPrevia(); });
+      // Enter cria a linha seguinte (e não avança a tela)
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); linhas.splice(i + 1, 0, ""); desenharLista(ch, titulo, i + 1); } });
+      const botao = (rot, fn, off) => { const b = el("button", { type: "button", className: "botao secundario pequeno", textContent: rot, disabled: !!off }); b.setAttribute("aria-label", rot + " a linha" + n); b.addEventListener("click", fn); return b; };
+      return el("div", { className: "linha-cab" }, inp,
+        botao("Subir", () => ir(i, i - 1), i === 0), botao("Descer", () => ir(i, i + 1), i === linhas.length - 1),
+        botao("Remover", () => { linhas.splice(i, 1); desenharLista(ch, titulo, Math.max(0, i - 1)); }));
+    });
+    const novo = el("button", { type: "button", className: "botao secundario pequeno", textContent: "Adicionar linha" });
+    novo.addEventListener("click", () => { linhas.push(""); desenharLista(ch, titulo, linhas.length - 1); });
+    caixas[ch].replaceChildren(el("legend", { textContent: titulo }), ...itens, novo);
+    atualizarPrevia();
+    if (focoEm !== undefined) itens[focoEm].querySelector("input").focus();
+  }
+  for (const [ch, titulo] of listas) { caixas[ch] = el("fieldset", { className: "linhas" }); desenharLista(ch, titulo); partes.push(caixas[ch]); }
+  partes.push(el("h3", { textContent: "Como o cabeçalho vai sair" }), previa,
+    el("p", { className: "aviso", textContent: "Linhas em branco são ignoradas. O brasão aparece acima de tudo, no documento." }));
+  return () => guardar(c.id, { acima: dados.acima.filter((l) => l.trim()), abaixo: dados.abaixo.filter((l) => l.trim()) });
 }
 
 function guardar(id, valor) {
@@ -213,19 +425,53 @@ function guardar(id, valor) {
 }
 
 function telaFim() {
-  const pendentes = telas.filter((t) => t.tipo === "campo" && !respondida(t)).length;
-  const gerar = el("button", { type: "button", className: "botao", textContent: "Gerar arquivos (.zip)" });
-  gerar.addEventListener("click", baixarZip);
-  return [el("h2", { textContent: "Pronto para gerar os arquivos" }),
-    el("p", { textContent: pendentes ? pendentes + " pergunta(s) ficaram sem resposta. Você pode gerar assim mesmo: a compilação aponta os campos obrigatórios que faltarem." : "Todas as perguntas foram respondidas." }),
+  const itens = Conferencia.conferir(caso, respostas, modelos, { serieDoCampo: (c, r) => M.SERIES[M.serieDoCampo(c.nome, r, c.inst.chave)] || null });
+  const direto = !!window.showDirectoryPicker;   // Chrome e Edge
+  const semPdf = Array.from({ length: Math.max(0, +caso.juntadas || 0) }, (_, i) => i + 1).filter((k) => !anexos[k]);
+  const mesmoAssim = itens.length ? " mesmo assim" : "";
+  const gerar = el("button", { type: "button", className: "botao", textContent: direto ? "Gravar na pasta do pacote" + mesmoAssim : "Gerar arquivos" + mesmoAssim + " (.zip)" });
+  gerar.addEventListener("click", direto ? gravarNaPasta : baixarZip);
+  const zip = direto ? el("button", { type: "button", className: "botao secundario", textContent: "Baixar em um arquivo .zip" }) : null;
+  if (zip) zip.addEventListener("click", baixarZip);
+  const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos", colchetes: "Textos com partes ainda por preencher" };
+  const lista = [];
+  for (const [tipo, titulo] of Object.entries(tipos)) {
+    const doTipo = itens.filter((i) => i.tipo === tipo);
+    if (!doTipo.length) continue;
+    lista.push(el("h3", { textContent: titulo }));
+    const ul = el("ul");
+    let peca = null;
+    for (const i of doTipo) {
+      if (i.peca !== peca) { peca = i.peca; ul.append(el("li", {}, el("strong", { textContent: peca }))); }
+      const ir = el("button", { type: "button", className: "botao secundario", textContent: "Ir para este campo" });
+      ir.setAttribute("aria-label", "Ir para o campo " + i.rotulo + " em " + i.peca);
+      ir.addEventListener("click", () => { pos = telas.findIndex((x) => x.id === i.campoId); desenhar(); });
+      ul.append(el("li", {}, el("span", { textContent: i.rotulo + ": " + i.texto }), ir));
+    }
+    lista.push(ul);
+  }
+  return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
+    itens.length
+      ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
+      : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
+    ...(semPdf.length ? [el("p", { className: "aviso", textContent: "Juntada" + (semPdf.length > 1 ? "s" : "") + " sem PDF anexado: " + semPdf.join(", ") + ". Sem o PDF no lugar certo (pasta documentos/, com o nome docjuntada1.pdf, docjuntada2.pdf...), o PDF final não é montado. Anexe agora, na etapa de cada juntada, ou coloque o arquivo na pasta depois." })] : []),
     el("ol", { className: "passos" },
-      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com o main.tex e a pasta dados/." }),
-      el("li", { textContent: "Extraia o .zip na pasta da sua cópia privada do projeto, substituindo os arquivos." }),
-      el("li", { textContent: "Coloque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf..." }),
-      el("li", { textContent: "Compile na pasta do projeto: latexmk -lualatex main.tex" }),
-      el("li", { textContent: "Além do main.pdf com os autos completos, cada peça sai num PDF próprio na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
-      el("li", { textContent: "Salve também o rascunho, para continuar depois sem perder as respostas." })),
-    el("div", { className: "acoes" }, gerar)];
+      ...(direto ? [
+        el("li", { textContent: "Clique em \"Gravar na pasta do pacote\" e escolha a pasta principal do pacote (a mesma onde está o atalho de montar o PDF). O navegador vai pedir permissão para gravar nela." }),
+        el("li", { textContent: Object.keys(anexos).length ? "Os arquivos do seu caso e os PDFs das juntadas que você anexou são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los." : "Os arquivos do seu caso são gravados nos lugares certos. Se já houver arquivos com o mesmo nome, o assistente avisa antes de substituí-los. Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]
+      : [
+      el("li", { textContent: "Clique em \"Gerar arquivos\". Você vai baixar sindicancia-dados.zip, com os arquivos do seu caso. (Este navegador não grava direto na pasta; no Chrome ou no Edge isso é automático.)" }),
+      el("li", { textContent: "Abra o .zip e copie tudo para a pasta principal do pacote, substituindo os arquivos." }),
+      el("li", { textContent: Object.keys(anexos).length ? "Os PDFs das juntadas que você anexou já vão dentro do .zip, com o nome certo." : "Se não anexou os PDFs das juntadas, coloque-os na pasta documentos/, com os nomes docjuntada1.pdf, docjuntada2.pdf..." })]),
+      el("li", { textContent: "Na pasta principal do pacote, dê dois cliques no atalho que monta o PDF do seu sistema (a primeira vez demora um ou dois minutos a mais):" }),
+      el("ul", {},
+        el("li", { textContent: "Windows: compilar.bat" }),
+        el("li", { textContent: "macOS: compilar.command (na primeira vez, clique com o botão direito, escolha Abrir e confirme)" }),
+        el("li", { textContent: "Linux: compilar.sh (se abrir como texto, clique com o botão direito e escolha Executar)" })),
+      el("li", { textContent: "Ao terminar, os autos completos estão em main.pdf, na pasta principal do pacote, e o PDF de cada peça está na pasta pecas/ (01-capa.pdf, 02-termo-abertura.pdf...)." }),
+      el("li", { textContent: "O caso fica salvo neste navegador. Baixe também a cópia de segurança, para guardar um backup ou continuar em outro computador." })),
+    el("div", { className: "acoes" }, gerar, ...(zip ? [zip] : [])),
+    el("p", { id: "resultado-gravacao", role: "status", tabIndex: -1 })];
 }
 
 // ---------------- Rascunho e ZIP ----------------
@@ -235,30 +481,72 @@ function baixar(nome, conteudo, tipo) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// ---------------- Salvamento automático ----------------
+// Só ler window.localStorage já pode lançar erro em arquivo local, em alguns navegadores.
+const armazem = (() => { try { return window.localStorage; } catch { return null; } })();
+// Caso ainda sem nenhuma resposta: não grava nada (e a tela "apagado" não deixa registro).
+const vazio = () => !Object.keys(caso).length && !Object.keys(respostas).length;
+function estado() { return { caso, respostas, tela: telas[pos] && telas[pos].id }; }
+function salvarAuto() {
+  const ok = (vazio() ? Arm.apagar(armazem) : Arm.guardar(armazem, estado()));
+  if (ok) alterado = false;
+  document.getElementById("situacao").textContent = ok
+    ? "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "."
+    : "Este navegador não permite salvar sozinho: baixe a cópia de segurança antes de fechar.";
+}
+document.getElementById("apagar").addEventListener("click", () => {
+  if (!confirm("Apagar o caso salvo neste navegador? As respostas que estão na tela também serão apagadas. Se não tiver baixado a cópia de segurança, elas serão perdidas.")) return;
+  Arm.apagar(armazem);
+  caso = {}; respostas = {}; pos = 0; alterado = false; limparAnexos();
+  reconstruir(null); desenhar();
+  document.getElementById("situacao").textContent = "Dados apagados."; avisoCopia("");
+});
 document.getElementById("salvar").addEventListener("click", () => {
   lerAtual();
-  baixar("rascunho-sindicancia.json", JSON.stringify({ versao: 1, caso, respostas, tela: telas[pos].id }, null, 1), "application/json");
-  alterado = false;
+  baixar("copia-de-seguranca-sindicancia.json", Arm.serializar(estado(), 1), "application/json");
+  avisoCopia("Cópia de segurança baixada. Ela guarda as suas respostas, mas não os PDFs que você anexou às juntadas: ao continuar de uma cópia, anexe esses PDFs de novo.");
 });
+function avisoCopia(texto) { document.getElementById("aviso-copia").textContent = texto; }
 document.getElementById("abrir").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try {
-    const r = JSON.parse(await f.text());
-    if (r.versao !== 1 || typeof r.caso !== "object") throw new Error("formato");
-    caso = r.caso; respostas = r.respostas || {}; alterado = false;
-    reconstruir(r.tela); desenhar();
-  } catch { alert("Este arquivo não é um rascunho do assistente."); }
+  const r = Arm.restaurar(await f.text());
+  if (r) {
+    const tinha = Object.keys(anexos).length > 0;
+    caso = r.caso; respostas = r.respostas; limparAnexos(); reconstruir(r.tela); desenhar();
+    avisoCopia("Cópia de segurança aberta. Ela não traz os PDFs das juntadas" + (tinha ? ", e os PDFs que estavam anexados ao caso anterior foram descartados" : "") + ": anexe os PDFs de novo, na etapa de cada juntada.");
+  } else avisoCopia("Este arquivo não é uma cópia de segurança do assistente. Nada foi alterado.");
   e.target.value = "";
 });
-function baixarZip() {
-  const arquivos = M.gerar(caso, respostas, modelos);
-  arquivos.push({ nome: "LEIA-ME.txt", texto: "Extraia este .zip na pasta do projeto sindicanciaEB (cópia privada), substituindo os arquivos.\nDepois compile: latexmk -lualatex main.tex\nOs PDFs das juntadas vão em documentos/docjuntada1.pdf, docjuntada2.pdf...\n" });
-  baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+const arquivosGerados = () => Anexos.incluir(M.gerar(caso, respostas, modelos), anexos, Math.max(0, +caso.juntadas || 0));
+function resultado(texto) {
+  const r = document.getElementById("resultado-gravacao");
+  if (r) { r.textContent = texto; r.focus(); } else alert(texto);
 }
-document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); baixarZip(); });
-window.addEventListener("beforeunload", (e) => { if (alterado) e.preventDefault(); });
+// Chrome e Edge: grava direto na pasta do pacote, depois de avisar o que será substituído.
+async function gravarNaPasta() {
+  lerAtual();
+  try {
+    const raiz = await window.showDirectoryPicker({ mode: "readwrite" });
+    if (!(await Gravacao.pareceRaiz(raiz)) && !confirm("A pasta \"" + raiz.name + "\" não parece ser a pasta principal do pacote (não tem o arquivo sindicancia.cls). Gravar nela mesmo assim?")) return resultado("Nada foi gravado.");
+    const arquivos = arquivosGerados(), repetidos = await Gravacao.existentes(raiz, arquivos);
+    if (repetidos.length && !confirm("Estes arquivos já existem na pasta e serão substituídos:\n\n" + repetidos.join("\n") + "\n\nSubstituir?")) return resultado("Nada foi gravado. Os arquivos existentes continuam como estavam.");
+    await Gravacao.gravar(raiz, arquivos);
+    pdfsPendentes = false;
+    resultado(arquivos.length + " arquivo(s) gravado(s) na pasta \"" + raiz.name + "\". Agora siga o próximo passo: dois cliques no atalho que monta o PDF.");
+  } catch (e) { resultado(Gravacao.mensagemErro(e)); }
+}
+document.querySelector('label[for="abrir"]').addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("abrir").click(); } });
+function baixarZip() {
+  const arquivos = arquivosGerados();
+  arquivos.push({ nome: "LEIA-ME.txt", texto: "Copie tudo deste .zip para a pasta principal do pacote, substituindo os arquivos.\nColoque os PDFs das juntadas em documentos/docjuntada1.pdf, docjuntada2.pdf...\nDepois dê dois cliques em compilar.bat (Windows), compilar.command (macOS) ou compilar.sh (Linux).\nOs autos saem em main.pdf e o PDF de cada peça, na pasta pecas/.\n" });
+  baixar("sindicancia-dados.zip", ZipSimples.criarZip(arquivos), "application/zip");
+  pdfsPendentes = false;
+}
+document.getElementById("gerar").addEventListener("click", () => { lerAtual(); pos = telas.length - 1; desenhar(); });
+window.addEventListener("beforeunload", (e) => { if (!vazio()) lerAtual(); salvarAuto(); if (alterado || pdfsPendentes) e.preventDefault(); });
 
-reconstruir(null);
+const salvo = Arm.carregar(armazem);
+if (salvo) { caso = salvo.caso; respostas = salvo.respostas; reconstruir(salvo.tela); } else reconstruir(null);
 desenhar();
 </script>
 </body>

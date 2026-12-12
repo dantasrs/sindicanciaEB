@@ -1,0 +1,23 @@
+\documentclass[permitir-placeholders]{sindicancia}
+\input{tests/fixture-sem-sindicado.tex}
+\begin{document}
+\dataDocumento{1}{maio}{2026}{CIDADE/UF}
+\chaveCronologica{20260501}
+\novoDespacho
+\despachoNumero{001}
+\despachoTexto{%
+Determino:
+
+\begin{itemize}
+\item{} \textbf{negrito}, \textit{itálico} e \uline{sublinhado}
+\item{} barra \textbackslash{} chaves \{ \} til \textasciitilde{} circunflexo \textasciicircum{} 50\% R\$ 10 \& \#1 snake\_case
+\end{itemize}
+
+\begin{enumerate}
+\item{} primeira
+\item{} [segunda]
+\end{enumerate}
+
+Fim.}
+\GerarDocumento{despacho}
+\end{document}

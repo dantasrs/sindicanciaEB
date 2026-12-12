@@ -25,6 +25,25 @@
   }
   const temAutomatico = (v) => /\\get[A-Z]/.test(v);
 
+  // Linhas extras do cabeçalho (acima e abaixo do nome da OM), guardadas numa só resposta.
+  const ID_CABECALHO = "gerais|cabecalhoLinhas|0";
+  const ESC_LINHA = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_" };
+  const escaparLinha = (s) => s.replace(/[\\{}~^%&#$_]/g, (ch) => ESC_LINHA[ch]);
+  const limpar = (l) => (Array.isArray(l) ? l : []).map((x) => String(x).replace(/\s+/g, " ").trim()).filter(Boolean);
+  // Sem resposta nova, aproveita as respostas dos três campos antigos (rascunhos anteriores).
+  function linhasCabecalho(respostas) {
+    const v = respostas[ID_CABECALHO];
+    if (v && typeof v === "object") return { acima: limpar(v.acima), abaixo: limpar(v.abaixo) };
+    const a = (n) => respostas["gerais|" + n + "|0"] || "";
+    const hist = a("omNomeHistorico").trim();
+    return { acima: limpar([a("omSuperior")]), abaixo: limpar([a("omComplemento"), hist && "\u201c" + hist + "\u201d"]) };
+  }
+  // Linhas da prévia, na ordem em que saem no PDF.
+  function previaCabecalho(om, linhas) {
+    return ["MINISTÉRIO DA DEFESA", "EXÉRCITO BRASILEIRO", ...limpar(linhas.acima), (om || "").trim() || "NOME DA ORGANIZAÇÃO MILITAR", ...limpar(linhas.abaixo)];
+  }
+
   function pergunta(nome) { return R.PERGUNTAS[nome] || {}; }
 
   // Peças do caso, na ordem do rito, com o arquivo de dados de cada uma.
@@ -55,12 +74,14 @@
       if (p.tipo !== "comando") continue;
       const nome = p.nome === "newcommand" ? p.args[0].replace(/^\\/, "") : p.nome;
       const occ = (ocorr[nome] = (ocorr[nome] || 0) + 1) - 1;
+      if (e.id === "gerais" && nome === "omNomeHistorico") out.push({ id: ID_CABECALHO, nome: "cabecalhoLinhas", args: [""], inst,
+        cfg: { tipo: "cabecalho", rotulo: "Linhas do cabeçalho", ajuda: "O cabeçalho já traz MINISTÉRIO DA DEFESA, EXÉRCITO BRASILEIRO e o nome da organização militar. Aqui você acrescenta as linhas que a sua OM usa: escalões superiores acima do nome da OM e complementos ou denominações abaixo dele. Cada linha sai centralizada e em negrito." } });
       if (e.campos && !e.campos.test(nome)) continue;
       if (e.dataNoMain && nome === "dataDocumento") continue;
       const cfg = pergunta(nome);
       if (cfg.oculto || (cfg.quando && !cfg.quando(caso))) continue;
       const args = p.nome === "newcommand" ? [p.args[1]] : p.args;
-      out.push({ id: inst.chave + "|" + nome + "|" + occ, nome, args, cfg, inst, ajudaArquivo: [p.ajuda, p.dica].filter(Boolean).join(" ") });
+      out.push({ id: inst.chave + "|" + nome + "|" + occ, nome, args, cfg, inst, ajudaArquivo: semJargao([p.ajuda, p.dica].filter(Boolean).join(" ")) });
     }
     return out;
   }
@@ -78,6 +99,12 @@
     return t;
   }
 
+  // Marcador que humanizar() põe no lugar de um dado geral ainda sem resposta: \getAutoridadePosto -> "[autoridade posto]".
+  const marcadorDeDado = (n) => "[" + n.replace(/([A-Z])/g, " $1").trim().toLowerCase() + "]";
+  // Todo \getX usado em dados/*.tex (o teste da conferência confere que a lista não envelhece).
+  const DADOS_GERAIS = ["AutoridadeFuncao", "AutoridadeNome", "AutoridadePosto", "Objeto", "Om", "Portaria", "SindicadoCPF", "SindicadoIdentidade",
+    "SindicadoNome", "SindicadoOM", "SindicadoPosto", "SindicadoSU", "SindicanteNome", "SindicanteOM", "SindicantePosto"];
+
   // Texto que a pessoa vê para um valor com \getX (ex.: \getOm -> nome da OM informado).
   function humanizar(v, respostas) {
     const mapa = { Om: "om", SindicadoNome: "sindicadoNome", SindicadoPosto: "sindicadoPosto", SindicanteNome: "sindicanteNome",
@@ -85,24 +112,202 @@
       SindicadoIdentidade: "sindicadoIdentidade", SindicadoCPF: "sindicadoCPF", SindicanteOM: "om", SindicadoOM: "om" };
     return v.replace(/\\get([A-Za-z]+)(\\ )?/g, (_, n, esp) => {
       const r = respostas["gerais|" + (mapa[n] || n.charAt(0).toLowerCase() + n.slice(1)) + "|0"];
-      return (r !== undefined && r !== "" ? r : "[" + n.replace(/([A-Z])/g, " $1").trim().toLowerCase() + "]") + (esp ? " " : "");
+      return (r !== undefined && r !== "" ? r : marcadorDeDado(n)) + (esp ? " " : "");
     }).replace(/\\,|\\ /g, " ");
   }
 
-  // Valor inicial mostrado na tela.
-  function valorInicial(c, respostas) {
+  // Numeração por série. O registro é derivado das respostas (que já vão no rascunho, na cópia de segurança
+  // e no salvamento automático): o último número respondido de cada série, na ordem das telas. A sugestão é
+  // só valor inicial; o campo continua texto livre. Na classe, número em branco usa \proximoDiex/\proximoOficio.
+  const SERIES = { diex: "DIEx", oficio: "Ofício", precatoria: "Carta precatória", portaria: "Portaria", documento: "Documento" };
+  // Campo do roteiro -> série. Substituição, comparecimento, remessa e prorrogação já saem como DIEx; a carta
+  // precatória e a portaria têm série própria. As notificações entram em DIEx, salvo se a resposta da pergunta
+  // "Para quem vai esta notificação?" (TIPO_DO_NUMERO) disser Ofício; a Notificação do Débito, sem resposta,
+  // fica na série Documento. A certidão não tem número próprio (cita o do DIEx/ofício que abriu o prazo) e fica fora.
+  const SERIE_DO_CAMPO = {
+    diexNumero: "diex", comparecimentoSindicadoNumero: "diex", comparecimentoTestemunhaNumero: "diex", diexRemessaNumero: "diex",
+    substituicaoSindicanteNumero: "diex", prorrogacaoNumero: "diex",
+    notificacaoNumero: "diex", notificacaoNovoSindicadoNumero: "diex", notificacaoDiligenciasNumero: "diex",
+    vistaAlegacoesNumero: "diex", notificacaoSolucaoNumero: "diex",
+    oficioNumero: "oficio", cartaPrecatoriaNumero: "precatoria", portariaNumero: "portaria",
+    notificacaoDebitoNumero: "documento", parcelamentoInfoNumero: "documento" };
+  const TIPO_DO_NUMERO = { notificacaoNumero: "notificacaoTipo", notificacaoNovoSindicadoNumero: "notificacaoTipo", notificacaoDiligenciasNumero: "notificacaoTipo",
+    vistaAlegacoesNumero: "notificacaoTipo", notificacaoSolucaoNumero: "notificacaoTipo", notificacaoDebitoNumero: "notificacaoDebitoTipo" };
+  // chave: a peça do campo (inst.chave), para achar a resposta dela. Sem resposta, vale o padrão antigo.
+  function serieDoCampo(nome, respostas, chave) {
+    let tipo = TIPO_DO_NUMERO[nome] && respostas && respostas[chave + "|" + TIPO_DO_NUMERO[nome] + "|0"];
+    // Pergunta ainda sem resposta: vale o tipo sugerido pelo canal (o mesmo que a tela mostra), exceto no débito.
+    if (tipo === undefined && respostas && TIPO_DO_NUMERO[nome] === "notificacaoTipo") tipo = tipoSugerido(chave, respostas);
+    return tipo === "diex" || tipo === "oficio" ? tipo : SERIE_DO_CAMPO[nome] || null;
+  }
+  // Sugestão da pergunta DIEx ou Ofício, pela forma de entrega: postal, e-mail e edital -> Ofício. Peças sem a
+  // pergunta de entrega (vista, solução, débito) seguem a da notificação prévia ou de qualquer outra respondida.
+  function tipoSugerido(chave, respostas) {
+    const ids = Object.keys(respostas).filter((id) => id.endsWith("|notificacaoCanal|0"));
+    const canal = respostas[chave + "|notificacaoCanal|0"] || respostas["notificacaoPrevia|notificacaoCanal|0"] || respostas[ids[0]];
+    return ["ar", "email", "edital-dou"].includes(canal) ? "oficio" : "diex";
+  }
+
+  // Soma 1 ao primeiro grupo de dígitos, mantendo zeros à esquerda, prefixo e sufixo: 001 -> 002; 012/2026 -> 013/2026.
+  // Sem dígitos, não há sugestão (""). Sem reinício na virada do ano.
+  function proximoNumero(n) {
+    const m = /^([^0-9]*)(\d+)([\s\S]*)$/.exec(String(n || ""));
+    if (!m) return "";
+    return m[1] + String(BigInt(m[2]) + 1n).padStart(m[2].length, "0") + m[3];
+  }
+
+  // { registro: { serie: último número }, sugestao: { idDoCampo: próximo } } para o caso.
+  function numeracao(caso, respostas, modelos) {
+    const registro = {}, sugestao = {};
+    for (const t of telas(caso, modelos)) {
+      if (t.tipo !== "campo") continue;
+      if (/^notificacao(Debito)?Tipo$/.test(t.campo.nome) && respostas[t.id] === undefined) sugestao[t.id] = tipoSugerido(t.inst.chave, respostas);
+      const serie = serieDoCampo(t.campo.nome, respostas, t.inst.chave);
+      if (!serie) continue;
+      const dado = respostas[t.id];
+      let v = dado;
+      if (dado === undefined) {
+        const prox = proximoNumero(registro[serie]);
+        if (prox) sugestao[t.id] = prox;
+        v = prox || valorInicial(t.campo, respostas);
+      }
+      if (typeof v === "string" && v.trim()) registro[serie] = v.trim();
+    }
+    return { registro, sugestao };
+  }
+
+  // Valor inicial mostrado na tela. sug: numeracao(...).sugestao, para os campos de número.
+  function valorInicial(c, respostas, sug) {
     if (respostas[c.id] !== undefined) return respostas[c.id];
+    if (sug && sug[c.id]) return sug[c.id];
     if (c.nome === "dataDocumento" || c.args.length > 1) return "";
     const v = c.args[0];
-    if (temAutomatico(v)) return humanizar(v, respostas);
+    if (temAutomatico(v)) {
+      // Trecho condicional do modelo (\SeCampoPreenchido) e linha comentada não viram texto da tela; sobrando comando, não sugere nada.
+      const h = humanizar(v, respostas).replace(/\\SeCampoPreenchido\{[^{}]*\}\{(?:[^{}]|\{[^{}]*\})*\}/g, "").replace(/^\s*%\s?/gm, "").trim();
+      return /\\[A-Za-z]/.test(h) ? "" : h;
+    }
     if (ehMarcador(v) || /^%/.test(v.trim())) return "";
     if (c.cfg.tipo === "escolha" || c.cfg.tipo === "numero" || !c.cfg.tipo || c.cfg.tipo === "texto") return v;
     return "";
   }
+  // Reaproveitamento (#74): sugere, para um campo curto ainda não respondido, a resposta mais recente do
+  // mesmo comando em outra peça. Devolve { valor, origem } (origem = título da peça) ou null.
+  // "Sugerido" não é "respondido": o motor nunca grava a sugestão em `respostas`; quem chama só a
+  // grava se o usuário avançar com ela. Assim gerar() e o rascunho (versão 1) não mudam.
+  // Fica de fora: datas, *Numero, textos longos/listas/perguntas, campos
+  // de vários argumentos, dados da pessoa ouvida (testemunha) e qualquer peça repetida como origem
+  // (a testemunha 2 não herda da 1, nem a juntada 2 da 1). "Mais recente" = a peça mais adiante
+  // no rito (ordem das telas do caso) que já tenha resposta.
+  const PESSOAL = /^(testemunha|inquiricaoTestemunha|comparecimentoTestemunha|manifestacaoDefesaInquiricao)/;
+  function reaproveitar(c, respostas, caso) {
+    const tipo = c.cfg.tipo || "texto";
+    if (respostas[c.id] !== undefined || !["texto", "escolha", "hora"].includes(tipo)) return null;
+    if (c.args.length > 1 || /Numero$|^notificacao(Debito)?Tipo$/.test(c.nome) || PESSOAL.test(c.nome)) return null;
+    const ordem = {}, porChave = {};
+    instancias(caso).forEach((i, n) => { porChave[i.chave] = i; ordem[i.chave] = n; });
+    const ehEscolhaValida = (v) => tipo !== "escolha" || (c.cfg.opcoes || []).some((o) => o[0] === v);
+    let achado = null, rank = -1;
+    for (const id of Object.keys(respostas)) {
+      const [chave, nome] = id.split("|");
+      const v = respostas[id];
+      if (nome !== c.nome || chave === c.inst.chave || typeof v !== "string" || !v.trim() || !ehEscolhaValida(v)) continue;
+      const origem = porChave[chave];
+      if (!origem || origem.etapa.repetir || ordem[chave] < rank) continue;
+      rank = ordem[chave];
+      achado = { valor: v, origem: origem.titulo };
+    }
+    return achado;
+  }
+  // Comentários e valores dos arquivos de dados falam em comandos LaTeX: isso não pode aparecer na tela.
+  const semJargao = (t) => (/\\[A-Za-z]|\.tex\b|\bdados\//.test(t) ? "" : t);
   function exemplo(c) {
     if (c.cfg.exemplo) return c.cfg.exemplo;
     const v = (c.args[0] || "").replace(/^\s*%\s?/gm, "").trim();
-    return v && !temAutomatico(v) ? v.slice(0, 300) : "";
+    return v && !temAutomatico(v) ? semJargao(v.slice(0, 300)) : "";
+  }
+
+  // ---------------- Texto com formatação (campos com editor) ----------------
+  // Guardado como Markdown mínimo: **negrito**, *itálico*, __sublinhado__, "- " e "1. " no início da linha.
+  // Barra invertida + \ * _ - . vira o próprio caractere. Árvore: [{t:"p", runs}|{t:"ul"|"ol", itens:[runs]}],
+  // runs = [{s, b, i, u}]. O editor e o LaTeX saem da mesma árvore.
+  function marcasEmLinha(s) {
+    const toks = [];   // {tipo:"b"|"i"|"u"|"txt", v}
+    let txt = "";
+    const solta = () => { if (txt) { toks.push({ tipo: "txt", v: txt }); txt = ""; } };
+    for (let k = 0; k < s.length; k++) {
+      const c = s[k];
+      if (c === "\\" && "\\*_-.".includes(s[k + 1] || " ")) { txt += s[++k]; continue; }
+      if (c === "*" && s[k + 1] === "*") { solta(); toks.push({ tipo: "b", v: "**" }); k++; continue; }
+      if (c === "_" && s[k + 1] === "_") { solta(); toks.push({ tipo: "u", v: "__" }); k++; continue; }
+      if (c === "*") { solta(); toks.push({ tipo: "i", v: "*" }); continue; }
+      txt += c;
+    }
+    solta();
+    for (const t of ["b", "i", "u"]) {   // marca sem par vira texto
+      const ms = toks.filter((x) => x.tipo === t);
+      if (ms.length % 2) ms[ms.length - 1].tipo = "txt";
+    }
+    const runs = [], e = { b: false, i: false, u: false };
+    for (const x of toks) {
+      if (x.tipo !== "txt") { e[x.tipo] = !e[x.tipo]; continue; }
+      const u = runs[runs.length - 1];
+      if (u && u.b === e.b && u.i === e.i && u.u === e.u) u.s += x.v; else runs.push({ s: x.v, b: e.b, i: e.i, u: e.u });
+    }
+    return runs;
+  }
+
+  function markdownParaArvore(md, modo) {
+    const linhas = String(md).replace(/\r\n?/g, "\n").trim().split("\n").map((l) => l.trim());
+    if (modo === "linha") { const r = marcasEmLinha(linhas.filter(Boolean).join(" ")); return r.length ? [{ t: "p", runs: r }] : []; }
+    const blocos = [];
+    let par = [];
+    const fechar = () => { if (par.length) blocos.push({ t: "p", runs: marcasEmLinha(par.join("\n")) }); par = []; };
+    for (const l of linhas) {
+      const m = /^(?:(-)|\d+\.) (.*)$/.exec(l);
+      if (m) {
+        fechar();
+        const t = m[1] ? "ul" : "ol", u = blocos[blocos.length - 1];
+        const itens = u && u.t === t && u.aberta ? u : blocos[blocos.push({ t, itens: [], aberta: true }) - 1];
+        itens.itens.push(marcasEmLinha(m[2]));
+      } else if (l === "") { fechar(); const u = blocos[blocos.length - 1]; if (u && u.aberta) delete u.aberta; }
+      else { par.push(l); }
+    }
+    fechar();
+    for (const b of blocos) delete b.aberta;
+    return blocos;
+  }
+
+  function arvoreParaMarkdown(blocos) {
+    const esc = (s) => s.replace(/[\\*_]/g, "\\$&");
+    const runs = (rs) => rs.map((r) => { let t = esc(r.s); if (r.u) t = "__" + t + "__"; if (r.i) t = "*" + t + "*"; if (r.b) t = "**" + t + "**"; return t; }).join("");
+    const saida = [];
+    for (const b of blocos) {
+      if (b.t === "p") {
+        const t = runs(b.runs);
+        if (t.trim()) saida.push(t.replace(/^(\s*)-( )/, "$1\\-$2").replace(/^(\s*\d+)\. /, "$1\\. "));
+      } else if (b.itens.length) saida.push(b.itens.map((it, n) => (b.t === "ul" ? "- " : (n + 1) + ". ") + runs(it)).join("\n"));
+    }
+    return saida.join("\n\n");
+  }
+
+  const ESC_LATEX = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}",
+    "%": "\\%", "&": "\\&", "#": "\\#", "$": "\\$", "_": "\\_", '"': "\\textquotedbl{}", "<": "\\textless{}", ">": "\\textgreater{}", "|": "\\textbar{}" };
+  const escaparTotal = (s) => s.replace(/[\\{}~^%&#$_"<>|]/g, (c) => ESC_LATEX[c]);
+  const runsLatex = (rs) => rs.map((r) => { let t = escaparTotal(r.s); if (r.u) t = "\\uline{" + t + "}"; if (r.i) t = "\\textit{" + t + "}"; if (r.b) t = "\\textbf{" + t + "}"; return t; }).join("");
+
+  // modo "bloco": parágrafos e listas; "linha": uma frase só, sem lista.
+  // pontoFinal: se o texto visível não terminar em . ; ! ?, o ponto entra dentro do último trecho (e da marca).
+  function markdownParaLatex(md, modo, pontoFinal) {
+    const blocos = markdownParaArvore(md, modo);
+    if (pontoFinal && blocos.length) {
+      const u = blocos[blocos.length - 1], rs = u.t === "p" ? u.runs : u.itens[u.itens.length - 1], r = rs[rs.length - 1];
+      if (r && !/[.;!?]$/.test(r.s)) r.s += ".";
+    }
+    const partes = blocos.map((b) => b.t === "p" ? runsLatex(b.runs)
+      : "\\begin{" + (b.t === "ul" ? "itemize" : "enumerate") + "}\n" + b.itens.map((it) => "\\item{} " + runsLatex(it)).join("\n") + "\n\\end{" + (b.t === "ul" ? "itemize" : "enumerate") + "}");
+    const s = partes.join("\n\n");
+    return /\n/.test(s) ? "%\n" + s + "\n" : s;
   }
 
   // Valor digitado -> argumento LaTeX, conforme o tipo.
@@ -124,6 +329,10 @@
         return ps.length ? "%\n" + ps.join("\n") + "\n" : "";
       }
       case "longo": {
+        if (c.cfg.editor) {
+          const s = markdownParaLatex(valor, c.cfg.editor, c.cfg.fraseSeguida);
+          return c.cfg.fraseSeguida && s ? s + " " : s;
+        }
         let s = escapar(String(valor).trim());
         if (c.cfg.fraseSeguida && s && !/[.;!?]$/.test(s)) s += ".";   // o modelo emenda o texto seguinte
         if (c.cfg.fraseSeguida && s) s += " ";
@@ -167,6 +376,8 @@
       if (nome === "horaInicioInquiricao") inicio = r(nome, occ);
       if (nome === "horaFimInquiricao") fim = r(nome, occ);
       if (nome === "inquiricaoHorarioMinutos" && minutos(inicio) && minutos(fim)) { p.args = [minutos(inicio), minutos(fim)]; continue; }
+      // Cabeçalho: com a resposta nova, os três campos antigos saem vazios; sem ela, valem os antigos.
+      if (/^om(Superior|Complemento|NomeHistorico)$/.test(nome) && (respostas[ID_CABECALHO] || r(nome, occ) === undefined)) { definir(""); continue; }
       // Respostas
       const v = r(nome, occ);
       const campo = { cfg, args: p.nome === "newcommand" ? [p.args[1]] : p.args };
@@ -178,6 +389,12 @@
         continue;
       }
       if (!cfg.oculto && p.args.length === 1 && ehMarcador(p.args[0]) && !temAutomatico(p.args[0])) definir("");
+    }
+    const novo = chaves.includes("gerais") && respostas[ID_CABECALHO];
+    if (novo) {
+      const l = linhasCabecalho(respostas), i = partes.findIndex((p) => p.tipo === "comando" && p.nome === "omNomeHistorico");
+      const cmds = [...l.acima.map((x) => "\\linhaCabecalhoAcima{" + escaparLinha(x) + "}"), ...l.abaixo.map((x) => "\\linhaCabecalhoAbaixo{" + escaparLinha(x) + "}")];
+      if (i >= 0 && cmds.length) partes.splice(i + 1, 0, { tipo: "texto", valor: "\n" + cmds.join("\n") });
     }
     return gravar(partes);
   }
@@ -198,7 +415,7 @@
     m.push("% ============================================================",
       "% MAIN DA SINDICÂNCIA, gerado pelo assistente (ferramentas/assistente.html)",
       "% As peças estão na ordem do rito. Para não gerar uma peça, comente as linhas dela com %.",
-      "% Compile na raiz do projeto: latexmk -lualatex main.tex",
+      "% Para gerar o PDF, dê dois cliques no atalho de compilação do pacote.",
       "% ============================================================", "",
       "\\documentclass{sindicancia}", "\\input{dados/dados-sindicancia.tex}", "\\InputIfFileExists{dados/controle-expedientes.tex}{}{}");
     if (caso.dano === "sim") m.push("\\input{dados/dados-dano-erario.tex}");
@@ -220,7 +437,7 @@
     return saida;
   }
 
-  const api = { instancias, campos, telas, valorInicial, exemplo, humanizar, formatar, gerar, ehMarcador, MESES };
+  const api = { marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, campos, telas, valorInicial, reaproveitar, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);

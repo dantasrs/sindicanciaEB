@@ -10,12 +10,20 @@ COMO USAR
 1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela vai guardar dados reais.
 
 2. Preencha os dados de um destes jeitos:
-   a) Assistente: abra ferramentas/assistente.html no navegador e responda às perguntas.
-      No fim, ele baixa um .zip: extraia-o aqui, substituindo os arquivos.
+   a) Assistente: dê um clique em ABRIR-ASSISTENTE.html (nesta pasta) e responda às perguntas.
+      No fim, no Chrome ou no Edge, ele grava os arquivos direto nesta pasta (avisa antes de
+      substituir). Em outros navegadores, baixa um .zip: extraia-o aqui, substituindo os arquivos.
    b) À mão: edite dados/dados-sindicancia.tex e o arquivo de dados de cada peça,
       e retire o % das duas linhas de cada peça desejada no main.tex.
 
-3. Coloque os documentos a juntar em documentos/docjuntada1.pdf, docjuntada2.pdf...
+   O assistente salva o caso sozinho, só neste navegador e neste computador. Ele não guarda os PDFs
+   que você anexa: se fechar a página antes de gerar os arquivos, anexe-os de novo. Para guardar
+   um backup ou continuar em outro computador, use "Baixar cópia de segurança" (também sem os PDFs).
+   Novidades desta versão: nos campos com editor, comandos LaTeX digitados à mão passam a aparecer como
+   texto comum (use os botões do editor); números de DIEx e ofícios vêm sugeridos; as notificações
+   saem como DIEx ou Ofício, conforme a resposta.
+
+3. Se não anexou os PDFs no assistente, coloque-os em documentos/docjuntada1.pdf, docjuntada2.pdf...
 
 4. Compile:
    - Windows: dois cliques em compilar.bat

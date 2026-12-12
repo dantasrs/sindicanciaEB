@@ -94,7 +94,7 @@ dados/dados-anexo-c-capa.tex
 
 Cada peça possui um arquivo equivalente na pasta `dados/`. O [mapa de documentos](#mapa-de-documentos) mostra as correspondências.
 
-Se preferir não editar o LaTeX à mão, use o **assistente passo a passo**: abra `ferramentas/assistente.html` no navegador. Primeiro ele pergunta se você é o sindicante (começa pela capa) ou da Seção de Apoio Jurídico (todos os anexos, da portaria à solução). Depois faz uma pergunta por vez, com explicação e artigo, na ordem do rito, e no fim gera um `.zip` com o `main.tex` e a pasta `dados/` preenchidos. Funciona sem internet e não envia nada; as respostas podem ser salvas num rascunho `.json`. Veja a seção "Assistente passo a passo" do manual.
+Se preferir não editar o LaTeX à mão, use o **assistente passo a passo**: abra `ferramentas/assistente.html` no navegador. Primeiro ele pergunta se você é o sindicante (começa pela capa) ou da Seção de Apoio Jurídico (todos os anexos, da portaria à solução). Depois faz uma pergunta por vez, com explicação e artigo, na ordem do rito, e no fim gera um `.zip` com o `main.tex` e a pasta `dados/` preenchidos. Funciona sem internet e não envia nada; o caso é salvo sozinho no navegador (com botão para apagar) e pode ser levado a outro computador numa cópia de segurança `.json`. Veja a seção "Assistente passo a passo" do manual.
 
 ### 5. Ative a peça no `main.tex`
 

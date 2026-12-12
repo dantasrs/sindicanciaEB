@@ -7,7 +7,7 @@
 % ============================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{sindicancia}[2026/12/06 v2.4.0 Sindicancias EB - conformidade processual]
+\ProvidesClass{sindicancia}[2026/12/11 v3.0.0 Sindicancias EB - conformidade processual]
 
 % ============================================================
 % 1. OPÇÕES DA CLASSE
@@ -55,6 +55,7 @@
 \RequirePackage{microtype}
 \RequirePackage{graphicx}
 \RequirePackage{enumitem}
+\RequirePackage[normalem]{ulem}
 \RequirePackage{titlesec}
 \RequirePackage{setspace}
 \RequirePackage{ragged2e}
@@ -196,15 +197,24 @@
 \gdef\@arquivoBrasao{figs/Coat.pdf}
 \newcommand{\arquivoBrasao}[1]{\gdef\@arquivoBrasao{#1}}
 
+% Linhas extras do cabeçalho, repetíveis: \linhaCabecalhoAcima{...} entra antes do nome da OM
+% e \linhaCabecalhoAbaixo{...} depois da denominação histórica. Texto simples, em negrito.
+\gdef\sind@cabAcima{}
+\gdef\sind@cabAbaixo{}
+\newcommand{\linhaCabecalhoAcima}[1]{\ifblank{#1}{}{\gappto\sind@cabAcima{\textbf{#1}\\}}}
+\newcommand{\linhaCabecalhoAbaixo}[1]{\ifblank{#1}{}{\gappto\sind@cabAbaixo{\textbf{#1}\\}}}
+
 \newcommand{\cabecalhoInstitucional}{%
   \begin{center}
     \includegraphics[height=2cm]{\@arquivoBrasao}\\[0.2cm]
     \textbf{MINISTÉRIO DA DEFESA}\\
     \textbf{EXÉRCITO BRASILEIRO}\\
     \SeCampoPreenchido{omSuperior}{\textbf{\getOmSuperior}\\}%
+    \sind@cabAcima
     \SeCampoPreenchido{om}{\textbf{\getOm}\\}%
     \SeCampoPreenchido{omComplemento}{\textbf{\getOmComplemento}\\}%
     \SeCampoPreenchido{omNomeHistorico}{\textbf{``\getOmNomeHistorico''}\\}%
+    \sind@cabAbaixo
     \@ifundefined{sind@cabecalhoClassificacao}{}{\sind@cabecalhoClassificacao}%
   \end{center}%
 }
@@ -744,9 +754,9 @@
 }
 
 \NewDocumentCommand{\oficio}{m o}{%
-  \noindent\textbf{OFÍCIO Nº} #1%
+  \noindent\textbf{Ofício nº} #1%
   \IfValueT{#2}{ -- #2}\\
-  \textbf{NUP:} \@nup
+  \textbf{EB:} \@nup
 }
 
 \newcommand{\incluirDocumento}[2][]{%
@@ -815,6 +825,7 @@
     \ClassWarning{sindicancia}{Peca '#1' sem marcador de PDF (\string\pdfbookmark); ela nao entra no mapa de pecas nem sai em PDF separado}%
   \fi
   \limparDataDocumento
+  \gdef\@notificacaoTipo{diex}%
 }
 
 % ============================================================
@@ -1059,7 +1070,7 @@
 
 \sind@limparNotificacaoPrevia
 
-\newcommand{\getNotificacaoNumero}{\sind@getNumeroOuProximoDiex{@notificacaoNumero}}
+\newcommand{\getNotificacaoNumero}{\sind@getNumeroNotificacao{@notificacaoNumero}}
 \newcommand{\getNotificacaoLocalData}{\@notificacaoLocalData}
 \newcommand{\getNotificacaoLocalVista}{\@notificacaoLocalVista}
 \newcommand{\getNotificacaoAnexos}{\@notificacaoAnexos}
@@ -1082,7 +1093,7 @@
   \CampoObrigatorioRaw{notificacaoLocalVista}{local de vista dos autos}%
   \CampoObrigatorio{dataInquiricao}{data da inquirição do sindicado}%
   \CampoObrigatorio{horaInquiricao}{hora da inquirição do sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notificacaoNumero}{número da notificação/DIEx}%
+  \sind@NumeroNotificacaoObrigatorio{notificacaoNumero}{número da notificação/DIEx}%
   \CampoObrigatorioRaw{notificacaoAnexos}{anexos da notificação}%
 }
 
@@ -1956,7 +1967,7 @@
 
 \sind@limparNotificacaoNovoSindicado
 
-\newcommand{\getNotificacaoNovoSindicadoNumero}{\sind@getNumeroOuProximoDiex{@notNovoSindNumero}}
+\newcommand{\getNotificacaoNovoSindicadoNumero}{\sind@getNumeroNotificacao{@notNovoSindNumero}}
 \newcommand{\getNotificacaoNovoSindicadoOrigem}{\@notNovoSindOrigem}
 \newcommand{\getNotificacaoNovoSindicadoLocalData}{\@notNovoSindLocalData}
 \newcommand{\getNotificacaoNovoSindicadoDestinatario}{\@notNovoSindDestinatario}
@@ -1973,7 +1984,7 @@
   \CampoObrigatorio{sindicantePosto}{posto/graduação do sindicante}%
   \CampoObrigatorio{sindicadoNome}{nome do novo sindicado}%
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do novo sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notNovoSindNumero}{número do DIEx de notificação de novo sindicado}%
+  \sind@NumeroNotificacaoObrigatorio{notNovoSindNumero}{número do DIEx de notificação de novo sindicado}%
   \CampoObrigatorioRaw{notNovoSindDestinatario}{destinatário da notificação de novo sindicado}%
   \CampoObrigatorioRaw{notNovoSindLocalVista}{local de vista dos autos}%
 }
@@ -2010,7 +2021,7 @@
 
 \sind@limparNotificacaoDiligencias
 
-\newcommand{\getNotificacaoDiligenciasNumero}{\sind@getNumeroOuProximoDiex{@notDilNumero}}
+\newcommand{\getNotificacaoDiligenciasNumero}{\sind@getNumeroNotificacao{@notDilNumero}}
 \newcommand{\getNotificacaoDiligenciasOrigem}{\@notDilOrigem}
 \newcommand{\getNotificacaoDiligenciasLocalData}{\@notDilLocalData}
 \newcommand{\getNotificacaoDiligenciasDestinatario}{\@notDilDestinatario}
@@ -2031,7 +2042,7 @@
   \CampoObrigatorio{sindicantePosto}{posto/graduação do sindicante}%
   \CampoObrigatorio{sindicadoNome}{nome do sindicado}%
   \CampoObrigatorio{sindicadoPosto}{posto/graduação do sindicado}%
-  \CampoObrigatorioRawOuProximoDiex{notDilNumero}{número do DIEx de notificação de diligências complementares}%
+  \sind@NumeroNotificacaoObrigatorio{notDilNumero}{número do DIEx de notificação de diligências complementares}%
   \CampoObrigatorioRaw{notDilDestinatario}{destinatário da notificação de diligências complementares}%
   \CampoObrigatorioRaw{notDilLocalVista}{local de vista dos autos}%
   \CampoObrigatorioRaw{notDilDescricao}{descrição ou referência das diligências complementares}%

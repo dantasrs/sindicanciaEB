@@ -8,4 +8,4 @@ kvdefinekeys kvoptions kvsetkeys l3kernel l3packages latex latex-bin latexconfig
 latexmk letltxmacro listings lm ltxcmds makeindex lua-alt-getopt luahbtex lualatex-math lualibs luaotfload
 luatex lua-uni-algos microtype nameref oberdiek pdfescape pdflscape pdfpages pdftex pdftexcmds pgf
 plain ragged2e refcount rerunfilecheck setspace stringenc tex-gyre tex-ini-files tipa titlesec
-tools unicode-data uniquecounter url xcolor xkeyval xunicode zapfding
+tools ulem unicode-data uniquecounter url xcolor xkeyval xunicode zapfding

@@ -2,13 +2,61 @@
 
 ## Não lançado
 
+## 3.0.0 - 2026-12-11
+
 ### Licença
 
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
 - o pacote do usuário passa a levar o `LICENSE` e o `THIRD_PARTY_NOTICES.md`.
 
+### Editor de texto em todos os campos longos
+
+- os 60 campos de texto longo do assistente ganham o editor: 27 em bloco (parágrafos e listas: despacho, DIEx, ofício, relatórios, manifestações do art. 8º e complemento do reconhecimento de dívida) e 33 em linha (entram no meio de uma frase: só negrito, itálico e sublinhado, com os botões de parágrafo e lista desativados e o trecho do documento em volta); rascunhos antigos geram os mesmos arquivos de antes (#77).
+
+### Cabeçalho institucional
+
+- novos comandos repetíveis `\linhaCabecalhoAcima` e `\linhaCabecalhoAbaixo` para quantas linhas a OM precisar; os quatro comandos antigos continuam valendo; o assistente ganha duas listas editáveis com prévia (#70).
+
+### Assistente
+
+- editor de texto no campo do despacho: negrito, itálico, sublinhado, listas com marcadores e numeradas, desfazer, refazer, colar como texto limpo e atalhos de teclado; o texto é guardado em Markdown mínimo e convertido em LaTeX pelo motor, com escape de todos os caracteres especiais (#69, ADR 0006);
+- atenção: nos campos com editor, LaTeX digitado à mão passa a aparecer como texto comum; a classe passa a usar o pacote `ulem`.
+- os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado (#76, ADR 0009).
+
+- cada notificação (prévia, novo sindicado, diligências complementares, vista para alegações, solução e débito) ganha a pergunta "Para quem vai esta notificação?": militar (DIEx) ou pessoa ou órgão externo (Ofício). A resposta já vem sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício), define o cabeçalho do documento e a série do número sugerido; a Conferência aponta números repetidos na série certa. Novo comando `\notificacaoTipo{diex|oficio}` (e `\notificacaoDebitoTipo`); sem ele, tudo sai como antes (DIEx).
+- a Conferência passa a apontar os textos que ainda trazem partes por preencher entre colchetes (por exemplo `[autoridade posto]` ou `[objeto]`, que aparecem quando os dados gerais ainda não foram respondidos e a pessoa só avançou), com o botão "Ir para este campo"; só conta o marcador exato que o assistente gera, então colchetes escritos de propósito (`[sic]`, `[1]`, `[Sindicante]`) não são apontados (#82).
+
+### Revisão final do assistente (#80)
+
+Percurso completo no navegador, com dados fictícios, do atalho ao PDF. Corrigido:
+
+- telas com jargão: ajudas, exemplos e valores iniciais vindos dos arquivos de dados mostravam comandos LaTeX (`\dataDocumento{...}`, `\PergResp`, `\item`, `\noindent`), nomes de arquivo `.tex` e a palavra "LaTeX" em 22 campos; agora não aparece nada disso, e um teste acusa se voltar;
+- a introdução do relatório vinha com `%` e `\SeCampoPreenchido` no editor;
+- modo escuro: botões e passo atual do roteiro saíam com texto branco sobre azul claro (contraste insuficiente) e a barra de rolagem ficava clara;
+- a tela final perdia o foco do teclado;
+- o trecho em volta dos campos em linha tinha espaço antes da vírgula;
+- na portaria de denúncia anônima (Anexo B), o assistente perguntava uma "síntese dos fatos" que esse modelo não usa, com o trecho do modelo do Anexo A; a pergunta saiu dessa rota;
+- o cabeçalho de Ofício da notificação prévia saía "OFÍCIO Nº" e "NUP:"; passa a sair "Ofício nº" e "EB:", como `modelos/oficio.tex` e o DIEx;
+- ao baixar ou abrir a cópia de segurança, a tela avisa que os PDFs anexados às juntadas não entram nela (e a etapa de cada juntada e a Conferência repetem o aviso); "Abrir cópia" com arquivo inválido deixa de usar janela do navegador;
+- a Conferência lista as juntadas ainda sem PDF anexado;
+- "Apagar dados salvos" e "Abrir cópia de segurança" descartam os PDFs anexados ao caso anterior (antes eles iam para o .zip ou para a pasta do caso novo); ao abrir uma cópia, a tela diz que os PDFs precisam ser anexados de novo;
+- o aviso ao fechar a página também aparece quando só há PDFs anexados ainda não entregues (o salvamento automático não o apaga); some depois que o .zip é gerado ou a pasta é gravada;
+- texto que termina em negrito, itálico ou sublinhado não ganha mais ponto duplo: o ponto final entra dentro da marca;
+- enquanto a pergunta "Para quem vai esta notificação?" não é respondida, o número já segue a série do tipo sugerido (Ofício para AR, e-mail e edital), também no registro e na Conferência;
+- "Gravar na pasta do pacote" grava o `main.tex` por último e, se falhar no meio, diz quais arquivos já foram gravados e que a pasta deve ser refeita;
+- a sugestão de resposta vinda de outra peça passa a vir da peça mais adiante no rito que já tenha resposta, e não da última chave escrita (ADR 0008);
+- novos testes: nenhum texto de tela com jargão e o trecho fixo dos campos em linha precisa aparecer nos modelos.
+
+Incompatibilidades desta série de mudanças do assistente (#69 a #80):
+
+- nos campos com editor, LaTeX digitado à mão deixa de valer e sai como texto comum; a classe passa a usar o pacote `ulem`;
+- o caso é salvo sozinho no armazenamento do navegador (localStorage); a cópia de segurança `.json` não inclui os PDFs anexados;
+- números de documento vêm sugeridos por série (DIEx, Ofício, Carta precatória, Portaria, Documento); número em branco continua usando `\proximoDiex` e `\proximoOficio`;
+- notificações saem como DIEx ou Ofício conforme a resposta; sem resposta, como DIEx.
+
 ### Pacote do usuário
 
+- o assistente grava os arquivos e os PDFs das juntadas direto na pasta do pacote no Chrome e no Edge, avisando antes de substituir arquivos existentes; nos demais navegadores continua baixando o `.zip`;
 - o TeX portátil fica fixo no TeX Live 2026: quando o CTAN passar para o 2027, a montagem usa a versão final congelada do 2026 no arquivo histórico, e falha se o TeX instalado for de outro ano.
 
 ## 2.4.0 - 2026-12-06

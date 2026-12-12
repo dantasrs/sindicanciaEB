@@ -34,7 +34,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 2.4.0.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 3.0.0.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -230,10 +230,14 @@ bash ~/Sindicancias/caso-01/sindicanciaEB/compilar.sh
 \subsection{Assistente passo a passo}\label{sec:assistente}
 
 Quem prefere não editar o \LaTeX\ à mão pode usar o assistente, \arquivo{ferramentas/assistente.html}.
-Abra o arquivo no navegador, com dois cliques. Ele faz uma pergunta por tela, explica cada uma com o
-artigo da norma e segue a ordem do rito. No fim, gera um arquivo \arquivo{.zip} com o \arquivo{main.tex}
-e a pasta \arquivo{dados/} já preenchidos. O assistente funciona sem internet e não envia nem guarda
-nada: as respostas ficam só na tela até você salvar o rascunho.
+No pacote do usuário, dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, na pasta principal; ele abre
+o assistente no navegador. Ele faz uma pergunta por tela, explica cada uma com o
+artigo da norma e segue a ordem do rito. No fim, grava o \arquivo{main.tex} e a pasta \arquivo{dados/}
+já preenchidos direto na pasta do pacote (Chrome e Edge) ou baixa um \arquivo{.zip} com eles (demais
+navegadores). O assistente funciona sem internet e não envia nada: o caso é salvo sozinho, só neste
+navegador e neste computador. Todo o texto das telas é em português comum: nenhuma tela pede
+\LaTeX, comandos ou terminal. O único momento fora do navegador é o clique no atalho de compilação.
+Pode ser usado só com o teclado (\texttt{Tab}, \texttt{Enter}) e tem cores próprias para o modo escuro.
 
 \paragraph{Quem vai preencher.} A primeira pergunta define o caminho.
 \begin{description}
@@ -280,6 +284,18 @@ sobre o caso:
 O roteiro à esquerda da tela mostra essa sequência, marca as peças completas e permite
 saltar para qualquer uma. O botão \emph{Pular esta peça} passa para a seguinte.
 
+\paragraph{Editor de texto.} Todos os campos de texto longo têm um editor: uma barra
+de botões permite negrito, itálico, sublinhado, lista com marcadores, lista numerada, desfazer e refazer;
+os atalhos \texttt{Ctrl+B}, \texttt{Ctrl+I} e \texttt{Ctrl+U} também funcionam, e \texttt{Ctrl+Enter}
+avança. Ao colar, só o texto entra, sem fontes, cores ou tamanhos. Barras, chaves e símbolos como \% e
+\& são tratados como texto comum. Há dois tipos de campo. No campo \emph{em bloco} (despacho, DIEx, ofício,
+relatórios) valem parágrafos e listas. No campo \emph{em linha}, o texto entra no meio de uma frase do
+documento: os botões de parágrafo e de lista ficam desativados, e a tela mostra, abaixo do campo, o
+trecho do documento em volta (\emph{No documento fica assim}). Esse trecho é um texto fixo do assistente,
+conferido pelo autoteste contra os modelos. \textbf{Incompatibilidade:} nos campos com editor, comandos
+\LaTeX\ digitados à mão (como \verb|\textbf{...}|) deixam de valer e saem como texto comum; use os
+botões. A classe passa a carregar o pacote \texttt{ulem} (sublinhado), já incluído no TeX portátil.
+
 \paragraph{O que o assistente preenche sozinho.} Você escolhe datas e horas no calendário e no relógio, e
 o assistente escreve a data por extenso, a hora no formato \texttt{08h00}, a \cs{chaveCronologica} e a
 \cs{dataDocumento} com a cidade dos dados gerais. Também preenche a duração da inquirição, o rito, a
@@ -289,17 +305,65 @@ já repetem um dado geral (por exemplo, o nome do sindicado) vêm preenchidos; s
 continuam ligados ao dado geral. Os textos de exemplo dos modelos aparecem só como sugestão, abaixo do
 campo, e nunca entram no documento.
 
+\paragraph{Cabeçalho da OM.} Nos dados gerais, a tela \emph{Linhas do cabeçalho} tem duas listas: as
+linhas que ficam \emph{acima} do nome da OM (escalões superiores) e as que ficam \emph{abaixo} dele
+(complementos e denominações). Use \emph{Adicionar linha} para criar quantas precisar, \emph{Subir} e
+\emph{Descer} para mudar a ordem e \emph{Remover} para apagar; \emph{Enter} cria a linha seguinte. A
+prévia mostra como o cabeçalho vai sair. \emph{MINISTÉRIO DA DEFESA} e \emph{EXÉRCITO BRASILEIRO} são
+fixos. Rascunhos antigos continuam valendo: o escalão superior, o complemento e a denominação histórica
+já preenchidos aparecem nas listas (seção~\ref{sec:cabecalho}).
+
 \paragraph{Tipos de resposta.} Nos campos de texto, os caracteres especiais do \LaTeX\ (\verb|%|,
 \verb|&|, \verb|#|, \verb|$|, \verb|_|) são escapados. Nas listas, cada linha vira um item. Nas
 perguntas e respostas das inquirições, escreva uma por linha, no formato \texttt{pergunta => resposta}.
 
-\paragraph{Rascunho.} \emph{Salvar rascunho} baixa um arquivo \arquivo{.json} com as respostas e a tela em
-que você parou; \emph{Abrir rascunho} retoma dali. Guarde o rascunho junto com a sua cópia privada do
-projeto: ele contém os dados do caso.
+\paragraph{Reaproveitamento.} Num campo curto que você ainda não respondeu, o assistente sugere a resposta
+dada ao mesmo dado em outra peça (por exemplo, o local da inquirição). A sugestão vem preenchida e com um
+aviso dizendo de onde veio; ela só vale se você avançar com ela ou a editar.
 
-\paragraph{Gerar os arquivos.} \emph{Gerar arquivos} baixa \arquivo{sindicancia-dados.zip}. Extraia-o na
-pasta da sua cópia privada do projeto, substituindo os arquivos, coloque os PDFs das juntadas em
-\arquivo{documentos/docjuntada1.pdf}, \arquivo{docjuntada2.pdf}\dots\ e compile o \arquivo{main.tex}. As
+\paragraph{Numeração sugerida.} Os números de DIEx, ofício, carta precatória, portaria e outros documentos
+já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). Cada
+série é contada à parte (DIEx, Ofício, Carta precatória, Portaria e Documento), e a certidão não tem série.
+O campo continua livre: se você digitar outro número, a série segue o digitado. \textbf{Incompatibilidade:}
+rascunhos antigos continuam abrindo e passam a ganhar sugestões; o contador manual
+\cs{proximoDiex}/\cs{proximoOficio} continua valendo para número em branco.
+
+\paragraph{Notificação como DIEx ou Ofício.} Cada notificação (prévia, novo sindicado, diligências
+complementares, vista para alegações, solução e débito) pergunta \emph{Para quem vai esta notificação?}:
+para um militar (sai como DIEx) ou para pessoa ou órgão externo (sai como Ofício). A resposta já vem
+sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício), muda o cabeçalho do documento e a
+série do número sugerido. O cabeçalho de Ofício sai como nos demais modelos de ofício:
+\emph{Ofício nº}, com o NUP na linha \emph{EB}. Sem a resposta, tudo sai como DIEx, como antes.
+
+\paragraph{PDFs das juntadas.} Na etapa de cada juntada, \emph{Escolher arquivo} anexa o PDF do documento
+(o assistente confere que é um PDF de verdade). Ele entra no \arquivo{.zip} ou na pasta, em
+\arquivo{documentos/}, já com o nome certo. \textbf{Atenção:} os PDFs ficam só na memória da página. Eles
+\emph{não} entram no salvamento automático nem na cópia de segurança; ao fechar ou recarregar a página, anexe
+de novo antes de gerar os arquivos. Enquanto houver PDFs anexados ainda não entregues, o navegador avisa ao
+tentar fechar a página. \emph{Apagar dados salvos} e \emph{Abrir cópia de segurança} descartam os PDFs do caso
+anterior: anexe-os de novo. A tela de conferência lista as juntadas que ainda estão sem PDF.
+
+\paragraph{Conferência.} \emph{Conferir e gerar arquivos} abre a Conferência: campos obrigatórios sem
+resposta, datas fora da ordem do rito, números repetidos na mesma série e textos sugeridos que ainda trazem
+partes por preencher entre colchetes (como \texttt{[objeto]}, quando os dados gerais não foram respondidos),
+cada um com um botão para ir ao campo. Ela só avisa: dá para gerar assim mesmo, e prazos e demais regras do rito continuam sendo verificados
+na compilação.
+
+\paragraph{Salvamento e cópia de segurança.} Ao fechar e reabrir a página, o caso volta como estava. Uma faixa
+fixa na tela avisa que os dados ficam neste navegador; \emph{Apagar dados salvos neste navegador} remove tudo
+(use em computador compartilhado). \emph{Baixar cópia de segurança} baixa um arquivo \arquivo{.json} com as
+respostas e a tela em que você parou; \emph{Abrir cópia de segurança} retoma dali, inclusive em outro computador
+ou ao trocar de pasta ou de navegador. A cópia guarda as respostas, mas \emph{não} os PDFs anexados às
+juntadas: a tela avisa isso ao baixar e ao abrir uma cópia. Guarde a cópia junto com a sua cópia privada do
+projeto: ela contém os dados do caso. \textbf{Incompatibilidade:} se o navegador não permitir o salvamento
+automático (modo privativo, política da empresa), a faixa avisa e só a cópia de segurança protege o trabalho.
+
+\paragraph{Gerar os arquivos.} No Chrome e no Edge, \emph{Gravar na pasta do pacote} grava os arquivos
+(e os PDFs anexados) na pasta principal do pacote, avisando antes de substituir qualquer arquivo; o navegador
+pede permissão para gravar. Nos demais navegadores, \emph{Gerar arquivos (.zip)} baixa
+\arquivo{sindicancia-dados.zip}: extraia-o na pasta do pacote, substituindo os arquivos. Se não anexou os
+PDFs das juntadas, coloque-os em \arquivo{documentos/docjuntada1.pdf}, \arquivo{docjuntada2.pdf}\dots\ e
+compile pelo atalho do seu sistema (seção~\ref{sec:compilar}). As
 peças separadas aparecem em \arquivo{pecas/} (seção~\ref{sec:pecas}).
 Perguntas deixadas em branco não impedem a geração: a compilação aponta os campos obrigatórios que
 faltarem, com as mesmas mensagens de erro descritas neste manual.
@@ -411,6 +475,22 @@ usa o \arquivo{main.pdf}.
   testes e a demonstração pública; \emph{nunca} a use em documentos reais.
 \item[\valor{ordinario}, \valor{sumario}] rito inicial (prefira \cs{ritoSindicancia}).
 \end{description}
+
+\subsection{Cabeçalho institucional}\label{sec:cabecalho}
+
+O cabeçalho de cada peça traz o brasão, \emph{MINISTÉRIO DA DEFESA} e \emph{EXÉRCITO BRASILEIRO}
+(fixos) e, entre eles e depois do nome da OM, as linhas que a OM precisar. Os comandos abaixo podem
+ser repetidos nos dados gerais, quantas vezes for preciso; cada um acrescenta uma linha em negrito,
+em texto simples, na ordem em que aparece. Linha vazia é ignorada.
+\comando{\linhaCabecalhoAcima}{\marg{texto}}
+Linha antes do nome da OM (depois de \cs{omSuperior}).
+\comando{\linhaCabecalhoAbaixo}{\marg{texto}}
+Linha depois do nome da OM (depois de \cs{omComplemento} e \cs{omNomeHistorico}).
+
+Os comandos \cs{omSuperior}, \cs{om}, \cs{omComplemento} e \cs{omNomeHistorico} continuam funcionando
+como antes, sem mudar os dados existentes. A ordem completa é: brasão, \emph{MINISTÉRIO DA DEFESA},
+\emph{EXÉRCITO BRASILEIRO}, \cs{omSuperior}, linhas acima, \cs{om}, \cs{omComplemento},
+\cs{omNomeHistorico} (entre aspas), linhas abaixo.
 
 % ====================================================================
 \section{Estado da sindicância}\label{sec:estado}
@@ -538,6 +618,16 @@ Como o sindicado é notificado. Se ele for de outra organização militar, a not
 intermédio do comandante (art. 32, § 2º), e o canal \valor{direta} é recusado. Os canais
 \valor{ar}, \valor{email} e \valor{edital-dou} só valem em dano ao erário
 (EB10-IG-13.002, art. 8º, §§ 2º e 3º).
+
+\comando{\notificacaoTipo}{\marg{diex\textbar oficio}}
+Para quem vai a notificação: \valor{diex}, para um militar (o padrão), ou \valor{oficio}, para pessoa
+ou órgão externo. Define o cabeçalho da notificação prévia, de novo sindicado, de diligências
+complementares, de vista para alegações finais e da solução, e qual contador usa o número em branco
+(\verb|\proximoDiex| ou \verb|\proximoOficio|). Vale só para a peça seguinte: depois dela volta a
+\valor{diex}. Na Notificação do Débito o comando é \cs{notificacaoDebitoTipo}; vazio, mantém o título
+antigo “NOTIFICAÇÃO Nº”. No assistente, a pergunta “Para quem vai esta notificação?” já vem
+sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício; entrega direta e por
+intermédio do comandante sugerem DIEx), e o número sugerido segue a sequência de DIEx ou de Ofícios.
 
 \comando{\notificacaoAntecedenciaDiasUteis}{\marg{dias}}
 Antecedência da notificação para diligências; no mínimo três dias úteis (art. 32).
