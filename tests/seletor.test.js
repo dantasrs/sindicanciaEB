@@ -116,7 +116,7 @@ console.log("seletor #89: ok");
   assert.strictEqual(feita("notificacaoPrevia"), true, "gerar marca");
   assert.strictEqual(feita("abertura"), false, "peça escolhida e gerada não marca as outras");
   assert.deepStrictEqual(c.feitas, ["notificacaoPrevia"]);
-  const todas = { ...c }; delete todas.escolhida; M.marcarFeitas(todas, r, md);
+  const todas = JSON.parse(JSON.stringify(c)); delete todas.escolhida; M.marcarFeitas(todas, r, md);
   assert.ok(todas.feitas.length > 1, "percurso completo marca todas");
   assert.ok(!M.telasDaPeca({ ...todas, escolhida: "notificacaoPrevia" }, md, r).some((t) => t.tipo === "aviso"), "anteriores feitas: sem aviso");
   assert.deepStrictEqual(M.desatualizadas(c, r, md), []);
@@ -128,8 +128,8 @@ console.log("seletor #89: ok");
   const av = M.desatualizadas(c, r2, md);
   assert.ok(av.length && av.every((x) => x.dados.length));
   assert.ok(av.some((x) => x.id === "notificacaoPrevia"));
-  M.marcarFeitas(c, r2, md);
-  assert.deepStrictEqual(M.desatualizadas(c, r2, md), []);
+  M.marcarFeitas(c, r2, md);   // regera só a peça escolhida
+  assert.ok(!M.desatualizadas(c, r2, md).some((x) => x.id === "notificacaoPrevia"));
   assert.strictEqual(JSON.parse(JSON.stringify(c)).feitas.includes("notificacaoPrevia"), true);
 }
 console.log("seletor #91: ok");
