@@ -73,3 +73,32 @@ console.log("seletor: ok");
   M.escolher(c); assert.strictEqual(c.escolhida, undefined);
 }
 console.log("seletor #88: ok");
+
+// #89: ficha "Dados do caso" preenchida uma vez.
+{
+  const md = window.MODELOS_DADOS;
+  const base = () => ({ rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" });
+  const ficha = ["autoridadeNome", "sindicanteNome", "sindicadoNome", "om", "nup", "portaria", "objeto"];
+  const resp = { "gerais|sindicadoNome|0": "Fulano Fictício", "gerais|om|0": "1º Batalhão Fictício" };
+  // A ficha abre a qualquer momento, com tudo o que o caso guarda, mesmo já respondido (para corrigir).
+  const f = base(); M.escolher(f, "gerais");
+  const ids = M.telasDaPeca(f, md, resp).filter((t) => t.tipo === "campo").map((t) => t.campo.nome);
+  for (const n of ficha) assert.ok(ids.includes(n), "ficha sem " + n);
+  const campo = M.telasDaPeca(f, md, resp).find((t) => t.id === "gerais|om|0").campo;
+  assert.strictEqual(M.valorInicial(campo, resp), "1º Batalhão Fictício");
+  // Uma peça pergunta só o dado do caso em branco; o respondido não volta.
+  const p = base(); M.escolher(p, "notificacaoPrevia");
+  const gerais = (r) => M.telasDaPeca(p, md, r).filter((t) => t.id.startsWith("gerais|")).map((t) => t.id);
+  assert.ok(gerais({}).includes("gerais|sindicadoNome|0"));
+  assert.ok(!gerais(resp).includes("gerais|sindicadoNome|0"));
+  // O dado do caso nunca vira "sugestão" de outra peça: a ficha manda.
+  const nome = M.campos(M.instancias(f).find((i) => i.etapa.id === "gerais"), f, md).find((c) => c.nome === "sindicadoNome");
+  assert.strictEqual(M.reaproveitar(nome, { "notificacaoPrevia|sindicadoNome|0": "Outro Fictício" }, f), null);
+  // Dados da pessoa ouvida nunca são reaproveitados, nem entre testemunhas nem a partir da ficha.
+  const t = base(); t.testemunhas = 2; M.escolher(t, "testemunha");
+  const tc = M.telasDaPeca(t, md, {}).filter((x) => x.tipo === "campo" && /^testemunha/.test(x.campo.nome));
+  assert.ok(tc.length);
+  const r1 = {}; for (const x of tc) r1[x.id.replace("testemunha2", "testemunha1")] = "Dado Fictício";
+  for (const x of tc) assert.strictEqual(M.reaproveitar(x.campo, r1, t), null);
+}
+console.log("seletor #89: ok");
