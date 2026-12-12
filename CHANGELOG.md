@@ -2,10 +2,6 @@
 
 ## Não lançado
 
-### Assistente
-
-- a Conferência passa a apontar os textos que ainda trazem partes por preencher entre colchetes (por exemplo `[autoridade posto]` ou `[objeto]`, que aparecem quando os dados gerais ainda não foram respondidos e a pessoa só avançou), com o botão "Ir para este campo"; só conta o marcador exato que o assistente gera, então colchetes escritos de propósito (`[sic]`, `[1]`, `[Sindicante]`) não são apontados (#82).
-
 ## 3.0.0 - 2026-12-11
 
 ### Licença
@@ -28,6 +24,7 @@
 - os números de documento (DIEx, ofício, carta precatória, portaria e outros documentos) já vêm sugeridos: o próximo da série, no formato do anterior (001 depois 002; 012/2026 depois 013/2026). O campo continua livre e a série segue o número digitado (#76, ADR 0009).
 
 - cada notificação (prévia, novo sindicado, diligências complementares, vista para alegações, solução e débito) ganha a pergunta "Para quem vai esta notificação?": militar (DIEx) ou pessoa ou órgão externo (Ofício). A resposta já vem sugerida pela forma de entrega (postal, e-mail e edital sugerem Ofício), define o cabeçalho do documento e a série do número sugerido; a Conferência aponta números repetidos na série certa. Novo comando `\notificacaoTipo{diex|oficio}` (e `\notificacaoDebitoTipo`); sem ele, tudo sai como antes (DIEx).
+- a Conferência passa a apontar os textos que ainda trazem partes por preencher entre colchetes (por exemplo `[autoridade posto]` ou `[objeto]`, que aparecem quando os dados gerais ainda não foram respondidos e a pessoa só avançou), com o botão "Ir para este campo"; só conta o marcador exato que o assistente gera, então colchetes escritos de propósito (`[sic]`, `[1]`, `[Sindicante]`) não são apontados (#82).
 
 ### Revisão final do assistente (#80)
 
