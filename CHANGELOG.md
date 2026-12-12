@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Correções
+
+- o cabeçalho institucional sai sempre em caixa alta, também as linhas acima e abaixo do nome da OM, qualquer que seja a forma como foram escritas: o nome da OM pode ficar em caixa baixa nos dados e no assistente, para ser reaproveitado no corpo dos textos;
+- o pacote do Windows voltou a montar: a extração do instalador do TeX Live usa o PowerShell, porque o `unzip` deixou de existir no runner.
+
 ## 3.0.0 - 2026-12-11
 
 ### Licença

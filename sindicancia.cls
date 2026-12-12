@@ -199,21 +199,24 @@
 
 % Linhas extras do cabeçalho, repetíveis: \linhaCabecalhoAcima{...} entra antes do nome da OM
 % e \linhaCabecalhoAbaixo{...} depois da denominação histórica. Texto simples, em negrito.
+% Toda linha do cabeçalho sai em caixa alta, qualquer que seja a forma como foi escrita nos dados
+% (o nome da OM costuma ficar em caixa baixa para ser reaproveitado no corpo dos textos).
+\newcommand{\sind@cabLinha}[1]{\textbf{\MakeUppercase{#1}}\\}
 \gdef\sind@cabAcima{}
 \gdef\sind@cabAbaixo{}
-\newcommand{\linhaCabecalhoAcima}[1]{\ifblank{#1}{}{\gappto\sind@cabAcima{\textbf{#1}\\}}}
-\newcommand{\linhaCabecalhoAbaixo}[1]{\ifblank{#1}{}{\gappto\sind@cabAbaixo{\textbf{#1}\\}}}
+\newcommand{\linhaCabecalhoAcima}[1]{\ifblank{#1}{}{\gappto\sind@cabAcima{\sind@cabLinha{#1}}}}
+\newcommand{\linhaCabecalhoAbaixo}[1]{\ifblank{#1}{}{\gappto\sind@cabAbaixo{\sind@cabLinha{#1}}}}
 
 \newcommand{\cabecalhoInstitucional}{%
   \begin{center}
     \includegraphics[height=2cm]{\@arquivoBrasao}\\[0.2cm]
     \textbf{MINISTÉRIO DA DEFESA}\\
     \textbf{EXÉRCITO BRASILEIRO}\\
-    \SeCampoPreenchido{omSuperior}{\textbf{\getOmSuperior}\\}%
+    \SeCampoPreenchido{omSuperior}{\sind@cabLinha{\getOmSuperior}}%
     \sind@cabAcima
-    \SeCampoPreenchido{om}{\textbf{\getOm}\\}%
-    \SeCampoPreenchido{omComplemento}{\textbf{\getOmComplemento}\\}%
-    \SeCampoPreenchido{omNomeHistorico}{\textbf{``\getOmNomeHistorico''}\\}%
+    \SeCampoPreenchido{om}{\sind@cabLinha{\getOm}}%
+    \SeCampoPreenchido{omComplemento}{\sind@cabLinha{\getOmComplemento}}%
+    \SeCampoPreenchido{omNomeHistorico}{\sind@cabLinha{``\getOmNomeHistorico''}}%
     \sind@cabAbaixo
     \@ifundefined{sind@cabecalhoClassificacao}{}{\sind@cabecalhoClassificacao}%
   \end{center}%
