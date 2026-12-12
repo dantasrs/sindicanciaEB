@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 3.0.0 - 2026-12-11
+
 ### Licença
 
 - as versões posteriores à 2.4.0 deixam de ser MIT: o software passa a ser de propriedade do autor, com todos os direitos reservados, e o uso depende de licença escrita; as versões até a 2.4.0, inclusive, continuam MIT;
