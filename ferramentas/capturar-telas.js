@@ -7,6 +7,11 @@ const raiz = path.join(__dirname, ".."), saida = path.join(raiz, "doc", "imagens
 const LARGURA = 1100, ALTURA = 760, PORTA = 9333;
 
 const casoFicticio = { versao: 1, tela: "seletor", respostas: {}, caso: { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva" } };
+// Dados do caso fictício, para as telas de perguntas, dados do caso e conferência.
+const gerais = { aberturaData: "10/03/2026", cidade: "Cidade Exemplo", om: "1º Batalhão Fictício", nup: "00000.000000/2026-00", portaria: "Portaria nº 1 - Fictícia, de 02/03/2026",
+  objeto: "Apurar a ausência de controle de um material de exemplo no almoxarifado.", autoridadeNome: "Fulano de Tal", autoridadePosto: "Coronel", autoridadeFuncao: "Comandante",
+  sindicanteNome: "Beltrano Exemplo", sindicantePosto: "Major", sindicadoNome: "Cicrano Modelo", sindicadoPosto: "Sargento" };
+const textoDespacho = "**Oficie-se** ao almoxarifado de exemplo para que informe:\n\n- o saldo do material em 31/12/2025;\n- os responsáveis pela guarda no período.\n\nApós a resposta, **junte-se** ao processo.";
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
@@ -48,6 +53,30 @@ async function main() {
     await foto("tela-seletor.png");                    // 3. seletor de peças
     await js(`restaurarCaso({ caso: {}, respostas: {}, tela: null }), 0`);
     await foto("tela-abertura.png");                   // 2. abertura do caso: a primeira pergunta
+    // Pastas e respostas do caso fictício, montadas direto na página (sem janela e sem escolher pasta).
+    const aberto = { rito: "ordinario", sindicado: "sim", classificacao: "ostensiva", escrivao: "nao", denunciante: "nao" };
+    const tudo = JSON.stringify(Object.fromEntries(Object.entries(gerais).map(([k, v]) => ["gerais|" + k + "|0", v])));
+    const completo = JSON.stringify(Object.fromEntries(Object.entries({ ...gerais, sindicadoIdentidade: "000000000-0", sindicadoCPF: "000.000.000-00" }).map(([k, v]) => ["gerais|" + k + "|0", v])));
+    const irPara = (id) => js(`pos = telas.findIndex((t) => t.id === ${JSON.stringify(id)}); desenhar(), pos`);
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${tudo}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
+    await irPara("despacho1|despachoTexto|0");
+    await foto("tela-pergunta-editor.png");            // 4. pergunta com o editor de texto (negrito e lista)
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "gerais" })}, respostas: ${tudo}, tela: null }), 0`);
+    await irPara("gerais|sindicadoNome|0");
+    await foto("tela-dados-do-caso.png");              // 5. dados do caso
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: ${tudo}, tela: null }), 0`);
+    await irPara("fim");
+    await foto("tela-conferencia.png");                // 6. conferência, com pontos a corrigir
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "despacho", despachos: 1 })}, respostas: Object.assign(${completo}, { "despacho1|despachoTexto|0": ${JSON.stringify(textoDespacho)}, "despacho1|dataDocumento|0": "12/03/2026" }), tela: null }), 0`);
+    await irPara("fim");
+    await foto("tela-final.png");                      // 7. tela final, sem pendências
+    // Pasta falsa, só com assinadas/02_termo_abertura.pdf: o assistente a lê como a pasta de um caso.
+    await js(`(async () => { const nomes = ["02_termo_abertura.pdf"], falta = () => Object.assign(new Error("x"), { name: "NotFoundError" });
+      const assinadasDir = { entries: async function* () { for (const n of nomes) yield [n, { kind: "file" }]; } };
+      const fake = { getDirectoryHandle: async (n) => { if (n === "assinadas") return assinadasDir; throw falta(); } };
+      restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "abertura" })}, respostas: ${tudo}, tela: null }, fake); await lerAssinadas(); reconstruir(null); desenhar(); })()`);
+    await irPara("etapa|abertura");
+    await foto("tela-peca-assinada.png");              // 8. aviso de peça assinada
     ws.close();
   } finally { await new Promise((r) => { nav.once("exit", r); nav.kill(); setTimeout(r, 3000); }); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   fs.writeFileSync(path.join(raiz, I.ARQUIVO), I.calcular(raiz) + "\n");
