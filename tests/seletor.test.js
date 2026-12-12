@@ -114,7 +114,11 @@ console.log("seletor #89: ok");
   assert.ok(M.telasDaPeca(c, md, r).some((t) => t.tipo === "aviso"), "peça anterior ainda não feita");
   M.marcarFeitas(c, r, md);
   assert.strictEqual(feita("notificacaoPrevia"), true, "gerar marca");
-  assert.ok(!M.telasDaPeca(c, md, r).some((t) => t.tipo === "aviso"), "anteriores feitas: sem aviso");
+  assert.strictEqual(feita("abertura"), false, "peça escolhida e gerada não marca as outras");
+  assert.deepStrictEqual(c.feitas, ["notificacaoPrevia"]);
+  const todas = { ...c }; delete todas.escolhida; M.marcarFeitas(todas, r, md);
+  assert.ok(todas.feitas.length > 1, "percurso completo marca todas");
+  assert.ok(!M.telasDaPeca({ ...todas, escolhida: "notificacaoPrevia" }, md, r).some((t) => t.tipo === "aviso"), "anteriores feitas: sem aviso");
   assert.deepStrictEqual(M.desatualizadas(c, r, md), []);
   // Reabrir: continua feita, conserva as respostas e as telas pedem o que já foi respondido.
   M.escolher(c, "notificacaoPrevia");

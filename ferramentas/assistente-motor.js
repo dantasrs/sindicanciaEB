@@ -121,11 +121,12 @@
     return g && id !== "gerais" ? campos(g, c, modelos).filter((f) => usados.has(f.nome)) : [];
   }
 
-  // Ao gerar os arquivos, as peças do percurso completo (M.telas) passam a feitas; guarda os dados do caso que cada uma usou.
+  // Ao gerar os arquivos, passa a feita a peça escolhida (ou, sem escolha, todas as do percurso completo, M.telas); guarda os dados do caso que cada uma usou.
   function marcarFeitas(caso, respostas, modelos) {
     caso.feitas = caso.feitas || []; caso.valoresFeitos = caso.valoresFeitos || {};
     for (const i of instancias(caso)) {
       const id = i.etapa.id;
+      if (caso.escolhida && id !== caso.escolhida) continue;   // com o seletor, só a peça escolhida
       if (!caso.feitas.includes(id)) caso.feitas.push(id);
       caso.valoresFeitos[id] = Object.fromEntries(dadosDaPeca(caso, id, modelos).map((f) => [f.id, respostas[f.id] === undefined ? "" : respostas[f.id]]));
     }
