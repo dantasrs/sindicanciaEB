@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Assistente
+
+- a Conferência passa a apontar os textos que ainda trazem partes por preencher entre colchetes (por exemplo `[autoridade posto]` ou `[objeto]`, que aparecem quando os dados gerais ainda não foram respondidos e a pessoa só avançou), com o botão "Ir para este campo"; só conta o marcador exato que o assistente gera, então colchetes escritos de propósito (`[sic]`, `[1]`, `[Sindicante]`) não são apontados (#82).
+
 ## 3.0.0 - 2026-12-11
 
 ### Licença
