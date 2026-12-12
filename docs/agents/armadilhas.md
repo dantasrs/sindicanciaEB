@@ -24,6 +24,15 @@ O que não aparece olhando os arquivos e já custou retrabalho. Leia antes de me
 - **Peça nova no assistente:** o título da etapa em `ferramentas/roteiro.js` precisa aparecer na seção
   "Assistente passo a passo" do manual (o teste confere).
 
+## Imagens das telas (`doc/imagens/`)
+
+- Qualquer mudança nos arquivos do assistente (a página e os `<script src>` dela), mesmo sem efeito visual,
+  muda a impressão digital em `doc/imagens/assistente.sha256` e quebra `tests/documentacao.test.js`.
+  Rode `bash ferramentas/capturar-telas.sh` (precisa de Chromium; sem janela, sem rede) e commite as imagens.
+  Entra como critério de aceitação em todo ticket que toque o assistente.
+- Toda imagem citada com `\includegraphics` no manual precisa existir em `doc/` ou `doc/imagens/`
+  (use `\includegraphics{imagens/nome.png}`). O caso das capturas é fictício; não ponha dado real.
+
 ## Manual (`doc/sindicanciaEB-manual.tex`)
 
 - Classe `ltxdoc`; o índice depende do `.latexmkrc` (`makeindex -s gind.ist`). Mantenha `hyperindex=false`
