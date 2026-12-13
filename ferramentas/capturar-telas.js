@@ -35,8 +35,8 @@ async function main() {
     const cdp = (method, params = {}) => new Promise((ok, ko) => { espera.set(++n, [ok, ko]); ws.send(JSON.stringify({ id: n, method, params })); });
     const js = async (expressao) => { const r = await cdp("Runtime.evaluate", { expression: expressao, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + " " + (r.exceptionDetails.exception?.description || "")); return r.result.value; };
     const abrir = async () => { await cdp("Page.navigate", { url: "file://" + path.join(raiz, "ferramentas", "assistente.html") }); await pausa(800); };
-    const foto = async (nome) => {
-      await js('scrollTo(0, 0); document.getElementById("situacao").textContent = ""');   // sem a hora do salvamento: imagem igual a cada vez
+    const foto = async (nome, rolar = "") => {
+      await js('scrollTo(0, 0); document.getElementById("situacao").textContent = ""' + (rolar ? "; " + rolar : ""));   // sem a hora do salvamento: imagem igual a cada vez
       await pausa(300);
       const { data } = await cdp("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(path.join(saida, nome), Buffer.from(data, "base64"));
@@ -88,6 +88,15 @@ async function main() {
       restaurarCaso({ caso: ${JSON.stringify({ ...aberto, escolhida: "abertura" })}, respostas: ${geraisDoCaso}, tela: null }, fake); await lerAssinadas(); reconstruir(null); desenhar(); })()`);
     await irPara("etapa|abertura");
     await foto("tela-peca-assinada.png");              // 8. aviso de peça assinada
+    // 9. Lista de peças com juntadas e despachos já criados: a linha da juntada, com a quantidade e o botão "Adicionar outra".
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, juntadas: 2, despachos: 1, forcadas: [] })}, respostas: ${geraisDoCaso}, tela: null }), 0`);
+    await irPara("seletor");
+    await foto("tela-adicionar-outra.png", `[...document.querySelectorAll("ul.pecas li")].find((l) => l.textContent.includes("Juntada")).scrollIntoView({ block: "center" })`);
+    // 10. Conferência com 3 juntadas e 3 despachos, só a primeira de cada preenchida: botões para cancelar as que sobraram no fim.
+    const prontas = JSON.stringify({ "capa|dataDocumento|0": "12/03/2026", "abertura|dataDocumento|0": "12/03/2026", "juntada1|dataDocumento|0": "12/03/2026", "despacho1|dataDocumento|0": "12/03/2026" });
+    await js(`restaurarCaso({ caso: ${JSON.stringify({ ...aberto, juntadas: 3, despachos: 3, forcadas: [] })}, respostas: Object.assign(${geraisComIdentidade}, ${prontas}), tela: null }), 0`);
+    await irPara("fim");
+    await foto("tela-cancelar-pecas.png", `document.querySelector(".conferencia").scrollIntoView(); scrollBy(0, -80)`);
     ws.close();
   } finally { await new Promise((r) => { nav.once("exit", r); nav.kill(); setTimeout(r, 3000); }); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   fs.writeFileSync(path.join(raiz, I.ARQUIVO), I.calcular(raiz) + "\n");

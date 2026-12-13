@@ -325,7 +325,8 @@ async function lerAssinadas() {
 }
 function telaSeletor() {
   const saida = [el("p", { className: "etapa", textContent: "O caso" }), el("h2", { textContent: "Qual peça você vai fazer agora?", id: "q" }),
-    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }), ...avisoDesatualizadas()];
+    el("p", { className: "ajuda", textContent: "Escolha uma peça. Você não precisa ter feito as anteriores aqui. Se preferir o caminho completo, use o botão no fim da página." }),
+    el("p", { className: "ajuda", textContent: "Juntada, despacho e testemunha podem se repetir. Quando já existir uma, o botão \"Adicionar outra\" ao lado cria a seguinte e abre o formulário dela, sem mexer nas anteriores." }), ...avisoDesatualizadas()];
   const ficha = el("button", { type: "button", className: "botao secundario", textContent: "Dados do caso (autoridade, sindicante, sindicado, OM, NUP, portaria e objeto)" });
   ficha.addEventListener("click", () => {
     M.escolher(caso, "gerais"); alterado = true; reconstruir(null);
@@ -341,7 +342,15 @@ function telaSeletor() {
         M.escolher(caso, p.id); alterado = true; reconstruir(null);
         pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
       });
-      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: p.feita ? "Feita" : "Não feita" })));
+      const outra = p.repete && p.quantas > 0 && el("button", { type: "button", className: "botao discreto", textContent: "Adicionar outra" });
+      if (outra) outra.setAttribute("aria-label", "Adicionar " + (p.id === "despacho" || p.id === "comparecimentoTestemunha" ? "outro " : "outra ") + p.titulo.toLowerCase());
+      if (outra) outra.addEventListener("click", async () => {
+        await lerAssinadas();
+        M.escolher(caso, p.id); M.novaPeca(caso); alterado = true; reconstruir(null);
+        pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
+      });
+      const situacao = (p.feita ? "Feita" : "Não feita") + (p.repete ? " · " + p.quantas + " no caso" : "");
+      lista.append(el("li", {}, b, el("span", { className: p.feita ? "situacao-peca feita" : "situacao-peca", textContent: situacao }), ...(outra ? [outra] : [])));
     }
     saida.push(el("h3", { textContent: g.titulo }), lista);
   }
@@ -518,6 +527,27 @@ function telaFim() {
     M.novaPeca(caso); alterado = true; reconstruir(null);
     pos = telas.findIndex((x) => x.tipo === "seletor") + 1; desenhar();
   });
+  // Repetições vazias do fim (juntada, despacho, testemunha): a última de cada contador (testemunha: comparecimento e inquirição juntos) pode ser cancelada daqui.
+  const vazias = M.vaziasDoFim(caso, respostas), ultimas = new Map();
+  for (const v of vazias) if (!vazias.some((o) => o.repetir === v.repetir && o.k > v.k)) ultimas.set(v.chave, v);
+  function cancelar(todas, chave) {
+    do {
+      const v = todas ? M.vaziasDoFim(caso, respostas).pop() : { chave };
+      if (!v) break;
+      const e = M.cancelarPeca(caso, respostas, v.chave);
+      if (e.id === "juntada") delete anexos[e.k];
+    } while (todas);
+    pdfsPendentes = Object.keys(anexos).length > 0; alterado = true; reconstruir("fim"); desenhar();
+  }
+  const cancelarTodas = vazias.length && el("div", { className: "acoes" }, el("button", { type: "button", className: "botao secundario", textContent: "Cancelar todas as peças não preenchidas do fim" }));
+  if (cancelarTodas) cancelarTodas.firstChild.addEventListener("click", () => {
+    const sim = el("button", { type: "button", className: "botao", textContent: "Sim, cancelar" }), voltar = el("button", { type: "button", className: "botao secundario", textContent: "Voltar" });
+    const aviso = el("p", { role: "alert", tabIndex: -1, textContent: vazias.length + (vazias.length === 1 ? " peça não preenchida será cancelada" : " peças não preenchidas serão canceladas") + ". As peças preenchidas não mudam. Cancelar todas?" });
+    sim.addEventListener("click", () => cancelar(true));
+    voltar.addEventListener("click", () => { cancelarTodas.replaceChildren(...botaoInicial); });
+    const botaoInicial = [...cancelarTodas.childNodes];
+    cancelarTodas.replaceChildren(aviso, sim, voltar); aviso.focus();
+  });
   const tipos = { vazio: "Campos obrigatórios sem resposta", data: "Datas fora da ordem do rito", numero: "Números repetidos", colchetes: "Textos com partes ainda por preencher" };
   const lista = [];
   for (const [tipo, titulo] of Object.entries(tipos)) {
@@ -527,7 +557,18 @@ function telaFim() {
     const ul = el("ul");
     let peca = null;
     for (const i of doTipo) {
-      if (i.peca !== peca) { peca = i.peca; ul.append(el("li", {}, el("strong", { textContent: peca }))); }
+      if (i.peca !== peca) {
+        peca = i.peca;
+        const cab = el("li", {}, el("strong", { textContent: peca }));
+        if (ultimas.has(i.pecaId)) {
+          const c = el("button", { type: "button", className: "botao secundario", textContent: "Cancelar esta peça" }), chave = i.pecaId;
+          const u = ultimas.get(chave);
+          c.setAttribute("aria-label", u.irmas.length > 1 ? "Cancelar as peças que não foram preenchidas: " + u.irmas.join(" e ") : "Cancelar a peça " + peca + ", que não foi preenchida");
+          c.addEventListener("click", () => cancelar(false, chave));
+          cab.append(" ", c);
+        }
+        ul.append(cab);
+      }
       const ir = el("button", { type: "button", className: "botao secundario", textContent: "Ir para este campo" });
       ir.setAttribute("aria-label", "Ir para o campo " + i.rotulo + " em " + i.peca);
       ir.addEventListener("click", () => { pos = telas.findIndex((x) => x.id === i.campoId); desenhar(); });
@@ -538,8 +579,8 @@ function telaFim() {
   return [el("h2", { textContent: "Conferência antes de gerar os arquivos" }),
     ...avisoDesatualizadas(),
     itens.length
-      ? el("div", { className: "conferencia" }, el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
-      : el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." }),
+      ? el("div", { className: "conferencia" }, ...(cancelarTodas ? [cancelarTodas] : []), el("p", { textContent: itens.length + (itens.length === 1 ? " ponto merece atenção." : " pontos merecem atenção.") + " Você pode corrigir agora ou gerar assim mesmo; prazos e outras regras do rito só são verificados na hora de montar o PDF." }), ...lista)
+      : el("div", {}, ...(cancelarTodas ? [cancelarTodas] : []), el("p", { className: "sem-pendencias", textContent: "Não há pendências: os campos obrigatórios estão preenchidos, as datas seguem a ordem do rito, não há números repetidos e nenhum texto tem partes por preencher. Prazos e outras regras do rito são verificados na hora de montar o PDF." })),
     ...(semPdf.length ? [el("p", { className: "aviso", textContent: "Juntada" + (semPdf.length > 1 ? "s" : "") + " sem PDF anexado: " + semPdf.join(", ") + ". Sem o PDF no lugar certo (pasta documentos/, com o nome docjuntada1.pdf, docjuntada2.pdf...), o PDF final não é montado. Anexe agora, na etapa de cada juntada, ou coloque o arquivo na pasta depois." })] : []),
     el("ol", { className: "passos" },
       ...(direto ? [

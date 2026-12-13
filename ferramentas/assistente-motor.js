@@ -210,11 +210,42 @@
     caso.escolhidaK = caso[rep];
   }
 
+  // Repetições vazias do fim, de cada peça que se repete: sem resposta em nenhum campo (caso.feitas é por tipo, não conta). Só vale do fim para trás.
+  function vaziasDoFim(caso, respostas) {
+    const r = respostas || {}, out = [], todas = instancias(caso);
+    // Agrupa por contador (e.repetir): comparecimento e inquirição de testemunha dividem caso.testemunhas.
+    for (const rep of new Set(R.ETAPAS.filter((x) => x.repetir).map((x) => x.repetir))) {
+      const grupo = todas.filter((i) => i.etapa.repetir === rep);
+      const vazia = (k) => grupo.filter((i) => i.k === k).every((i) => !Object.keys(r).some((c) => c.startsWith(i.chave + "|") && r[c] !== undefined));
+      const trecho = [];
+      for (let k = Math.max(0, ...grupo.map((i) => i.k)); k >= 1 && vazia(k); k--)
+        trecho.unshift(...grupo.filter((i) => i.k === k).map((i, _, ir) => ({ chave: i.chave, id: i.etapa.id, k, titulo: i.titulo, repetir: rep, irmas: ir.map((x) => x.titulo) })));
+      out.push(...trecho);
+    }
+    return out;
+  }
+  // Tira a última repetição, se vazia em todos os tipos do mesmo contador: diminui a contagem, apaga as respostas e solta a escolha. Não renumera.
+  function cancelarPeca(caso, respostas, chave) {
+    const v = vaziasDoFim(caso, respostas).find((x) => x.chave === chave);
+    if (!v || vaziasDoFim(caso, respostas).some((x) => x.repetir === v.repetir && x.k > v.k)) throw new Error("Só se cancela a última repetição vazia de uma peça que se repete.");
+    const ids = R.ETAPAS.filter((x) => x.repetir === v.repetir).map((x) => x.id);
+    for (const c of Object.keys(respostas || {})) if (ids.some((id) => c.startsWith(id + v.k + "|"))) delete respostas[c];
+    caso[v.repetir] = v.k - 1;
+    if (v.k > 1) { if (ids.includes(caso.escolhida) && caso.escolhidaK === v.k) caso.escolhidaK = v.k - 1; return v; }
+    caso.forcadas = (caso.forcadas || []).filter((x) => !ids.includes(x));
+    if (caso.feitas) caso.feitas = caso.feitas.filter((x) => !ids.includes(x));   // sem nenhuma repetição, o tipo não tem mais o que "feita" marcar
+    for (const id of ids) if (caso.valoresFeitos) delete caso.valoresFeitos[id];
+    if (ids.includes(caso.escolhida)) { delete caso.escolhida; delete caso.escolhidaK; }
+    return v;
+  }
+
   // Peças por fase do rito, cada uma feita ou não; as incompatíveis com o rito e a natureza ficam em "Outras peças".
   function seletor(caso) {
     const compativel = (e) => (!e.natureza || (e.natureza === "processual") === (caso.sindicado === "sim")) && (!e.rito || e.rito === caso.rito);
     const feitas = caso.feitas || [];
-    const item = (e) => ({ id: e.id, titulo: e.titulo, anexo: e.anexo || "", feita: feitas.includes(e.id) });
+    // Peças repetíveis: quantas o caso tem (a mesma conta de instancias()) e repete:true; as demais não ganham os campos.
+    const item = (e) => ({ id: e.id, titulo: e.titulo, anexo: e.anexo || "", feita: feitas.includes(e.id),
+      ...(e.repetir ? { repete: true, quantas: Math.max((caso.forcadas || []).includes(e.id) ? 1 : 0, +caso[e.repetir] || 0) } : {}) });
     const porId = Object.fromEntries(R.ETAPAS.map((e) => [e.id, e]));
     const grupos = R.FASES.map((f) => ({ titulo: f.titulo, pecas: f.etapas.map((id) => porId[id]).filter(compativel).map(item) }));
     const outras = R.FASES.flatMap((f) => f.etapas).map((id) => porId[id]).filter((e) => !compativel(e)).map(item);
@@ -617,8 +648,8 @@
   const postoDaTela = (opcao, texto) => (opcao === "civil" ? "" : opcao === "outro" ? String(texto || "").trim() : opcao);
   const postoParaTela = (v) => (v === undefined ? { opcao: undefined, texto: "" } : v === "" ? { opcao: "civil", texto: "" } : POSTOS.includes(v) ? { opcao: v, texto: "" } : { opcao: "outro", texto: v });
 
-  const VERSAO = "3.2.0";   // gravada no arquivo do caso
-  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
+  const VERSAO = "3.2.1";   // gravada no arquivo do caso
+  const api = { VERSAO, marcadorDeDado, DADOS_GERAIS, SERIES, serieDoCampo, proximoNumero, numeracao, instancias, entra, campos, telas, telasDaPeca, podeRepetir, novaPeca, vaziasDoFim, cancelarPeca, marcarFeitas, desatualizadas, escolher, seletor, pecasAssinadas, forcar, valorInicial, postoDaTela, postoParaTela, reaproveitar, MARCOS, marcos, exemplo, humanizar, formatar, gerar, markdownParaLatex, markdownParaArvore, arvoreParaMarkdown, ehMarcador, MESES, linhasCabecalho, previaCabecalho, escaparLinha, ID_CABECALHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.AssistenteMotor = api;
 })(this);
