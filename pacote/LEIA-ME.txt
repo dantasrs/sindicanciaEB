@@ -16,9 +16,21 @@ COMO USAR
    e só baixa se você aceitar. Se você recusar ou algo falhar, ele explica e abre no navegador padrão.
    Se o atalho não abrir, dê dois cliques em ABRIR-ASSISTENTE.html: abre no navegador padrão e funciona
    igual. Responda às perguntas, uma peça por vez.
-   Para trocar de navegador, apague o arquivo "navegador" da pasta sindicanciaEB, na sua pasta de usuário
-   (Windows: %LOCALAPPDATA%; macOS: Library/Application Support; Linux: .local/share). Para apagar tudo
-   (rascunhos e navegador baixado), apague essa pasta sindicanciaEB. O manual explica cada passo.
+   Para trocar de navegador, ou para pedir a versão nova do navegador baixado depois de atualizar o
+   programa, siga estes passos:
+     1. Feche o assistente.
+     2. Abra a pasta sindicanciaEB, na sua pasta de usuário (Windows: %LOCALAPPDATA%; macOS:
+        Library/Application Support; Linux: .local/share).
+     3. Apague só o arquivo "navegador" (não apague a pasta "perfil": nela estão os rascunhos).
+     4. Abra o atalho abrir-assistente de novo.
+   Para apagar tudo (rascunhos e navegador baixado), apague essa pasta sindicanciaEB.
+   O manual explica cada passo.
+   Quem usava o assistente pelo ABRIR-ASSISTENTE.html: os rascunhos de antes ficaram naquele navegador e
+   não aparecem na primeira abertura pelo atalho. Para recuperá-los, abra o arquivo do caso salvo
+   ("Abrir caso" ou "Abrir pasta do caso") ou abra ABRIR-ASSISTENTE.html no navegador de antes e use
+   "Baixar arquivo do caso".
+   No Linux, o Chromium instalado como snap não é usado (o snap impede de guardar os rascunhos): o atalho
+   avisa e oferece baixar o navegador portátil.
    No Chrome ou no Edge, no fim ele cria a pasta do caso ao lado desta e grava os arquivos nela
    (e avisa antes de substituir). Em outros navegadores, baixa um arquivo .zip: extraia-o ao lado
    desta pasta.

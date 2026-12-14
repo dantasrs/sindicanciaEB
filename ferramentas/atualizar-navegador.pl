@@ -7,7 +7,7 @@
 # Alvo sem o arquivo na release: mantém a linha anterior e avisa. Hash que não bate com o digest: mantém e sai com 1.
 use strict; use warnings;
 use JSON::PP; use Digest::SHA; use File::Temp qw(tempdir); use File::Copy qw(copy);
-use Getopt::Long;
+use Getopt::Long; use File::Basename qw(basename);
 
 my $base = 'https://api.github.com/repos/ungoogled-software';
 my %fonte = (
@@ -32,7 +32,7 @@ sub sha256 {
   my ($url, $nome, $tmp) = @_;
   my $f = "$tmp/$nome";
   if ($arquivos) { copy("$arquivos/$nome", $f) or die "Falta $arquivos/$nome\n" }
-  elsif (system('curl', '-fsSL', '-o', $f, $url) != 0) { die "Falha ao baixar $url\n" }
+  elsif (system('curl', '-fsSL', '-o', $f, '--', $url) != 0) { die "Falha ao baixar $url\n" }
   Digest::SHA->new(256)->addfile($f)->hexdigest;
 }
 
@@ -48,7 +48,12 @@ for my $alvo (@ordem) {
   my $r = eval { release($alvo) } or do { warn "::warning ::Sem resposta para $alvo: $@"; next };
   my ($a) = grep { $_->{name} =~ $f->{nome} } @{ $r->{assets} || [] };
   unless ($a) { warn "::warning ::A release $r->{tag_name} não tem o arquivo de $alvo; mantida a versão anterior.\n"; next }
-  my ($tag, $url) = ($r->{tag_name}, $a->{browser_download_url});
+  my ($tag, $url) = ($r->{tag_name} // '', $a->{browser_download_url} // '');
+  # Dados da API entram num arquivo que o pacote usa e num caminho de disco: só formatos esperados passam.
+  unless ($tag =~ /^[\w.\-]+$/ && $url =~ m{^https://github\.com/ungoogled-software/\S+$}) {
+    warn "::error ::$alvo: tag ou endereço fora do formato esperado (tag '$tag'); mantida a versão anterior.\n"; $erro = 1; next;
+  }
+  $a->{name} = basename($a->{name});
   my $ant = $linha{$alvo};
   next if $ant->[1] eq $tag && $ant->[3] eq $url;
   my $soma = eval { sha256($url, $a->{name}, $tmp) };

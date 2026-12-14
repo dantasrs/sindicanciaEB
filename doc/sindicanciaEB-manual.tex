@@ -252,7 +252,8 @@ espera por você.
 
 \begin{enumerate}
 \item Abra de novo o assistente: dê dois cliques no atalho \arquivo{abrir-assistente}, na pasta do
-  programa. Ele abre no mesmo navegador de antes, onde o caso está guardado.
+  programa. Ele abre no navegador que o atalho escolheu na primeira vez e guardou, e é nele que ficam os seus rascunhos
+  (seção~\ref{sec:navegador}).
 \item Na primeira tela, clique em \emph{Continuar o último caso}. Você volta à pergunta em que parou.
   No Chrome ou no Edge, também dá para clicar em \emph{Abrir pasta do caso} e escolher a pasta da
   sindicância.
@@ -367,7 +368,7 @@ texto aberta quando dá certo.
 \paragraph{Se não houver nenhum deles.} O atalho mostra este aviso e pergunta se pode baixar:
 \begin{quote}\small
 O assistente precisa de um navegador moderno e não encontrou Chrome, Chromium nem Edge neste computador.
-Vou baixar o ungoogled-chromium (cerca de \emph{N} MB) direto do GitHub, do projeto ungoogled-software, e guardá-lo
+Vou baixar o ungoogled-chromium (cerca de \emph{N} MB, ou \emph{algumas centenas de MB} se o tamanho não puder ser lido; hoje são de 150 a 210 MB) direto do GitHub, do projeto ungoogled-software, e guardá-lo
 na sua pasta de usuário. Ele será usado só para o assistente. Nada do seu caso é enviado: só o navegador é baixado.
 \end{quote}
 Se você aceitar, o programa baixa o navegador, confere se o arquivo é exatamente o esperado e passa a usá-lo.
@@ -376,6 +377,19 @@ assistente no navegador padrão do computador (o mesmo que o arquivo \arquivo{AB
 na pasta pode não existir, e o assistente baixa um arquivo \arquivo{.zip} no lugar. No Mac com chip Apple, o navegador
 baixado precisa do Rosetta~2; sem ele, vale o navegador padrão. Linux e Windows com processador ARM também caem no
 navegador padrão.
+
+\paragraph{Se você tem o Chromium instalado como snap (Linux).} O atalho não usa o navegador instalado por
+snap, porque o isolamento do snap impede o assistente de guardar os rascunhos na sua pasta de usuário. Ele
+trata esse caso como se o navegador não estivesse instalado e a mensagem diz isso, em vez de apenas dizer que
+não encontrou nada. Para usar um navegador instalado, prefira o Chrome ou o Edge (pacote do próprio site) ou o Chromium
+do pacote da sua distribuição; o Flatpak também não é procurado. Ou aceite o download do navegador portátil.
+
+\paragraph{Se você já usava o assistente pelo \arquivo{ABRIR-ASSISTENTE.html}.} Os rascunhos daquele uso ficaram
+guardados no navegador padrão do computador. O atalho abre o assistente numa janela com um perfil novo e vazio, e por
+isso, na primeira vez, \emph{Continuar o último caso} não aparece com os rascunhos antigos. Para recuperá-los: (1)~se você
+já gravou o caso numa pasta ou baixou o \emph{arquivo do caso}, abra o assistente pelo atalho e use \emph{Abrir pasta do
+caso} ou \emph{Abrir caso}; (2)~se não, dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, que abre o navegador de antes
+com os rascunhos, e use ali \emph{Baixar arquivo do caso}; depois abra esse arquivo pelo atalho, com \emph{Abrir caso}.
 
 \paragraph{Sobre o ungoogled-chromium.} É um programa de terceiros, não faz parte deste projeto: é mantido pelo projeto
 ungoogled-software, por voluntários, com licença BSD de 3 cláusulas. Os arquivos que ele publica não são reproduzíveis
@@ -409,6 +423,19 @@ de novo, avisa que os rascunhos do navegador anterior não aparecerão no novo e
 \paragraph{Trocar de navegador.} Feche o assistente, apague o arquivo \arquivo{navegador} da pasta acima e abra o atalho
 de novo: ele escolhe outra vez. Os rascunhos do navegador antigo não aparecem no novo; antes de trocar, grave o caso
 numa pasta ou use \emph{Baixar arquivo do caso}, e depois use \emph{Abrir caso}.
+
+\paragraph{Pedir a versão nova do navegador baixado.} O navegador baixado não se atualiza sozinho: cada versão do
+programa traz a versão do navegador que ela usa. Depois de trocar o programa por uma versão nova, para passar a usar o
+navegador novo:
+\begin{enumerate}
+\item Feche o assistente.
+\item Abra a pasta \arquivo{sindicanciaEB} da sua pasta de usuário (o endereço está na tabela acima).
+\item Apague o arquivo \arquivo{navegador} (só ele; não apague a pasta \arquivo{perfil}, onde estão os rascunhos).
+\item Abra o atalho \arquivo{abrir-assistente} de novo. Se faltar Chrome, Chromium e Edge, ele avisa e pergunta antes de
+  baixar a versão nova; depois que ela abrir, a versão antiga é apagada. Os rascunhos continuam, porque o perfil é o mesmo.
+\end{enumerate}
+Se, nesse meio tempo, você instalou o Chrome, o Chromium ou o Edge, o atalho passa a usá-lo no lugar (e os rascunhos do
+navegador baixado não aparecem nele; veja \emph{Trocar de navegador}).
 
 \paragraph{Apagar tudo.} Feche o assistente e apague a pasta \arquivo{sindicanciaEB} da sua pasta de usuário (o endereço
 está na tabela). Isso remove os rascunhos guardados pelo assistente e o navegador baixado, mas não toca nas pastas dos
@@ -723,12 +750,14 @@ confinamento impede gravar o perfil); flatpak não é procurado.
 macOS: \texttt{\~{}/Library/Application Support/sindicanciaEB}; Windows: \texttt{\%LOCALAPPDATA\%\textbackslash sindicanciaEB}.
 Conteúdo: \texttt{perfil/} (uma subpasta por navegador: \texttt{chrome}, \texttt{chromium}, \texttt{edge} ou \texttt{ungoogled}); \texttt{navegador-baixado/<tag>/}; \texttt{navegador} (duas linhas: nome e
 caminho do executável, gravado depois que o navegador abre); \texttt{AVISO.txt} (último aviso, no Linux e no macOS) e
-\texttt{baixando/} (temporária, apagada em qualquer falha). Variáveis de teste: \texttt{SIND\_DADOS}, \texttt{SIND\_APPS},
-\texttt{SIND\_NAVEGADOR\_FIXO}, \texttt{SIND\_ALVO}, \texttt{ASSISTENTE\_ESPERA}, \texttt{SEM\_ABRIR}; só no CI: \texttt{SIND\_SEM\_INSTALADOS},
-\texttt{SIND\_ACEITAR}, \texttt{SIND\_NAV\_ARGS}.
+\texttt{baixando/} (temporária, apagada em qualquer falha). Variáveis de teste, que \emph{só valem com \texttt{SIND\_TESTE=1}}
+(sem ela os três atalhos e os \texttt{.ps1} as ignoram): \texttt{SIND\_DADOS}, \texttt{SIND\_APPS},
+\texttt{SIND\_NAVEGADOR\_FIXO}, \texttt{SIND\_ALVO}, \texttt{ASSISTENTE\_ESPERA}, \texttt{SEM\_ABRIR}, \texttt{SIND\_SEM\_INSTALADOS},
+\texttt{SIND\_ACEITAR} e \texttt{SIND\_NAV\_ARGS}. O passo do CI e os testes em \texttt{tests/} definem \texttt{SIND\_TESTE=1}.
 
 \paragraph{Escolha fixa.} Se \texttt{navegador} existe e o executável gravado existe, ele é usado sem nova busca. Se o executável
-sumiu, o atalho refaz a busca e avisa que os rascunhos do navegador anterior não aparecem no novo.
+sumiu, o atalho refaz a busca e avisa, com o nome legível do navegador anterior, que os rascunhos dele não aparecem no novo;
+o aviso sai também se o download for recusado ou falhar e o atalho cair no navegador padrão.
 
 \paragraph{Download.} Só quando nenhum dos três existe. \arquivo{ferramentas/navegador-fixo.txt} traz, por alvo
 (\texttt{linux-x64}, \texttt{windows-x64}, \texttt{macos-x64}), a tag, o sha256 e a URL exata do arquivo do ungoogled-chromium
@@ -737,12 +766,15 @@ sumiu, o atalho refaz a busca e avisa que os rascunhos do navegador anterior nã
 (\texttt{curl} no Linux e no macOS; \texttt{Invoke-WebRequest} no Windows), confere o sha256 e só então extrai: soma errada
 apaga o arquivo e cai no navegador padrão. Formatos: \texttt{tar.xz} (Linux), \texttt{.dmg} montado e copiado, com a quarentena
 removida (macOS), zip (Windows). Mac com Apple Silicon usa o build x64 pelo Rosetta~2 (\texttt{arch -x86\_64 true}); não há build arm64
-em nenhum sistema. Uma versão já baixada é reaproveitada sem perguntar; uma versão nova só entra por pedido (apagar \texttt{navegador}),
-nunca sozinha. O fluxo \arquivo{.github/workflows/atualizar-navegador.yml} propõe a versão nova por pull request, aprovada pelo
+em nenhum sistema. O tamanho do aviso vem do cabeçalho da resposta; se não puder ser lido, o aviso diz \emph{algumas centenas de MB}. Uma versão
+já baixada é reaproveitada sem perguntar; uma versão nova só entra por pedido (apagar \texttt{navegador}), nunca sozinha. As
+versões antigas em \texttt{navegador-baixado/} só são apagadas depois de a nova estar instalada, ter aberto e a escolha estar
+gravada; falha antes disso não apaga nada. Sem \texttt{zenity} nem \texttt{kdialog}, o Linux pergunta num emulador de terminal;
+se não houver nenhum, não baixa e explica que não conseguiu perguntar. O fluxo \arquivo{.github/workflows/atualizar-navegador.yml} propõe a versão nova por pull request, aprovada pelo
 mantenedor. O projeto não redistribui o navegador.
 
 \paragraph{Sandbox.} O atalho abre com o sandbox ligado; se o navegador sai logo com erro (espera de \texttt{ASSISTENTE\_ESPERA}
-segundos, 4 por padrão), tenta de novo com \texttt{--no-sandbox} e avisa. Se isso também falha, abre \arquivo{ABRIR-ASSISTENTE.html} no
+segundos, 4 por padrão), tenta de novo com \texttt{--no-sandbox} e avisa, informando o código de saída da primeira tentativa (a falha pode não ser do sandbox). Se isso também falha, abre \arquivo{ABRIR-ASSISTENTE.html} no
 navegador padrão. Qualquer falha de etapa tem o mesmo destino.
 
 \paragraph{Testes.} \arquivo{tests/abrir-assistente.sh}, \arquivo{tests/baixar-navegador.sh} e \arquivo{tests/atualizar-navegador.sh}
