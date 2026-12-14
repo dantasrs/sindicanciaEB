@@ -42,7 +42,7 @@ EOS
   for c in xdg-open open; do printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$c" "$t/chamadas.txt" >"$t/falsos/$c"; chmod +x "$t/falsos/$c"; done
   : >"$t/janelas.txt"
 }
-atalho() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_DADOS="$t/dados" ASSISTENTE_ESPERA=1 SIND_ALVO="${ALVO-linux-x64}" SIND_NAVEGADOR_FIXO="$t/fixo.txt" bash "$pac/abrir-assistente.sh" </dev/null >"$t/saida.txt" 2>&1; }
+atalho() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_TESTE=1 SIND_DADOS="$t/dados" ASSISTENTE_ESPERA=1 SIND_ALVO="${ALVO-linux-x64}" SIND_NAVEGADOR_FIXO="$t/fixo.txt" bash "$pac/abrir-assistente.sh" </dev/null >"$t/saida.txt" 2>&1; }
 padrao() { grep -q "^xdg-open\|^open" "$t/chamadas.txt"; }
 sem_lixo() { [ ! -e "$t/dados/baixando" ] || fail "Ficou arquivo pela metade em $t/dados/baixando."; }
 
@@ -131,6 +131,53 @@ novo; dmg; : >"$t/sem-rosetta"; printf '#!/bin/sh\ncase "$1" in -s) echo Darwin 
 lista "$t/fake.dmg" "$(soma "$t/fake.dmg")" macos-x64
 ALVO= atalho || fail "Devia terminar bem."; rm -f "$t/sem-rosetta"
 padrao && grep -q 'Rosetta' "$t/saida.txt" && ! grep -q '^zenity --question' "$t/chamadas.txt" || fail "Sem Rosetta devia cair no padrão."
+
+# 9. Versão nova: a antiga só é apagada depois da nova instalada e da escolha gravada.
+novo; lista "$t/bom.tar.gz" "$(soma "$t/bom.tar.gz")"; atalho || fail "Devia dar certo."
+[ -d "$t/dados/navegador-baixado/9.9-1" ] || fail "Faltou a versão 9.9-1."
+rm "$t/dados/navegador"; sed 's/9.9-1/9.9-2/' "$t/fixo.txt" >"$t/fixo2.txt"; mv "$t/fixo2.txt" "$t/fixo.txt"
+atalho || fail "Devia dar certo com a versão nova."
+[ -d "$t/dados/navegador-baixado/9.9-2" ] && [ ! -e "$t/dados/navegador-baixado/9.9-1" ] || fail "A versão antiga devia sair só depois da nova gravada."
+sed -n 2p "$t/dados/navegador" | grep -q '/9.9-2/' || fail "A escolha devia apontar para a versão nova."
+# Versão nova que não abre: a antiga continua no disco, e nada aponta para algo apagado.
+novo; lista "$t/bom.tar.gz" "$(soma "$t/bom.tar.gz")"; atalho || fail "Devia dar certo."
+rm "$t/dados/navegador"; sed 's/9.9-1/9.9-2/' "$t/fixo.txt" >"$t/fixo2.txt"; mv "$t/fixo2.txt" "$t/fixo.txt"
+: >"$t/morre"; printf '#!/bin/sh\nexit 1\n' >"$t/fx/ungoogled-1/chrome"
+tar -czf "$t/ruim.tar.gz" -C "$t/fx" ungoogled-1; lista "$t/ruim.tar.gz" "$(soma "$t/ruim.tar.gz")"; sed -i 's/9.9-1/9.9-2/' "$t/fixo.txt"
+atalho || fail "Devia terminar bem."; rm -f "$t/morre"
+[ -d "$t/dados/navegador-baixado/9.9-1" ] || fail "A versão antiga foi apagada antes de a nova abrir."
+printf '#!/bin/sh\necho "chrome $*" >>"%s"\nexit 0\n' "$t/chamadas.txt" >"$t/fx/ungoogled-1/chrome"
+
+# 10. Tamanho desconhecido: o aviso não inventa número. Versão inválida na lista: recusada sem apagar nada.
+novo; lista "$t/bom.tar.gz" "$(soma "$t/bom.tar.gz")"
+real=$(command -v curl)
+cat >"$t/falsos/curl" <<EOS
+#!/bin/sh
+case "\$1" in -sIL) exit 1 ;; esac
+exec "$real" "\$@"
+EOS
+chmod +x "$t/falsos/curl"
+atalho || fail "Devia dar certo."
+grep -q 'algumas centenas de MB' "$t/janelas.txt" && ! grep -q 'cerca de' "$t/janelas.txt" || fail "Sem o tamanho, o aviso devia dizer 'algumas centenas de MB'."
+novo; printf '# t\nlinux-x64 ../../x %s file://%s\n' "$(soma "$t/bom.tar.gz")" "$t/bom.tar.gz" >"$t/fixo.txt"; mkdir -p "$t/dados"; : >"$t/dados/guarda.txt"
+atalho || fail "Devia terminar bem."
+padrao && grep -q 'versão inválida' "$t/saida.txt" && [ -f "$t/dados/guarda.txt" ] || fail "Versão com ../ devia ser recusada."
+
+# 11. Sem zenity nem kdialog: pergunta num emulador de terminal; sem nenhum, cai no padrão com a mensagem correta.
+novo; lista "$t/bom.tar.gz" "$(soma "$t/bom.tar.gz")"; rm "$t/falsos/zenity"
+cat >"$t/falsos/x-terminal-emulator" <<EOS
+#!/bin/sh
+shift
+echo "terminal" >>"$t/chamadas.txt"
+echo s | "\$@"
+EOS
+chmod +x "$t/falsos/x-terminal-emulator"
+atalho || fail "Devia dar certo com a pergunta no terminal."
+grep -q '^terminal' "$t/chamadas.txt" && grep -q '^chrome --app=' "$t/chamadas.txt" || fail "A resposta do terminal não foi usada."
+novo; lista "$t/bom.tar.gz" "$(soma "$t/bom.tar.gz")"; rm "$t/falsos/zenity"
+atalho || fail "Devia terminar bem."
+padrao && grep -q 'Não consegui abrir uma janela para perguntar' "$t/saida.txt" && ! grep -q 'preferiu não' "$t/saida.txt" || fail "Sem como perguntar, a mensagem não pode dizer que a pessoa recusou."
+sem_lixo
 
 # 8. Empacotador leva o arquivo da versão fixa e o baixador do Windows.
 for f in navegador-fixo.txt baixar-navegador.ps1; do

@@ -28,7 +28,11 @@ Os detalhes, tarefa por tarefa, estão no manual (`sindicanciaEB-manual.pdf`). O
 
 O atalho procura, nesta ordem, o Chrome, o Chromium e o Edge. Se não houver nenhum, ele pergunta antes de baixar o ungoogled-chromium (o aviso mostra o tamanho) direto do GitHub, do projeto ungoogled-software, e o guarda na sua pasta de usuário. Nada do seu caso é enviado. Se você recusar ou o download falhar, o assistente abre no navegador padrão, com uma mensagem em português. O ungoogled-chromium é software de terceiros (licença BSD de 3 cláusulas), mantido por voluntários, com arquivos que não são reproduzíveis; este projeto não o redistribui.
 
-Os dados do assistente (o caso salvo e o navegador baixado) ficam na pasta `sindicanciaEB` da sua pasta de usuário, fora do pacote: `%LOCALAPPDATA%\sindicanciaEB` no Windows, `~/Library/Application Support/sindicanciaEB` no macOS e `~/.local/share/sindicanciaEB` no Linux. A escolha do navegador fica no arquivo `navegador` dessa pasta; para trocar de navegador, apague esse arquivo. Para apagar tudo, apague a pasta. O manual explica cada passo.
+Os dados do assistente (o caso salvo e o navegador baixado) ficam na pasta `sindicanciaEB` da sua pasta de usuário, fora do pacote: `%LOCALAPPDATA%\sindicanciaEB` no Windows, `~/Library/Application Support/sindicanciaEB` no macOS e `~/.local/share/sindicanciaEB` no Linux. A escolha do navegador fica no arquivo `navegador` dessa pasta; para trocar de navegador, ou para pedir a versão nova do navegador baixado depois de atualizar o programa, feche o assistente, apague só esse arquivo (não a pasta `perfil`, onde estão os rascunhos) e abra o atalho de novo. Para apagar tudo, apague a pasta. O manual explica cada passo.
+
+Atenção, se você já usava o assistente pelo `ABRIR-ASSISTENTE.html`: os rascunhos daquele uso ficaram no navegador padrão, e o atalho abre um perfil novo, então eles não aparecem na primeira abertura pelo atalho. Para recuperá-los, abra o arquivo do caso salvo (`Abrir caso`) ou a pasta do caso, ou abra `ABRIR-ASSISTENTE.html` no navegador de antes e use `Baixar arquivo do caso`.
+
+No Linux, um Chromium instalado como snap não é usado (o isolamento do snap impede de guardar os rascunhos); o atalho avisa isso e oferece baixar o navegador portátil.
 
 ### Cuidado com os dados
 

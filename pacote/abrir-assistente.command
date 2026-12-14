@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # macOS: dois cliques abrem o assistente. Tira a quarentena que o macOS põe nos arquivos baixados.
+[ -n "${SIND_TESTE:-}" ] || unset SEM_ABRIR   # variáveis de teste só valem com SIND_TESTE=1
 cd "$(dirname "$0")" || exit 1
 xattr -dr com.apple.quarantine . 2>/dev/null
 bash ./abrir-assistente.sh

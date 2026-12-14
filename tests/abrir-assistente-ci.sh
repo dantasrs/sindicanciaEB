@@ -41,7 +41,7 @@ tag=$(grep -v '^#' "$pac/ferramentas/navegador-fixo.txt" | awk -v a="$fixo" '$1 
 
 # 2. O atalho, com a pasta do usuário vazia e sem navegador "instalado". O aviso de download é aceito pela variável de teste.
 dados=$t/sind-teste-dados; mkdir "$dados"
-export SIND_DADOS=$(nativo "$dados") SIND_SEM_INSTALADOS=1 SIND_ACEITAR=1 SEM_ABRIR=1 ASSISTENTE_ESPERA=6
+export SIND_TESTE=1 SIND_DADOS=$(nativo "$dados") SIND_SEM_INSTALADOS=1 SIND_ACEITAR=1 SEM_ABRIR=1 ASSISTENTE_ESPERA=6
 export SIND_NAV_ARGS="--headless=new --disable-gpu --remote-debugging-port=0"
 n=0; baixou=
 while [ "$n" -lt "$tentativas" ]; do

@@ -8,7 +8,7 @@ command -v perl >/dev/null || { echo "shortcut: sem perl neste ambiente, teste d
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 fail() { echo "::error ::$1"; exit 1; }
 sha() { perl -MDigest::SHA=sha256_hex -0777 -ne 'print sha256_hex($_)' "$1"; }
-U=https://exemplo.invalido/ungoogled-software
+U=https://github.com/ungoogled-software
 
 # Estado "anterior" fictício (tags 1) e a pasta de binários fictícios.
 mkdir "$t/bin"
@@ -73,7 +73,26 @@ if rodar; then fail "digest errado: deveria sair com erro"; fi
 grep -Fq "difere do digest" "$t/saida.txt" || fail "digest errado: faltou a mensagem"
 cmp -s "$t/fixo.txt" "$t/orig.txt" || fail "digest errado: o arquivo não podia mudar"
 
-# 5. O arquivo real do repositório está bem formado: 3 alvos, hash de 64 hex e URL https.
+# 5. Dados suspeitos da API: tag com espaço, URL fora de github.com/ungoogled-software e nome com ../ (usa só o basename).
+antes; cp "$t/fixo.txt" "$t/orig.txt"
+release linux-x64 "2.0 2" ug-2.0-1-x86_64_linux.tar.xz
+release windows-x64 1.0-1.1 w-velho.zip; release macos-x64 1.0-1.1 m-velho.dmg
+if rodar; then fail "tag com espaço: deveria sair com erro"; fi
+grep -Fq "fora do formato" "$t/saida.txt" || fail "tag com espaço: faltou a mensagem"
+cmp -s "$t/fixo.txt" "$t/orig.txt" || fail "tag com espaço: o arquivo não podia mudar"
+release linux-x64 2.0-2 ug-2.0-1-x86_64_linux.tar.xz
+sed -i 's#https://github.com/ungoogled-software/linux-x64#https://exemplo.invalido/outro#' "$t/api/linux-x64.json"
+if rodar; then fail "URL fora do prefixo: deveria sair com erro"; fi
+grep -Fq "fora do formato" "$t/saida.txt" || fail "URL fora do prefixo: faltou a mensagem"
+cmp -s "$t/fixo.txt" "$t/orig.txt" || fail "URL fora do prefixo: o arquivo não podia mudar"
+release windows-x64 2.0-1.1 ug_2.0-1.1_windows_x64.zip
+sed -i 's#"name":"ug_2.0-1.1_windows_x64.zip"#"name":"../../ug_2.0-1.1_windows_x64.zip"#' "$t/api/windows-x64.json"
+release linux-x64 1.0-1 l-velho.tar.xz
+rodar || { cat "$t/saida.txt"; fail "nome com ../: o basename devia bastar"; }
+grep -Fq "windows-x64 2.0-1.1 $(sha "$t/bin/ug_2.0-1.1_windows_x64.zip")" "$t/fixo.txt" || fail "nome com ../: linha do Windows errada"
+[ ! -e "$t/ug_2.0-1.1_windows_x64.zip" ] && [ ! -e "$t/../ug_2.0-1.1_windows_x64.zip" ] || fail "nome com ../: escreveu fora da pasta temporária"
+
+# 6. O arquivo real do repositório está bem formado: 3 alvos, hash de 64 hex e URL https.
 n=$(grep -Ec '^(linux-x64|windows-x64|macos-x64) [^ ]+ [0-9a-f]{64} https://github\.com/ungoogled-software/[^ ]+$' "$raiz/ferramentas/navegador-fixo.txt")
 [ "$n" = 3 ] || fail "navegador-fixo.txt: esperava 3 alvos bem formados, achei $n"
 echo "Atualizador do navegador confirmado."

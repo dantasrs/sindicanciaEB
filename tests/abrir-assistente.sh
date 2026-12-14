@@ -36,7 +36,7 @@ mudo() { # comandos que só registram (abridor do navegador padrão, janelas)
   printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$1" "$t/chamadas.txt" >"$t/falsos/$1"; chmod +x "$t/falsos/$1"
 }
 rm -f "$t/morre" "$t/sem-sandbox"
-rodar() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_DADOS="${SIND_DADOS-$t/dados}" ASSISTENTE_ESPERA=1 SEM_ABRIR="${SEM_ABRIR-}" SIND_APPS="${SIND_APPS-}" SIND_SEM_INSTALADOS="${SIND_SEM_INSTALADOS-}" SIND_NAV_ARGS="${SIND_NAV_ARGS-}" "$@" </dev/null >"$t/saida.txt" 2>&1; }
+rodar() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_TESTE="${SIND_TESTE-1}" SIND_DADOS="${SIND_DADOS-$t/dados}" ASSISTENTE_ESPERA=1 SEM_ABRIR="${SEM_ABRIR-}" SIND_APPS="${SIND_APPS-}" SIND_SEM_INSTALADOS="${SIND_SEM_INSTALADOS-}" SIND_NAV_ARGS="${SIND_NAV_ARGS-}" "$@" </dev/null >"$t/saida.txt" 2>&1; }
 atalho() { rodar bash "$pac/abrir-assistente.sh"; }
 usou() { grep -q "^$1 " "$t/chamadas.txt" || fail "Devia ter aberto o $1."; }
 
@@ -111,6 +111,33 @@ SIND_SEM_INSTALADOS=1 SEM_ABRIR=1 atalho || fail "Devia terminar bem."
 novo; falso google-chrome
 SIND_NAV_ARGS="--headless=new --disable-gpu" atalho || fail "Falhou."
 grep -q -- '--headless=new --disable-gpu' "$t/chamadas.txt" || fail "SIND_NAV_ARGS não chegou ao navegador."
+
+# 6c. Sem SIND_TESTE=1 as variáveis de teste são ignoradas (produção): SIND_NAV_ARGS não chega ao navegador,
+# SIND_SEM_INSTALADOS não oculta o Chrome e SIND_DADOS não troca a pasta de dados.
+novo; falso google-chrome
+SIND_TESTE= SIND_NAV_ARGS="--headless=new" SIND_SEM_INSTALADOS=1 SIND_DADOS="$t/outra" atalho || fail "Falhou."
+usou google-chrome; ! grep -q -- '--headless=new' "$t/chamadas.txt" || fail "SIND_NAV_ARGS valeu sem SIND_TESTE."
+[ ! -e "$t/outra" ] || fail "SIND_DADOS valeu sem SIND_TESTE."
+grep -q "^google-chrome.*--user-data-dir=$t/home/" "$t/chamadas.txt" || fail "Sem SIND_TESTE o perfil devia ficar na pasta de dados do usuário."
+rm -rf "$t/home/.local" "$t/home/Library"
+
+# 6d. O aviso diz que o navegador de snap não é usado e por quê; o navegador que sumiu é avisado também quando cai no padrão.
+novo; mkdir -p "$t/snap/bin"; falso chromium "$t/snap/bin"; ln -s "$t/snap/bin/chromium" "$t/falsos/chromium"; mudo xdg-open; mudo open
+SEM_ABRIR=1 atalho || fail "Devia terminar bem."
+grep -q 'instalado como snap' "$t/saida.txt" && grep -q 'isolamento do snap' "$t/saida.txt" || fail "Faltou explicar o snap."
+novo; falso google-chrome; atalho || fail "Falhou."
+rm "$t/falsos/google-chrome"; mudo xdg-open; mudo open
+SEM_ABRIR=1 atalho || fail "Devia terminar bem."
+grep -q 'Google Chrome) não está mais' "$t/saida.txt" && grep -q 'Não encontrei' "$t/saida.txt" || fail "Faltou o aviso do navegador que sumiu na queda para o padrão."
+
+# 5b. O código de saída da primeira tentativa aparece no aviso, que diz que a falha pode não ser do sandbox.
+novo; falso google-chrome; : >"$t/sem-sandbox"
+SEM_ABRIR=1 atalho || fail "Falhou."
+grep -q 'código de saída 1' "$t/saida.txt" && grep -q 'não só o sandbox' "$t/saida.txt" || fail "Faltou o código de saída no aviso do sandbox."
+rm "$t/sem-sandbox"
+novo; falso google-chrome; mudo xdg-open; mudo open; : >"$t/morre"
+SEM_ABRIR=1 atalho || fail "Devia terminar bem."; rm "$t/morre"
+grep -q 'código 1' "$t/saida.txt" && grep -q 'pode não ser o sandbox' "$t/saida.txt" || fail "Faltou o código no aviso de falha total."
 
 # 7. Pacote sem o assistente: erro, sem abrir nada.
 novo; falso google-chrome; rm "$pac/ferramentas/assistente.html"

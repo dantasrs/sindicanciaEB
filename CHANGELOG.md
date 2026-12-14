@@ -8,7 +8,8 @@
 - Se o computador não tiver nenhum desses navegadores, o atalho explica o que vai baixar (o ungoogled-chromium, um navegador de terceiros, direto do GitHub), o tamanho e o motivo, e só baixa se você aceitar. A primeira escolha fica guardada e não muda sozinha, para os seus rascunhos continuarem aparecendo. O download acontece uma vez só.
 - Se você recusar, se faltar internet ou se algo falhar, o atalho explica em português e abre o assistente no navegador padrão. Se o navegador não abrir com a proteção extra (sandbox), o atalho tenta sem ela e avisa.
 - Os dados do assistente e o navegador baixado ficam numa pasta chamada sindicanciaEB, na sua pasta de usuário, fora do pacote. Trocar a pasta do programa por uma versão nova não apaga os rascunhos nem o navegador baixado.
-- O arquivo ABRIR-ASSISTENTE.html continua funcionando, como alternativa.
+- O arquivo ABRIR-ASSISTENTE.html continua funcionando, como alternativa. Quem usava o assistente por ele não verá os rascunhos na primeira abertura pelo atalho (o perfil é novo): abra o arquivo do caso salvo, ou abra ABRIR-ASSISTENTE.html no navegador de antes.
+- Para pedir a versão nova do navegador baixado: feche o assistente, apague o arquivo "navegador" da pasta sindicanciaEB e abra o atalho de novo. O Chromium instalado como snap (Linux) não é usado, e o aviso diz por quê.
 - O manual, o LEIA-ME e o README explicam onde ficam esses dados, como trocar de navegador, como apagar tudo e o que fazer se o atalho não abrir. O ungoogled-chromium é software de terceiros, com licença BSD de 3 cláusulas, mantido por voluntários.
 
 ### Detalhe técnico
