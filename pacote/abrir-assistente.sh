@@ -4,6 +4,8 @@
 # Qualquer falha cai no navegador padrão (ABRIR-ASSISTENTE.html), com a explicação em português.
 # Para os testes: SIND_DADOS (pasta de dados), SIND_APPS (pasta dos aplicativos do macOS),
 # ASSISTENTE_ESPERA (segundos até considerar que o navegador abriu), SEM_ABRIR (só imprime os avisos).
+# Só para o teste de ponta a ponta do CI: SIND_SEM_INSTALADOS=1 ignora Chrome, Chromium e Edge instalados,
+# SIND_ACEITAR=1 aceita o download sem perguntar e SIND_NAV_ARGS acrescenta opções ao navegador (ex.: --headless=new).
 cd "$(dirname "$0")" || exit 1
 raiz=$PWD
 html=$raiz/ferramentas/assistente.html
@@ -42,6 +44,7 @@ avisar() {
 # Imprime o caminho do primeiro navegador utilizável de um tipo (chrome, chromium ou edge).
 achar() {
   local c p
+  [ -n "${SIND_SEM_INSTALADOS:-}" ] && return 1
   case $1 in
     chrome) set -- google-chrome google-chrome-stable "$apps/Google Chrome.app/Contents/MacOS/Google Chrome" ;;
     chromium) set -- chromium chromium-browser "$apps/Chromium.app/Contents/MacOS/Chromium" ;;
@@ -62,6 +65,7 @@ nome_legivel() { case $1 in ungoogled) echo "ungoogled-chromium" ;; chrome) echo
 # Pergunta sim/não em português: no terminal, lendo a resposta; sem terminal, numa janela (zenity, kdialog, macOS).
 # Sem como perguntar, conta como recusa.
 perguntar() {
+  [ -n "${SIND_ACEITAR:-}" ] && return 0
   if [ -t 0 ]; then
     printf '\n%s\n' "$1"; local r; read -r -p "Baixar agora? [s/N] " r; case $r in [sSyY]*) return 0 ;; esac; return 1
   fi
@@ -154,7 +158,7 @@ para tê-lo, instale o Google Chrome ou o Microsoft Edge e abra este atalho de n
 
 # Abre o navegador em modo aplicativo; devolve 0 se ele ficou aberto (ou entregou a janela a outro processo).
 lancar() {
-  "$nav" --app="file://$html" --user-data-dir="$perfil" --no-first-run --no-default-browser-check "$@" >/dev/null 2>&1 </dev/null &
+  "$nav" --app="file://$html" --user-data-dir="$perfil" --no-first-run --no-default-browser-check ${SIND_NAV_ARGS:-} "$@" >/dev/null 2>&1 </dev/null &
   local pid=$! i
   for ((i = 0; i < espera * 10; i++)); do
     kill -0 "$pid" 2>/dev/null || { wait "$pid"; return $?; }

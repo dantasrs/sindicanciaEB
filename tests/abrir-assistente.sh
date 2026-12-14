@@ -36,7 +36,7 @@ mudo() { # comandos que só registram (abridor do navegador padrão, janelas)
   printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$1" "$t/chamadas.txt" >"$t/falsos/$1"; chmod +x "$t/falsos/$1"
 }
 rm -f "$t/morre" "$t/sem-sandbox"
-rodar() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_DADOS="${SIND_DADOS-$t/dados}" ASSISTENTE_ESPERA=1 SEM_ABRIR="${SEM_ABRIR-}" SIND_APPS="${SIND_APPS-}" "$@" </dev/null >"$t/saida.txt" 2>&1; }
+rodar() { env -i HOME="$t/home" PATH="$t/falsos:$base" SIND_DADOS="${SIND_DADOS-$t/dados}" ASSISTENTE_ESPERA=1 SEM_ABRIR="${SEM_ABRIR-}" SIND_APPS="${SIND_APPS-}" SIND_SEM_INSTALADOS="${SIND_SEM_INSTALADOS-}" SIND_NAV_ARGS="${SIND_NAV_ARGS-}" "$@" </dev/null >"$t/saida.txt" 2>&1; }
 atalho() { rodar bash "$pac/abrir-assistente.sh"; }
 usou() { grep -q "^$1 " "$t/chamadas.txt" || fail "Devia ter aberto o $1."; }
 
@@ -103,6 +103,14 @@ grep -q 'x-terminal-emulator' "$t/chamadas.txt" && grep -q 'ABRIR-ASSISTENTE.htm
 novo; mkdir -p "$t/snap/bin"; falso chromium "$t/snap/bin"; ln -s "$t/snap/bin/chromium" "$t/falsos/chromium"; mudo xdg-open; mudo open
 SEM_ABRIR=1 atalho || fail "Devia terminar bem."
 ! grep -q '^chromium' "$t/chamadas.txt" || fail "Usou um Chromium de snap."
+
+# 6b. Variáveis só do teste do CI: SIND_SEM_INSTALADOS oculta os instalados e SIND_NAV_ARGS vai ao navegador.
+novo; falso google-chrome; mudo xdg-open; mudo open
+SIND_SEM_INSTALADOS=1 SEM_ABRIR=1 atalho || fail "Devia terminar bem."
+! grep -q '^google-chrome' "$t/chamadas.txt" || fail "SIND_SEM_INSTALADOS não ocultou o Chrome."
+novo; falso google-chrome
+SIND_NAV_ARGS="--headless=new --disable-gpu" atalho || fail "Falhou."
+grep -q -- '--headless=new --disable-gpu' "$t/chamadas.txt" || fail "SIND_NAV_ARGS não chegou ao navegador."
 
 # 7. Pacote sem o assistente: erro, sem abrir nada.
 novo; falso google-chrome; rm "$pac/ferramentas/assistente.html"
