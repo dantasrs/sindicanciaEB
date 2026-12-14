@@ -1,6 +1,6 @@
 name: Compilação LaTeX
 
-# Repositório privado: o Actions cobra minutos (macOS conta 10x, Windows 2x). Roda nos PRs, na main
+# O Actions cobra minutos em repositório privado (macOS conta 10x, Windows 2x) e tem cota em repositório público. Roda nos PRs, na main
 # e nas tags, mas não em cada push de branch, que já é testado pelo PR.
 # Os pacotes das três plataformas só são montados em tag v* ou disparo manual: rode o disparo
 # manual antes de criar uma tag.
