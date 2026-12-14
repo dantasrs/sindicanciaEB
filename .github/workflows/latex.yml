@@ -91,6 +91,11 @@ jobs:
       - name: Testar o pacote como o usuário
         run: bash tests/pacote-portatil.sh "sindicanciaEB-${{ matrix.nome }}.zip"
 
+      # Baixa de verdade o ungoogled-chromium fixado (3 tentativas, para rede instável) e abre o assistente sem janela.
+      # No macOS com chip Apple, se o build x64 não executar (sem Rosetta 2), o passo cobre tudo menos a abertura e avisa.
+      - name: Testar o atalho abrir-assistente com o navegador baixado
+        run: bash tests/abrir-assistente-ci.sh "sindicanciaEB-${{ matrix.nome }}.zip"
+
       - name: Publicar o pacote
         uses: actions/upload-artifact@v7
         with:

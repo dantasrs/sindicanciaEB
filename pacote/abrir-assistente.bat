@@ -2,6 +2,7 @@
 rem Abre o assistente em modo aplicativo no Chrome, Chromium ou Edge ja instalados (nesta ordem), com perfil
 rem proprio fora do pacote. Sucesso: a janela fecha sozinha. Aviso ou erro: fica aberta ate o Enter, em portugues.
 rem Qualquer falha cai no navegador padrao (ABRIR-ASSISTENTE.html). SIND_DADOS troca a pasta de dados e SIND_NAVEGADOR_FIXO a lista de versoes (testes).
+rem So para o teste do CI: SIND_SEM_INSTALADOS=1 ignora os navegadores instalados, SIND_ACEITAR=1 aceita o download sem perguntar, SIND_NAV_ARGS acrescenta opcoes ao navegador.
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 set "RAIZ=%CD%"
@@ -17,7 +18,7 @@ set "NOME=" & set "NAV=" & set "PERDEU=" & set "MSG="
 rem Escolha gravada: o navegador nao muda sozinho, porque os rascunhos ficam no armazenamento dele.
 if exist "%SIND_DADOS%\navegador" (set /p NOME=& set /p NAV=) <"%SIND_DADOS%\navegador"
 if defined NAV if not exist "!NAV!" set "PERDEU=!NOME!" & set "NOME=" & set "NAV="
-if not defined NAV for %%n in (chrome chromium edge) do if not defined NAV call :achar %%n
+if not defined NAV if not defined SIND_SEM_INSTALADOS for %%n in (chrome chromium edge) do if not defined NAV call :achar %%n
 if not defined NAV (
   rem Nenhum dos tres: baixa o ungoogled-chromium da versao fixada (aviso, soma conferida), ou cai no padrao.
   set "MOTIVO=Nao encontrei o Google Chrome, o Chromium nem o Microsoft Edge neste computador."

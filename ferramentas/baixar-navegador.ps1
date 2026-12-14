@@ -25,7 +25,7 @@ try {
   $texto = "O assistente precisa de um navegador moderno e não encontrou Chrome, Chromium nem Edge neste computador.`n`n" +
     "Vou baixar o ungoogled-chromium (cerca de $mb MB) direto do GitHub, do projeto ungoogled-software, e guardá-lo na sua pasta de usuário ($Dados). Ele será usado só para o assistente.`n" +
     "Nada do seu caso é enviado: só o navegador é baixado.`n`nBaixar agora?"
-  if ([System.Windows.Forms.MessageBox]::Show($texto, 'Sindicância', 'YesNo', 'Question') -ne 'Yes') { Fim 'ERRO' 'Voce preferiu nao baixar o navegador.' }
+  if (-not $env:SIND_ACEITAR -and [System.Windows.Forms.MessageBox]::Show($texto, 'Sindicância', 'YesNo', 'Question') -ne 'Yes') { Fim 'ERRO' 'Voce preferiu nao baixar o navegador.' }
 
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Path "$tmp\x" -Force | Out-Null
