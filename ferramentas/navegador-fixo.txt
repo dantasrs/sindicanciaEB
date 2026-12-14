@@ -1,0 +1,9 @@
+# Navegador que o atalho abrir-assistente baixa quando a pessoa não tem Chrome, Chromium nem Edge.
+# Software de terceiros (ungoogled-chromium, licença BSD de 3 cláusulas, projeto ungoogled-software).
+# Uma linha por alvo: alvo, tag da release, sha256 do arquivo, URL exata. Tag e hash andam juntos:
+# no Linux a tag (-2) traz um arquivo com nome da revisão anterior (-1), então o nome não identifica o conteúdo.
+# Só muda por pull request do fluxo semanal (.github/workflows/atualizar-navegador.yml), aprovado pelo mantenedor.
+# Calculado de verdade (arquivo baixado) e conferido contra o digest do GitHub em 14/12/2026.
+linux-x64 159.0.8154.58-2 763041d3ceeff1271b70575377eb3bd30d72a27bf2edeab2d248a3011de1553b https://github.com/ungoogled-software/ungoogled-chromium-portablelinux/releases/download/159.0.8154.58-2/ungoogled-chromium-159.0.8154.58-1-x86_64_linux.tar.xz
+windows-x64 159.0.8154.58-1.1 2d0d7967644adf1c96c668bb998fef14ff631c7cfc6ccd9af451a7dd49326d83 https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/download/159.0.8154.58-1.1/ungoogled-chromium_159.0.8154.58-1.1_windows_x64.zip
+macos-x64 159.0.8154.58-1.1 f391f0a59d2588b346158a6d9d6ef68aa349ff53afddb47299c8d852a1b868b1 https://github.com/ungoogled-software/ungoogled-chromium-macos/releases/download/159.0.8154.58-1.1/ungoogled-chromium_159.0.8154.58-1.1_x86_64-macos.dmg
