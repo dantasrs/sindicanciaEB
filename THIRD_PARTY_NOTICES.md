@@ -18,6 +18,10 @@ Esses arquivos são mantidos para rastreabilidade e conferência do desenvolvime
 
 Os pacotes do release (`sindicanciaEB-windows.zip`, `sindicanciaEB-macos.zip` e `sindicanciaEB-linux.zip`) trazem, na pasta `texlive/`, uma instalação mínima do **TeX Live**, montada por `ferramentas/montar-texlive.sh` com os pacotes de `pacote/texlive-pacotes.txt`. Cada componente mantém a licença própria (GPL, LPPL, OFL, entre outras), descrita em `texlive/LICENSE.TL` e `texlive/LICENSE.CTAN`; as versões instaladas estão em `texlive/VERSAO.txt`. O código-fonte do TeX Live está disponível em <https://tug.org/texlive/> e no arquivo histórico <https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/>. A licença deste projeto não se aplica a essa pasta.
 
+## Navegador baixado pelo atalho `abrir-assistente`
+
+Quando o computador não tem Chrome, Chromium nem Edge, o atalho `abrir-assistente` baixa, com o aceite da pessoa, o **ungoogled-chromium** portátil, do projeto ungoogled-software (repositórios `ungoogled-chromium-portablelinux`, `ungoogled-chromium-windows` e `ungoogled-chromium-macos`, no GitHub). É software de terceiros, licenciado sob BSD de 3 cláusulas, mantido por voluntários, com builds não reproduzíveis. O pacote não o inclui nem o redistribui: a versão, a URL e a soma de verificação estão em `ferramentas/navegador-fixo.txt`. A licença deste projeto não se aplica a esse navegador.
+
 ## Responsabilidade do redistribuidor
 
 Quem redistribuir o projeto deve:

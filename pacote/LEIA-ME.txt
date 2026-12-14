@@ -12,8 +12,13 @@ COMO USAR
 2. Dê dois cliques no atalho abrir-assistente do seu sistema (abrir-assistente.bat, abrir-assistente.command
    ou abrir-assistente.sh): ele abre o assistente no Chrome, Chromium ou Edge, o primeiro que achar. Os dados
    do assistente ficam na sua pasta de usuário (sindicanciaEB), fora desta pasta. Se não houver nenhum desses
-   navegadores, ou se algo falhar, ele avisa e abre no navegador padrão. Esse também é o caminho do
-   ABRIR-ASSISTENTE.html: dê dois cliques nele e responda às perguntas, uma peça por vez.
+   navegadores, ele avisa o que vai baixar (o ungoogled-chromium, de terceiros, direto do GitHub) e por quê,
+   e só baixa se você aceitar. Se você recusar ou algo falhar, ele explica e abre no navegador padrão.
+   Se o atalho não abrir, dê dois cliques em ABRIR-ASSISTENTE.html: abre no navegador padrão e funciona
+   igual. Responda às perguntas, uma peça por vez.
+   Para trocar de navegador, apague o arquivo "navegador" da pasta sindicanciaEB, na sua pasta de usuário
+   (Windows: %LOCALAPPDATA%; macOS: Library/Application Support; Linux: .local/share). Para apagar tudo
+   (rascunhos e navegador baixado), apague essa pasta sindicanciaEB. O manual explica cada passo.
    No Chrome ou no Edge, no fim ele cria a pasta do caso ao lado desta e grava os arquivos nela
    (e avisa antes de substituir). Em outros navegadores, baixa um arquivo .zip: extraia-o ao lado
    desta pasta.

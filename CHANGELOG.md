@@ -1,5 +1,26 @@
 # Histórico de versões
 
+## 3.3.0 - 2026-12-14
+
+### O que mudou para você
+
+- O pacote agora traz o atalho abrir-assistente (um para Windows, um para macOS e um para Linux). Com dois cliques, ele abre o assistente numa janela só dele, no Chrome, no Chromium ou no Edge, o primeiro que achar. Assim o botão "Gravar na pasta do caso" aparece sempre que o atalho é usado.
+- Se o computador não tiver nenhum desses navegadores, o atalho explica o que vai baixar (o ungoogled-chromium, um navegador de terceiros, direto do GitHub), o tamanho e o motivo, e só baixa se você aceitar. A primeira escolha fica guardada e não muda sozinha, para os seus rascunhos continuarem aparecendo. O download acontece uma vez só.
+- Se você recusar, se faltar internet ou se algo falhar, o atalho explica em português e abre o assistente no navegador padrão. Se o navegador não abrir com a proteção extra (sandbox), o atalho tenta sem ela e avisa.
+- Os dados do assistente e o navegador baixado ficam numa pasta chamada sindicanciaEB, na sua pasta de usuário, fora do pacote. Trocar a pasta do programa por uma versão nova não apaga os rascunhos nem o navegador baixado.
+- O arquivo ABRIR-ASSISTENTE.html continua funcionando, como alternativa.
+- O manual, o LEIA-ME e o README explicam onde ficam esses dados, como trocar de navegador, como apagar tudo e o que fazer se o atalho não abrir. O ungoogled-chromium é software de terceiros, com licença BSD de 3 cláusulas, mantido por voluntários.
+
+### Detalhe técnico
+
+Spec #129, tickets #130 a #134.
+
+- #130: `ferramentas/navegador-fixo.txt` (alvo, tag, sha256 e URL de `linux-x64`, `windows-x64` e `macos-x64`, do ungoogled-software) e `ferramentas/atualizar-navegador.pl` com `.github/workflows/atualizar-navegador.yml`, que propõe a versão nova por pull request semanal, aprovada pelo mantenedor; cobertura em `tests/atualizar-navegador.sh`;
+- #131: `pacote/abrir-assistente.sh`, `.command` e `.bat` (com `ferramentas/abrir-navegador.ps1`): busca Chrome, Chromium e Edge, perfil em `sindicanciaEB/perfil/<nome>` na pasta de dados do usuário (`~/.local/share`, `~/Library/Application Support`, `%LOCALAPPDATA%`), escolha fixa no arquivo `navegador`, nova tentativa com `--no-sandbox` (com aviso) e queda no `ABRIR-ASSISTENTE.html`; snap tratado como não instalado; cobertura em `tests/abrir-assistente.sh`;
+- #132: sem os três navegadores, o atalho avisa, baixa o arquivo da lista fixada para `navegador-baixado/<tag>`, confere o sha256 (soma errada apaga e cai no navegador padrão) e extrai (`tar.xz`, `.dmg` com a quarentena removida, zip; Mac com Apple Silicon usa o build x64 pelo Rosetta 2; sem build arm64); `ferramentas/baixar-navegador.ps1` faz o mesmo no Windows; cobertura em `tests/baixar-navegador.sh`;
+- #134: `tests/abrir-assistente-ci.sh` no job `pacote` do CI, em cada sistema: baixa o navegador de verdade, confere o hash e abre o assistente sem janela;
+- #133: manual (Parte I, seção "O navegador do assistente"; Parte II, "Atalho abrir-assistente e o navegador"), README, `pacote/LEIA-ME.txt` e `THIRD_PARTY_NOTICES.md` (origem e licença do ungoogled-chromium); `AssistenteMotor.VERSAO` e `\ProvidesClass` sobem para 3.3.0; o assistente em si não mudou, então as imagens não foram regeradas; o comentário do `latex.yml` deixa de dizer que o repositório é privado.
+
 ## 3.2.1 - 2026-12-12
 
 ### O que mudou para você
