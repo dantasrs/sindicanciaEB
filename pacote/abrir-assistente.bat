@@ -1,12 +1,13 @@
 @echo off
 rem Abre o assistente em modo aplicativo no Chrome, Chromium ou Edge ja instalados (nesta ordem), com perfil
 rem proprio fora do pacote. Sucesso: a janela fecha sozinha. Aviso ou erro: fica aberta ate o Enter, em portugues.
-rem Qualquer falha cai no navegador padrao (ABRIR-ASSISTENTE.html). SIND_DADOS troca a pasta de dados (testes).
+rem Qualquer falha cai no navegador padrao (ABRIR-ASSISTENTE.html). SIND_DADOS troca a pasta de dados e SIND_NAVEGADOR_FIXO a lista de versoes (testes).
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 set "RAIZ=%CD%"
 set "HTML=%RAIZ%\ferramentas\assistente.html"
 if not defined SIND_DADOS set "SIND_DADOS=%LOCALAPPDATA%\sindicanciaEB"
+if not defined SIND_NAVEGADOR_FIXO set "SIND_NAVEGADOR_FIXO=%RAIZ%\ferramentas\navegador-fixo.txt"
 if not exist "%HTML%" (
   echo Nao achei o assistente em %HTML%.
   echo Baixe de novo o pacote e extraia-o por inteiro.
@@ -18,9 +19,16 @@ if exist "%SIND_DADOS%\navegador" (set /p NOME=& set /p NAV=) <"%SIND_DADOS%\nav
 if defined NAV if not exist "!NAV!" set "PERDEU=!NOME!" & set "NOME=" & set "NAV="
 if not defined NAV for %%n in (chrome chromium edge) do if not defined NAV call :achar %%n
 if not defined NAV (
-  rem Ponto de encaixe do download: preencher NOME e NAV aqui, antes de cair no navegador padrao.
+  rem Nenhum dos tres: baixa o ungoogled-chromium da versao fixada (aviso, soma conferida), ou cai no padrao.
   set "MOTIVO=Nao encontrei o Google Chrome, o Chromium nem o Microsoft Edge neste computador."
-  goto padrao
+  set "SAIDA=%TEMP%\sind-nav-%RANDOM%.txt"
+  if not exist "%SIND_DADOS%\" mkdir "%SIND_DADOS%"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%RAIZ%\ferramentas\baixar-navegador.ps1" -Lista "%SIND_NAVEGADOR_FIXO%" -Dados "%SIND_DADOS%" -Saida "!SAIDA!"
+  if exist "!SAIDA!" for /f "usebackq tokens=1,* delims=|" %%a in ("!SAIDA!") do (
+    if "%%a"=="OK" (set "NAV=%%b" & set "NOME=ungoogled") else set "MOTIVO=%%b"
+  )
+  del "!SAIDA!" 2>nul
+  if not defined NAV goto padrao
 )
 set "PERFIL=%SIND_DADOS%\perfil\%NOME%"
 if not exist "%PERFIL%\" mkdir "%PERFIL%"
