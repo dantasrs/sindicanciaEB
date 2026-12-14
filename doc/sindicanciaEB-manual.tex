@@ -36,7 +36,7 @@
   Os números indicam as páginas em que cada comando é descrito.}
 \setcounter{IndexColumns}{2}
 
-\title{O pacote \pacote\thanks{Este manual descreve a versão 3.2.1.}\\[0.3em]
+\title{O pacote \pacote\thanks{Este manual descreve a versão 3.3.0.}\\[0.3em]
   \large Modelos \LaTeX\ de sindicância no âmbito do Exército Brasileiro}
 \author{Projeto \pacote\\\url{https://github.com/dantasrs/sindicanciaEB}}
 \date{\today}
@@ -80,7 +80,7 @@ Esta parte é para quem vai preparar uma sindicância. Ela não pede conheciment
 cada tarefa vem em passos curtos, em português, com imagens das telas do assistente.
 
 As tarefas já estão todas nesta parte, nesta ordem: começar uma sindicância, fazer a próxima
-peça, informar o posto e o nome de guerra, continuar amanhã, imprimir e assinar, atualizar o programa e o que fazer se der erro.
+peça, informar o posto e o nome de guerra, continuar amanhã, imprimir e assinar, o navegador do assistente, atualizar o programa e o que fazer se der erro.
 Há também uma explicação curta sobre os dados pessoais do caso.
 
 Quem precisa do detalhe técnico, ou quer entender o que o programa faz por baixo, encontra tudo
@@ -89,12 +89,15 @@ na Parte~\ref{parte:tecnica}.
 \section{Começar uma sindicância}
 
 Faça isto uma vez por sindicância. O que você precisa: a pasta do programa já extraída no seu
-computador (sem ela, peça a quem lhe entregou o programa) e um navegador, de preferência o Chrome
-ou o Edge.
+computador (sem ela, peça a quem lhe entregou o programa). Não precisa instalar navegador: se o
+computador não tiver o Chrome, o Chromium nem o Edge, o atalho oferece baixar um (seção~\ref{sec:navegador}).
 
 \begin{enumerate}
-\item Abra a pasta do programa e dê dois cliques no arquivo \texttt{ABRIR-ASSISTENTE.html}. O
-assistente abre no navegador. Ele funciona sem internet e não envia nada para fora do seu computador.
+\item Abra a pasta do programa e dê dois cliques no atalho do seu sistema: \arquivo{abrir-assistente.bat}
+(Windows), \arquivo{abrir-assistente.command} (macOS) ou \arquivo{abrir-assistente.sh} (Linux). O
+assistente abre numa janela só dele, sem barra de endereço. Ele funciona sem internet e não envia nada
+para fora do seu computador. Na primeira vez no macOS, o sistema pode bloquear o atalho: veja
+\emph{macOS}, na seção~\ref{sec:imprimir}. Se o atalho não abrir, veja a seção~\ref{sec:navegador}.
 \item Na primeira tela, \textbf{Por onde quer começar?}, clique em \textbf{Nova sindicância}.
 Se já houver um caso salvo no navegador, o assistente pergunta se você quer substituí-lo: se não
 quer, clique em cancelar e use \textbf{Continuar o último caso}.
@@ -248,8 +251,9 @@ Você não precisa terminar tudo de uma vez. O assistente grava o que você resp
 espera por você.
 
 \begin{enumerate}
-\item Abra de novo o assistente: dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, na pasta do
-  programa. Ele abre no seu navegador.
+\item Abra de novo o assistente: dê dois cliques no atalho \arquivo{abrir-assistente}, na pasta do
+  programa. Ele abre no navegador que o atalho escolheu na primeira vez e guardou, e é nele que ficam os seus rascunhos
+  (seção~\ref{sec:navegador}).
 \item Na primeira tela, clique em \emph{Continuar o último caso}. Você volta à pergunta em que parou.
   No Chrome ou no Edge, também dá para clicar em \emph{Abrir pasta do caso} e escolher a pasta da
   sindicância.
@@ -353,6 +357,102 @@ texto, feche-o, clique com o botão direito no arquivo e escolha \emph{Executar}
 com} e o item que executa programas. Se nada disso funcionar, peça ajuda a quem mantém o programa.
 
 % ====================================================================
+\section{O navegador do assistente}\label{sec:navegador}
+
+O assistente roda num navegador. O botão \emph{Gravar na pasta do caso} só existe no Chrome, no Chromium e
+no Edge; por isso o atalho \arquivo{abrir-assistente} procura, nesta ordem, o Chrome, o Chromium e o Edge que já
+estejam no computador e usa o primeiro que achar. Outros navegadores (Firefox, Safari, Brave...) não entram
+nessa busca. O assistente abre numa janela só dele, sem barra de endereço, e o atalho não deixa janela de
+texto aberta quando dá certo.
+
+\paragraph{Se não houver nenhum deles.} O atalho mostra este aviso e pergunta se pode baixar:
+\begin{quote}\small
+O assistente precisa de um navegador moderno e não encontrou Chrome, Chromium nem Edge neste computador.
+Vou baixar o ungoogled-chromium (cerca de \emph{N} MB, ou \emph{algumas centenas de MB} se o tamanho não puder ser lido; hoje são de 150 a 210 MB) direto do GitHub, do projeto ungoogled-software, e guardá-lo
+na sua pasta de usuário. Ele será usado só para o assistente. Nada do seu caso é enviado: só o navegador é baixado.
+\end{quote}
+Se você aceitar, o programa baixa o navegador, confere se o arquivo é exatamente o esperado e passa a usá-lo.
+Isso acontece uma vez só. Se você recusar, se não houver internet ou se algo falhar, o atalho explica o motivo e abre o
+assistente no navegador padrão do computador (o mesmo que o arquivo \arquivo{ABRIR-ASSISTENTE.html} abre). Nele, o botão de gravar
+na pasta pode não existir, e o assistente baixa um arquivo \arquivo{.zip} no lugar. No Mac com chip Apple, o navegador
+baixado precisa do Rosetta~2; sem ele, vale o navegador padrão. Linux e Windows com processador ARM também caem no
+navegador padrão.
+
+\paragraph{Se você tem o Chromium instalado como snap (Linux).} O atalho não usa o navegador instalado por
+snap, porque o isolamento do snap impede o assistente de guardar os rascunhos na sua pasta de usuário. Ele
+trata esse caso como se o navegador não estivesse instalado e a mensagem diz isso, em vez de apenas dizer que
+não encontrou nada. Para usar um navegador instalado, prefira o Chrome ou o Edge (pacote do próprio site) ou o Chromium
+do pacote da sua distribuição; o Flatpak também não é procurado. Ou aceite o download do navegador portátil.
+
+\paragraph{Se você já usava o assistente pelo \arquivo{ABRIR-ASSISTENTE.html}.} Os rascunhos daquele uso ficaram
+guardados no navegador padrão do computador. O atalho abre o assistente numa janela com um perfil novo e vazio, e por
+isso, na primeira vez, \emph{Continuar o último caso} não aparece com os rascunhos antigos. Para recuperá-los: (1)~se você
+já gravou o caso numa pasta ou baixou o \emph{arquivo do caso}, abra o assistente pelo atalho e use \emph{Abrir pasta do
+caso} ou \emph{Abrir caso}; (2)~se não, dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, que abre o navegador de antes
+com os rascunhos, e use ali \emph{Baixar arquivo do caso}; depois abra esse arquivo pelo atalho, com \emph{Abrir caso}.
+
+\paragraph{Sobre o ungoogled-chromium.} É um programa de terceiros, não faz parte deste projeto: é mantido pelo projeto
+ungoogled-software, por voluntários, com licença BSD de 3 cláusulas. Os arquivos que ele publica não são reproduzíveis
+(ninguém consegue refazê-los bit a bit para conferir). Este projeto não guarda nem redistribui o navegador: o atalho
+baixa direto do GitHub, de um endereço e de uma soma de verificação fixados em cada versão do programa.
+
+\paragraph{Onde ficam os dados.} Tudo fica numa pasta chamada \arquivo{sindicanciaEB}, dentro da sua pasta de usuário,
+fora da pasta do programa e fora da pasta dos casos. É a mesma para todos os casos e para todas as versões do programa.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+Windows & \arquivo{\%LOCALAPPDATA\%\textbackslash sindicanciaEB}\\
+macOS & \arquivo{Library/Application Support/sindicanciaEB}, dentro da sua pasta pessoal\\
+Linux & \arquivo{.local/share/sindicanciaEB}, dentro da sua pasta pessoal\\
+\end{tabular}
+\end{center}
+Nessa pasta há:
+\begin{description}
+\item[\arquivo{perfil}] os dados do navegador do assistente, entre eles o caso salvo e os rascunhos;
+\item[\arquivo{navegador-baixado}] o navegador baixado, só se o programa precisou baixar um;
+\item[\arquivo{navegador}] um arquivo de texto com a escolha feita na primeira vez (qual navegador, e onde ele está).
+\end{description}
+(No macOS e no Linux, a pasta \arquivo{.local} fica escondida no gerenciador de arquivos: use a opção de mostrar
+arquivos ocultos, ou \emph{Ir para a pasta}.)
+
+\paragraph{Por que a escolha fica fixa.} Os rascunhos ficam guardados dentro do navegador. Se o atalho trocasse de
+navegador sozinho (por exemplo, porque você instalou o Chrome depois), os rascunhos não apareceriam mais. Por isso
+o navegador escolhido na primeira vez é lembrado e usado sempre. Se ele sumir (foi desinstalado), o atalho procura
+de novo, avisa que os rascunhos do navegador anterior não aparecerão no novo e segue. Mesmo assim, o arquivo do caso
+(\emph{Baixar arquivo do caso}) e a pasta do caso continuam valendo em qualquer navegador.
+
+\paragraph{Trocar de navegador.} Feche o assistente, apague o arquivo \arquivo{navegador} da pasta acima e abra o atalho
+de novo: ele escolhe outra vez. Os rascunhos do navegador antigo não aparecem no novo; antes de trocar, grave o caso
+numa pasta ou use \emph{Baixar arquivo do caso}, e depois use \emph{Abrir caso}.
+
+\paragraph{Pedir a versão nova do navegador baixado.} O navegador baixado não se atualiza sozinho: cada versão do
+programa traz a versão do navegador que ela usa. Depois de trocar o programa por uma versão nova, para passar a usar o
+navegador novo:
+\begin{enumerate}
+\item Feche o assistente.
+\item Abra a pasta \arquivo{sindicanciaEB} da sua pasta de usuário (o endereço está na tabela acima).
+\item Apague o arquivo \arquivo{navegador} (só ele; não apague a pasta \arquivo{perfil}, onde estão os rascunhos).
+\item Abra o atalho \arquivo{abrir-assistente} de novo. Se faltar Chrome, Chromium e Edge, ele avisa e pergunta antes de
+  baixar a versão nova; depois que ela abrir, a versão antiga é apagada. Os rascunhos continuam, porque o perfil é o mesmo.
+\end{enumerate}
+Se, nesse meio tempo, você instalou o Chrome, o Chromium ou o Edge, o atalho passa a usá-lo no lugar (e os rascunhos do
+navegador baixado não aparecem nele; veja \emph{Trocar de navegador}).
+
+\paragraph{Apagar tudo.} Feche o assistente e apague a pasta \arquivo{sindicanciaEB} da sua pasta de usuário (o endereço
+está na tabela). Isso remove os rascunhos guardados pelo assistente e o navegador baixado, mas não toca nas pastas dos
+casos nem no programa. Para apagar só o navegador baixado, apague \arquivo{navegador-baixado} e o arquivo \arquivo{navegador}. Na próxima abertura, o
+atalho pergunta de novo.
+
+\paragraph{Se abriu sem a proteção extra.} Às vezes o navegador não consegue abrir com a proteção extra (o
+\emph{sandbox}), por exemplo em alguns Linux. Nesse caso o atalho tenta de novo sem ela e avisa. Isso é aceitável aqui: o
+navegador só abre o arquivo do assistente, que está no seu computador e não usa a internet. Se nem assim abrir, o atalho cai no
+navegador padrão.
+
+\paragraph{Se o atalho não abrir.} Dê dois cliques em \arquivo{ABRIR-ASSISTENTE.html}, na pasta do programa: ele abre o
+assistente no navegador padrão. O assistente funciona do mesmo jeito, mas o caso fica guardado nesse outro navegador e o
+botão de gravar na pasta pode não existir (o arquivo \arquivo{.zip} serve no lugar). No Linux, se o gerenciador de arquivos
+abrir o atalho como texto, veja \emph{Linux}, na seção~\ref{sec:imprimir}.
+
+% ====================================================================
 \section{Dados pessoais e onde ficam os arquivos}\label{sec:dados-pessoais}
 
 \begin{itemize}
@@ -363,6 +463,8 @@ com} e o item que executa programas. Se nada disso funcionar, peça ajuda a quem
   for de uso comum.
 \item O arquivo baixado em \emph{Baixar arquivo do caso} também tem esses dados. Guarde-o como guarda
   a pasta do caso e apague as cópias que não usar mais.
+\item O navegador do assistente e seus dados (inclusive o caso salvo) ficam na sua pasta de usuário, fora da pasta do
+  programa e da pasta do caso (seção~\ref{sec:navegador}).
 \item Na pasta do caso: \arquivo{entrada} tem o que você preencheu e os PDFs das juntadas;
   \arquivo{geradas} tem os PDFs que o programa monta (pode ser refeita quando quiser); \arquivo{assinadas}
   tem só as peças assinadas, que você mesmo guarda ali.
@@ -393,7 +495,7 @@ seus casos.
 \item Na pasta que guarda os seus casos, mude o nome da pasta \arquivo{sindicanciaEB} antiga para
   \arquivo{sindicanciaEB-antiga}. Não apague ainda.
 \item Ponha a pasta \arquivo{sindicanciaEB} nova no mesmo lugar, ao lado das pastas dos casos.
-\item Abra o \arquivo{ABRIR-ASSISTENTE.html} da pasta nova e continue o caso (seção~\ref{sec:continuar}).
+\item Abra o atalho \arquivo{abrir-assistente} da pasta nova e continue o caso (seção~\ref{sec:continuar}).
   Ao gravar, o assistente confere se o programa está ao lado.
 \item Dê dois cliques no atalho que monta o PDF, na pasta do caso. Ele acha o programa sozinho. Se o
   caso foi feito com outra versão, o atalho avisa e continua.
@@ -401,7 +503,8 @@ seus casos.
 \end{enumerate}
 
 As pastas dos casos, inclusive a \arquivo{assinadas}, não são trocadas nem apagadas por esse
-processo. Mesmo assim, antes de atualizar, copie a pasta de cada caso para um lugar seguro.
+processo. O navegador baixado e os rascunhos do assistente ficam na sua pasta de usuário (seção~\ref{sec:navegador}),
+fora da pasta do programa: trocar o programa não os apaga. Mesmo assim, antes de atualizar, copie a pasta de cada caso para um lugar seguro.
 
 % ====================================================================
 \section{O que fazer se der erro}\label{sec:erro-usuario}
@@ -430,6 +533,8 @@ processo. Mesmo assim, antes de atualizar, copie a pasta de cada caso para um lu
   apague a pasta e extraia o pacote de novo no disco do computador, como a pasta Documentos, ou com
   outro programa de extração.
 \item[O atalho do macOS foi bloqueado.] Veja \emph{macOS}, na seção~\ref{sec:imprimir}.
+\item[O atalho \arquivo{abrir-assistente} não abriu o assistente.] Leia o aviso que ele mostra: diz o motivo e já
+  abre o assistente no navegador padrão. Veja também a seção~\ref{sec:navegador}.
 \item[O atalho do Linux abriu como texto.] Veja \emph{Linux}, na seção~\ref{sec:imprimir}.
 \item[Uma janela com texto abriu e ficou aberta ao dar dois cliques no atalho.] É assim que o programa
   avisa que não conseguiu montar os documentos: a janela só fecha quando você aperta Enter. Ela diz
@@ -629,6 +734,52 @@ bash ~/Sindicancias/caso-01/sindicanciaEB/compilar.sh
 \item No fim, a pasta \arquivo{pecas} se abre no gerenciador de arquivos; tecle \emph{Enter} para
   encerrar.
 \end{enumerate}
+
+\subsection{Atalho \texttt{abrir-assistente} e o navegador}\label{sec:abrir-assistente}
+
+Os atalhos \arquivo{abrir-assistente.sh} (Linux), \arquivo{abrir-assistente.command} (macOS; remove a quarentena da pasta e
+chama o \texttt{.sh}) e \arquivo{abrir-assistente.bat} (Windows; usa \arquivo{ferramentas/abrir-navegador.ps1} e
+\arquivo{ferramentas/baixar-navegador.ps1}) abrem \arquivo{ferramentas/assistente.html} com
+\texttt{--app=file://...}, \texttt{--user-data-dir=<dados>/perfil/<nome>}, \texttt{--no-first-run} e
+\texttt{--no-default-browser-check}. A ordem de busca é Chrome, Chromium, Edge (no Linux, pelo \texttt{PATH}: \texttt{google-chrome},
+\texttt{chromium}, \texttt{microsoft-edge} e variantes; no macOS, em \texttt{/Applications}; no Windows, em \texttt{Program Files},
+\texttt{Program Files (x86)} e \texttt{\%LOCALAPPDATA\%}). Executáveis em \texttt{/snap/} são tratados como não instalados (o
+confinamento impede gravar o perfil); flatpak não é procurado.
+
+\paragraph{Pasta de dados.} Linux: \texttt{\$XDG\_DATA\_HOME/sindicanciaEB} (padrão \texttt{\~{}/.local/share/sindicanciaEB});
+macOS: \texttt{\~{}/Library/Application Support/sindicanciaEB}; Windows: \texttt{\%LOCALAPPDATA\%\textbackslash sindicanciaEB}.
+Conteúdo: \texttt{perfil/} (uma subpasta por navegador: \texttt{chrome}, \texttt{chromium}, \texttt{edge} ou \texttt{ungoogled}); \texttt{navegador-baixado/<tag>/}; \texttt{navegador} (duas linhas: nome e
+caminho do executável, gravado depois que o navegador abre); \texttt{AVISO.txt} (último aviso, no Linux e no macOS) e
+\texttt{baixando/} (temporária, apagada em qualquer falha). Variáveis de teste, que \emph{só valem com \texttt{SIND\_TESTE=1}}
+(sem ela os três atalhos e os \texttt{.ps1} as ignoram): \texttt{SIND\_DADOS}, \texttt{SIND\_APPS},
+\texttt{SIND\_NAVEGADOR\_FIXO}, \texttt{SIND\_ALVO}, \texttt{ASSISTENTE\_ESPERA}, \texttt{SEM\_ABRIR}, \texttt{SIND\_SEM\_INSTALADOS},
+\texttt{SIND\_ACEITAR} e \texttt{SIND\_NAV\_ARGS}. O passo do CI e os testes em \texttt{tests/} definem \texttt{SIND\_TESTE=1}.
+
+\paragraph{Escolha fixa.} Se \texttt{navegador} existe e o executável gravado existe, ele é usado sem nova busca. Se o executável
+sumiu, o atalho refaz a busca e avisa, com o nome legível do navegador anterior, que os rascunhos dele não aparecem no novo;
+o aviso sai também se o download for recusado ou falhar e o atalho cair no navegador padrão.
+
+\paragraph{Download.} Só quando nenhum dos três existe. \arquivo{ferramentas/navegador-fixo.txt} traz, por alvo
+(\texttt{linux-x64}, \texttt{windows-x64}, \texttt{macos-x64}), a tag, o sha256 e a URL exata do arquivo do ungoogled-chromium
+(repositórios \texttt{ungoogled-chromium-portablelinux}, \texttt{-windows} e \texttt{-macos}, do projeto ungoogled-software, BSD de
+3 cláusulas). Tag e hash andam juntos porque o nome do arquivo não identifica o conteúdo. O atalho mostra o aviso, baixa
+(\texttt{curl} no Linux e no macOS; \texttt{Invoke-WebRequest} no Windows), confere o sha256 e só então extrai: soma errada
+apaga o arquivo e cai no navegador padrão. Formatos: \texttt{tar.xz} (Linux), \texttt{.dmg} montado e copiado, com a quarentena
+removida (macOS), zip (Windows). Mac com Apple Silicon usa o build x64 pelo Rosetta~2 (\texttt{arch -x86\_64 true}); não há build arm64
+em nenhum sistema. O tamanho do aviso vem do cabeçalho da resposta; se não puder ser lido, o aviso diz \emph{algumas centenas de MB}. Uma versão
+já baixada é reaproveitada sem perguntar; uma versão nova só entra por pedido (apagar \texttt{navegador}), nunca sozinha. As
+versões antigas em \texttt{navegador-baixado/} só são apagadas depois de a nova estar instalada, ter aberto e a escolha estar
+gravada; falha antes disso não apaga nada. Sem \texttt{zenity} nem \texttt{kdialog}, o Linux pergunta num emulador de terminal;
+se não houver nenhum, não baixa e explica que não conseguiu perguntar. O fluxo \arquivo{.github/workflows/atualizar-navegador.yml} propõe a versão nova por pull request, aprovada pelo
+mantenedor. O projeto não redistribui o navegador.
+
+\paragraph{Sandbox.} O atalho abre com o sandbox ligado; se o navegador sai logo com erro (espera de \texttt{ASSISTENTE\_ESPERA}
+segundos, 4 por padrão), tenta de novo com \texttt{--no-sandbox} e avisa, informando o código de saída da primeira tentativa (a falha pode não ser do sandbox). Se isso também falha, abre \arquivo{ABRIR-ASSISTENTE.html} no
+navegador padrão. Qualquer falha de etapa tem o mesmo destino.
+
+\paragraph{Testes.} \arquivo{tests/abrir-assistente.sh}, \arquivo{tests/baixar-navegador.sh} e \arquivo{tests/atualizar-navegador.sh}
+(em \arquivo{tests/rodar.sh latex}) usam navegadores falsos e arquivos locais no lugar da internet;
+\arquivo{tests/abrir-assistente-ci.sh} baixa o navegador de verdade no job \texttt{pacote} do CI de cada sistema.
 
 \subsection{Assistente passo a passo}\label{sec:assistente}
 

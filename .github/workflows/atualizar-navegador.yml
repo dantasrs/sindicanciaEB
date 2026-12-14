@@ -1,0 +1,81 @@
+name: Atualizar o navegador fixo
+
+# Toda segunda-feira (e sob demanda) consulta as releases do ungoogled-chromium, baixa o arquivo novo,
+# calcula o sha256 e confere com o digest do GitHub. Se algo mudou, abre um pull request alterando
+# ferramentas/navegador-fixo.txt. Nunca mescla: o mantenedor aprova.
+# Dois jobs, para o perl (que baixa e lê dados de fora) rodar sem nenhum token de escrita; só o job do
+# pull request tem permissão de escrita.
+# Precisa de Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Atualizar o arquivo
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # só leitura: evita o limite de consultas anônimas da API
+        run: |
+          set -o pipefail
+          perl ferramentas/atualizar-navegador.pl 2>&1 | tee build-resumo.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: navegador-fixo
+          path: |
+            ferramentas/navegador-fixo.txt
+            build-resumo.txt
+
+  pull-request:
+    needs: atualizar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: navegador-fixo
+          path: resultado
+
+      - name: Abrir o pull request, se mudou
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp resultado/ferramentas/navegador-fixo.txt ferramentas/navegador-fixo.txt
+          git diff --quiet -- ferramentas/navegador-fixo.txt && { echo "Sem mudanças."; exit 0; }
+          aberto=$(gh pr list --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("atualizar-navegador/"))][0].number // empty')
+          if [ -n "$aberto" ]; then echo "Já existe o pull request #$aberto aberto por este fluxo; nada a fazer."; exit 0; fi
+          ramo="atualizar-navegador/$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$ramo"
+          git add ferramentas/navegador-fixo.txt
+          git commit -m "Atualiza o navegador fixo (ungoogled-chromium)"
+          # O token só existe neste passo (o checkout não o guardou).
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$ramo"
+          {
+            echo "Atualização automática da versão fixa do navegador baixado pelo atalho abrir-assistente."
+            echo; echo "Resultado do atualizador (inclui os avisos, se houve):"
+            echo; echo '```'; cat resultado/build-resumo.txt; echo '```'
+            echo; echo "O hash foi calculado sobre o arquivo baixado e conferido contra o digest do GitHub. Revise e mescle se estiver de acordo; o navegador já baixado pelos usuários não muda sozinho."
+          } > corpo.md
+          gh pr create --base main --head "$ramo" --title "Atualiza o navegador fixo (ungoogled-chromium)" --body-file corpo.md
