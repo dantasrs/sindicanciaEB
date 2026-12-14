@@ -9,7 +9,11 @@ COMO USAR
 1. Extraia esta pasta num lugar seu, fora de pastas compartilhadas: ela é o programa, e o caso fica numa
    pasta ao lado dela.
 
-2. Dê dois cliques em ABRIR-ASSISTENTE.html e responda às perguntas, uma peça por vez.
+2. Dê dois cliques no atalho abrir-assistente do seu sistema (abrir-assistente.bat, abrir-assistente.command
+   ou abrir-assistente.sh): ele abre o assistente no Chrome, Chromium ou Edge, o primeiro que achar. Os dados
+   do assistente ficam na sua pasta de usuário (sindicanciaEB), fora desta pasta. Se não houver nenhum desses
+   navegadores, ou se algo falhar, ele avisa e abre no navegador padrão. Esse também é o caminho do
+   ABRIR-ASSISTENTE.html: dê dois cliques nele e responda às perguntas, uma peça por vez.
    No Chrome ou no Edge, no fim ele cria a pasta do caso ao lado desta e grava os arquivos nela
    (e avisa antes de substituir). Em outros navegadores, baixa um arquivo .zip: extraia-o ao lado
    desta pasta.
