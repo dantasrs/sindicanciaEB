@@ -87,6 +87,7 @@ testes_latex() {
   texlua tests/resumo-erro.test.lua
   bash tests/atalho-erro.sh
   bash tests/abrir-assistente.sh
+  bash tests/atualizar-navegador.sh
   bash tests/assinatura-caixa-alta.sh
   bash tests/nomes-caixa-alta.sh
   bash tests/nome-guerra.sh

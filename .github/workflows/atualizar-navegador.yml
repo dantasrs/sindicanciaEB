@@ -1,0 +1,44 @@
+name: Atualizar o navegador fixo
+
+# Toda segunda-feira (e sob demanda) consulta as releases do ungoogled-chromium, baixa o arquivo novo,
+# calcula o sha256 e confere com o digest do GitHub. Se algo mudou, abre um pull request alterando
+# ferramentas/navegador-fixo.txt. Nunca mescla: o mantenedor aprova.
+# Precisa de Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Atualizar o arquivo
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: perl ferramentas/atualizar-navegador.pl | tee build-resumo.txt
+
+      - name: Abrir o pull request, se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- ferramentas/navegador-fixo.txt && { echo "Sem mudanças."; exit 0; }
+          ramo="atualizar-navegador/$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$ramo"
+          git add ferramentas/navegador-fixo.txt
+          git commit -m "Atualiza o navegador fixo (ungoogled-chromium)"
+          git push --force origin "$ramo"
+          {
+            echo "Atualização automática da versão fixa do navegador baixado pelo atalho abrir-assistente."
+            echo; echo '```'; cat build-resumo.txt; echo '```'
+            echo; echo "O hash foi calculado sobre o arquivo baixado e conferido contra o digest do GitHub. Revise e mescle se estiver de acordo; o navegador já baixado pelos usuários não muda sozinho."
+          } > corpo.md
+          gh pr create --base main --head "$ramo" --title "Atualiza o navegador fixo (ungoogled-chromium)" --body-file corpo.md
