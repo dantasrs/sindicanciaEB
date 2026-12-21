@@ -4,6 +4,6 @@
 # no Linux a tag (-2) traz um arquivo com nome da revisão anterior (-1), então o nome não identifica o conteúdo.
 # Só muda por pull request do fluxo semanal (.github/workflows/atualizar-navegador.yml), aprovado pelo mantenedor.
 # Calculado de verdade (arquivo baixado) e conferido contra o digest do GitHub em 14/12/2026.
-linux-x64 159.0.8154.58-2 763041d3ceeff1271b70575377eb3bd30d72a27bf2edeab2d248a3011de1553b https://github.com/ungoogled-software/ungoogled-chromium-portablelinux/releases/download/159.0.8154.58-2/ungoogled-chromium-159.0.8154.58-1-x86_64_linux.tar.xz
-windows-x64 159.0.8154.58-1.1 2d0d7967644adf1c96c668bb998fef14ff631c7cfc6ccd9af451a7dd49326d83 https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/download/159.0.8154.58-1.1/ungoogled-chromium_159.0.8154.58-1.1_windows_x64.zip
-macos-x64 159.0.8154.58-1.1 f391f0a59d2588b346158a6d9d6ef68aa349ff53afddb47299c8d852a1b868b1 https://github.com/ungoogled-software/ungoogled-chromium-macos/releases/download/159.0.8154.58-1.1/ungoogled-chromium_159.0.8154.58-1.1_x86_64-macos.dmg
+linux-x64 159.0.8154.112-1 d80a20197637712e6d93d28803e7dc24fff72e567571284d6c6c5a5f3bceff1c https://github.com/ungoogled-software/ungoogled-chromium-portablelinux/releases/download/159.0.8154.112-1/ungoogled-chromium-159.0.8154.112-1-x86_64_linux.tar.xz
+windows-x64 159.0.8154.112-1.1 0605aabc71e05a580023bc660d07ba2bbc704c2605f641d955e35d01d27d311f https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/download/159.0.8154.112-1.1/ungoogled-chromium_159.0.8154.112-1.1_windows_x64.zip
+macos-x64 159.0.8154.112-1.1 20404585203e09d88fe4244db1ce05dfbfce523b6adfae7454ad0e83b55302e8 https://github.com/ungoogled-software/ungoogled-chromium-macos/releases/download/159.0.8154.112-1.1/ungoogled-chromium_159.0.8154.112-1.1_x86_64-macos.dmg
